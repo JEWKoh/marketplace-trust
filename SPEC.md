@@ -1,6 +1,6 @@
 # SPEC.md: marketplace-trust master specification
 
-Status: planning stage. Nothing is built yet. This file follows FRAMEWORK.md (which is copied unchanged and not edited). Per-service requirements, designs and task lists are in `.kiro/specs/<service>/` and refer to this file for contracts, constants, error codes and the zero trust tables. Decisions and the reasons for them are in DECISIONS.md. A session that reads only this file and PROGRESS.md finds what to do next in sections 2, 14 and 19. The look and behaviour of the pages are in UIUX.md. Data sources are in DATA.md and attributions in NOTICE.md.
+Status: planning stage. Nothing is built yet. This file follows FRAMEWORK.md (which is copied unchanged and not edited). Per-service requirements, designs and task lists are in `.kiro/specs/part-<N>-<service>/` (one folder per Part) and refer to this file for contracts, constants, error codes and the zero trust tables. Decisions and the reasons for them are in DECISIONS.md. A session that reads only this file and PROGRESS.md finds what to do next in sections 2, 14 and 19. The look and behaviour of the pages are in UIUX.md. Data sources are in DATA.md and attributions in NOTICE.md.
 
 ## 1. Purpose and status
 
@@ -56,7 +56,7 @@ Old batch numbers (before the re-plan) map to the new ones as follows, so older 
 #### Batch 1.1: Repository skeleton, contracts and check scripts
 
 Service: platform. Depends on: none.
-Covers: NF-TST-01, NF-TST-02, NF-CON-01, NF-COD-02, NF-A11Y-01, NF-LIC-01, NF-LIC-03, NF-DOC-01..NF-DOC-03, NF-PRC-01
+Covers: NF-TST-01, NF-TST-02, NF-CON-01, NF-COD-02, NF-A11Y-01, NF-LIC-01, NF-LIC-03, NF-DOC-01..NF-DOC-03, NF-PRC-01, NF-ARC-01, NF-ARC-02, NF-AUT-01..NF-AUT-03, NF-SEC-13, NF-SEC-14, NF-A11Y-08, NF-DOC-06
 
 - [ ] K-1.1.1 test (platform): Feature file and failing tests for the repository skeleton, contracts and check scripts.
 - [ ] K-1.1.2 feat (platform): Implement the repository skeleton, contracts and check scripts so that the tests pass.
@@ -64,7 +64,7 @@ Covers: NF-TST-01, NF-TST-02, NF-CON-01, NF-COD-02, NF-A11Y-01, NF-LIC-01, NF-LI
 #### Batch 1.2: CI workflows, PostgreSQL schemas and roles
 
 Service: platform. Depends on: 1.1.
-Covers: NF-SEC-09, NF-ZT-07, NF-DAT-01, NF-DAT-02, NF-LIC-02, NF-CI-01, NF-CI-02
+Covers: NF-SEC-09, NF-ZT-07, NF-DAT-01, NF-DAT-02, NF-LIC-02, NF-CI-01, NF-CI-02, NF-SEC-16
 
 - [ ] K-1.2.1 test (platform): Feature file and failing tests for the CI workflows, schemas and roles.
 - [ ] K-1.2.2 feat (platform): Implement the CI workflows, schemas and roles so that the tests pass.
@@ -72,7 +72,7 @@ Covers: NF-SEC-09, NF-ZT-07, NF-DAT-01, NF-DAT-02, NF-LIC-02, NF-CI-01, NF-CI-02
 #### Batch 1.3: Web shell, shared UI, state and MarketplaceClient
 
 Service: web. Depends on: 1.2.
-Covers: F-WEB-01, F-WEB-09, F-WEB-20, NF-SEC-06, NF-SEC-08, NF-ZT-08..NF-ZT-10, NF-ST-01, NF-A11Y-02..NF-A11Y-04
+Covers: F-WEB-01, F-WEB-09, F-WEB-20, NF-SEC-06, NF-SEC-08, NF-ZT-08..NF-ZT-10, NF-ST-01, NF-A11Y-02..NF-A11Y-04, NF-CLI-01, NF-A11Y-06, NF-A11Y-07
 
 - [ ] K-1.3.1 test (web): Feature file and failing tests for the web shell, the MarketplaceClient interface and its fake.
 - [ ] K-1.3.2 feat (web): Implement the web shell, the MarketplaceClient interface and its fake so that the tests pass.
@@ -112,7 +112,7 @@ Covers: NF-PRC-02
 #### Batch 2.2: Identity service
 
 Service: identity. Depends on: 2.1.
-Covers: F-IDN-01..F-IDN-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-07, NF-SEC-12, NF-ZT-01..NF-ZT-04, NF-ZT-06, NF-DAT-03, NF-COD-01, NF-COD-03
+Covers: F-IDN-01..F-IDN-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-07, NF-SEC-12, NF-ZT-01..NF-ZT-04, NF-ZT-06, NF-DAT-03, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
 - [ ] K-2.2.1 test (identity): Feature file and failing tests for the identity service.
 - [ ] K-2.2.2 feat (identity): Implement the identity service so that the tests pass.
@@ -159,7 +159,7 @@ Service: repo. Depends on: Part 2 pull request open.
 #### Batch 3.2: Catalog service
 
 Service: catalog. Depends on: 3.1.
-Covers: F-CAT-01..F-CAT-08, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-FS-01, NF-FS-02, NF-OBS-01..NF-OBS-03, NF-DAT-03, NF-COD-01, NF-COD-03
+Covers: F-CAT-01..F-CAT-08, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-FS-01, NF-FS-02, NF-OBS-01..NF-OBS-03, NF-DAT-03, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
 - [ ] K-3.2.1 test (catalog): Feature file and failing tests for the catalog service with the temporary PublishAllScorer.
 - [ ] K-3.2.2 feat (catalog): Implement the catalog service with the temporary PublishAllScorer so that the tests pass.
@@ -206,7 +206,7 @@ Service: repo. Depends on: Part 3 pull request open.
 #### Batch 4.2: Orders service (no fraud scoring yet)
 
 Service: orders. Depends on: 4.1.
-Covers: F-ORD-01..F-ORD-05, F-ORD-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03
+Covers: F-ORD-01..F-ORD-05, F-ORD-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
 - [ ] K-4.2.1 test (orders): Feature file and failing tests for the orders service.
 - [ ] K-4.2.2 feat (orders): Implement the orders service so that the tests pass.
@@ -261,7 +261,7 @@ Covers: F-TRU-10, NF-CI-03, NF-ML-01
 #### Batch 5.3: Trust text scoring API and plain model evaluation
 
 Service: trust. Depends on: 5.2.
-Covers: F-TRU-01..F-TRU-06, F-TRU-08, F-TRU-09, NF-SEC-01, NF-SEC-03..NF-SEC-05, NF-SEC-10, NF-DAT-04, NF-COD-01, NF-COD-04, NF-OBS-01..NF-OBS-03, NF-ZT-01..NF-ZT-04, NF-ZT-06
+Covers: F-TRU-01..F-TRU-06, F-TRU-08, F-TRU-09, NF-SEC-01, NF-SEC-03..NF-SEC-05, NF-SEC-10, NF-DAT-04, NF-COD-01, NF-COD-04, NF-OBS-01..NF-OBS-03, NF-ZT-01..NF-ZT-04, NF-ZT-06, NF-SEC-15, NF-SEC-17
 
 - [ ] K-5.3.1 test (trust): Feature file and failing tests for the text scoring API and the plain model evaluation.
 - [ ] K-5.3.2 feat (trust): Implement the text scoring API and the plain model evaluation so that the tests pass.
@@ -324,7 +324,7 @@ Service: repo. Depends on: Part 5 pull request open.
 #### Batch 6.2: Community messages
 
 Service: community. Depends on: 6.1.
-Covers: F-COM-01..F-COM-03, F-COM-10, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03
+Covers: F-COM-01..F-COM-03, F-COM-10, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
 - [ ] K-6.2.1 test (community): Feature file and failing tests for messages.
 - [ ] K-6.2.2 feat (community): Implement messages so that the tests pass.
@@ -387,7 +387,7 @@ Service: repo. Depends on: Part 6 pull request open.
 #### Batch 7.2: Moderation service
 
 Service: moderation. Depends on: 7.1.
-Covers: F-MOD-01..F-MOD-05, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03
+Covers: F-MOD-01..F-MOD-05, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
 - [ ] K-7.2.1 test (moderation): Feature file and failing tests for the moderation service.
 - [ ] K-7.2.2 feat (moderation): Implement the moderation service so that the tests pass.
@@ -503,7 +503,7 @@ Service: repo. Depends on: Part 8 pull request open.
 #### Batch 9.2: End-to-end flows and axe checks in GitHub Actions
 
 Service: platform. Depends on: 9.1.
-Covers: NF-TST-04, NF-A11Y-05, NF-DOC-04
+Covers: NF-TST-04, NF-A11Y-05, NF-DOC-04, NF-DOC-05
 
 - [ ] K-9.2.1 test (e2e): Feature file and failing tests for the Playwright flows and axe checks, following the proof script in section 23.
 - [ ] K-9.2.2 feat (e2e): Implement the Playwright flows and axe checks, so that the tests pass, following the proof script in section 23.
@@ -1005,7 +1005,7 @@ Rules: blocked or held items are never shown to other users. The owner sees its 
 
 ## 10. Web state
 
-State ownership, rules and tests are in `.kiro/specs/web/design.md` section 2.3 and NF-ST-01 to NF-ST-05, F-WEB-09, F-WEB-11 and F-WEB-13. Summary of the choices (D-18, D-31):
+State ownership, rules and tests are in `.kiro/specs/part-1-platform/design.md` section 2.5.3 and NF-ST-01 to NF-ST-05, F-WEB-09, F-WEB-11 and F-WEB-13. Summary of the choices (D-18, D-31):
 
 - Server data on a page: fetched in server components. Not fetched again in the browser (NF-ST-05).
 - Server state changed in the browser (moderator queue, inbox, review status polling): TanStack Query.
@@ -1084,7 +1084,7 @@ One pull request is one Part, so the senior review covers every service and web 
 - Each review runs in a new session, separate from the author's, on a different model where available.
 - Reviewers do not change code.
 - Every finding has a file, a line and a label: Critical, Required, Optional or Nit (the FRAMEWORK.md section 4 labels, with the skill's labels mapped in DECISIONS.md D-19).
-- The author agent fixes only Critical and Required findings. One fix round, record what is not fixed in PROGRESS.md, then go on (autonomy rule 5 in section 14).
+- The author agent fixes only Critical and Required findings. One fix round, record what is not fixed in PROGRESS.md, then go on (autonomy rule 4 in section 14).
 - Only the owner merges.
 
 Senior prompt:
@@ -1108,17 +1108,17 @@ Junior prompt:
 
 ## 14. Agent rules (AGENTS)
 
-These rules apply to every later session and are repeated at the top of every build prompt (the owner writes the prompt in the session, it is not a file in this repository). The autonomy rules below override FRAMEWORK.md section 3 (which is unchanged on disk) and every earlier sentence of this repository that says to stop and wait, to ask a question before coding or to do one batch per session, except the hard stops in rule 7 (D-41).
+These rules apply to every later session and are repeated at the top of every build prompt (the owner writes the prompt in the session, it is not a file in this repository). The autonomy rules below override FRAMEWORK.md section 3 (which is unchanged on disk) and every earlier sentence of this repository that says to stop and wait, to ask a question before coding or to do one batch per session, except the hard stops in rule 3 (D-41).
 
 Autonomy rules
 
-1. No approval stops. Requirements, design, tasks and build run in one flow without waiting for approval between them, and a session continues from batch to batch and from Part to Part until a hard stop (rule 7) or the end of Part 9.
-2. Order. Build in the Part order of section 2, one Part per feature service, each a vertical slice. The order changes, or two Parts merge, only with a written reason in DECISIONS.md that names the priority of FRAMEWORK.md section 6 that decided it.
-3. Start of a session. Read SPEC.md and PROGRESS.md only to find the next step. From Part 2 on, first run the senior review of the previous Part pull request with /code-review-and-quality (batch N.1 in section 2), then build the next Part. Part 1 has no review before it.
-4. Decide, record, go on. Settle every conflict and every ambiguity yourself with the priority order of FRAMEWORK.md section 6 (security, correctness, smaller change, lower credit cost, simplicity) and write the decision in DECISIONS.md in the same commit. Do not ask the owner a question.
-5. Review fixes. Fix only Critical and Required findings, in one round. Write every finding that is not fixed in PROGRESS.md and go on. A second round never happens.
-6. Merging and the end. Only the owner merges. Never merge, never push to `main`, never force push. After the last Part, run the junior review (batch 9.4), fix Critical and Required findings in one round, and open the last pull request.
-7. Hard stops. Stop and report, and do nothing else, only when: a step needs credentials, a permission or a payment that the session does not have; a secret would be written to Git, a log or a prompt; the next step would destroy or rewrite work that the session did not create (history rewrite, force push, delete, reset); a security rule of section 6 can be met only by breaking another security rule; or the same problem still fails after 2 different approaches (When stuck, below).
+1. Documents per Part, no waiting. For each Part, Kiro generates `requirements.md`, `design.md` and `tasks.md` in `.kiro/specs/<part-name>/` in one go (section 19.2 names the folders; the planning pull request already holds drafts to start from), then runs one self-review pass of those three documents against SPEC.md, FRAMEWORK.md and the contracts, fixes what it finds, records the result in the pull request description, and goes on to build. It does not wait for approval. If a document disagrees with SPEC.md, SPEC.md wins: settle the conflict with the priority order in FRAMEWORK.md section 6, record it in DECISIONS.md and continue.
+2. Build and pull request. The build follows TDD per task exactly as written (feature file, failing test commit, implementation commit, refactor). A task is ticked only after its tests pass. Kiro runs the whole unit and integration suite for the services it touched, and opens ONE pull request for the Part. The description has at most 10 lines, lists "Noticed, not changed" and lists anything skipped.
+3. Hard stops. Kiro HARD STOPS, and says why in the pull request description or its final message, only when: an approach has failed twice for the same problem (the hard limit of two different approaches); the work needs credentials, permissions, payment or a product decision; a change would alter the stack, the service list or the scope; something destructive would be needed (force push, rewriting history, deleting files it did not create); an earlier Part it depends on is not merged into main; or tests cannot run in its sandbox for a reason it cannot fix (then it says exactly what ran only in GitHub Actions). In every other situation it decides, records the decision and continues.
+4. Review stays separate from the author. A reviewer must not be the author's session, so each build session STARTS by running a senior review with /code-review-and-quality on the previous Part's merged or open pull request (batch N.1 in section 2). It fixes only Critical and Required findings, in one round, on a new small pull request or on the same branch if that is still open, records unfixed findings in PROGRESS.md, and then builds the next Part. The first Part has no review before it. A junior review runs once after the last Part (batch 9.4).
+5. Only the owner merges. A session never merges, never pushes to `main` and never force pushes.
+6. End of every session. Overwrite PROGRESS.md (25 lines or fewer): last completed Part, branch and pull request number, what the next session must do first (review due, next Part) and open problems.
+7. One Part per session. One Part per session is the default because of Kiro's context and credit limits. The owner starts the next session with one reusable build prompt. This file is written so that a session that reads only SPEC.md and PROGRESS.md knows exactly what to do next, with no extra instructions.
 
 Tracking: tick a task only after its tests pass, never tick a `User check:` line, and keep PROGRESS.md (25 lines or fewer, replaced, never appended) pointing at the next task, so that a session that reads only SPEC.md and PROGRESS.md knows what to do next. Section 19 has the details.
 
@@ -1126,7 +1126,7 @@ Scope
 - Make the smallest change that passes the tests.
 - Do not refactor, rename, move, reformat or "improve" code unrelated to the task.
 - Do not upgrade dependencies, change the stack or change the folder structure unless the task requires it.
-- If a major change seems needed: do not wait. Choose the option that comes first in the FRAMEWORK.md section 6 order, write the reason and the files affected in DECISIONS.md and go on (rules 1 and 4).
+- If a major change seems needed: do not wait. Choose the option that comes first in the FRAMEWORK.md section 6 order, write the reason and the files affected in DECISIONS.md and go on (rules 1 and 3).
 - List other problems under "Noticed, not changed" in the pull request description. Do not fix them.
 
 When stuck
@@ -1134,7 +1134,7 @@ When stuck
 - Never retry the same fix without new information.
 - If an approach fails twice, undo it and try a materially different one.
 - Hard limit: 2 different approaches per problem. Then stop and report the exact error, what was tried and one or two options.
-- Stop at once if the problem needs credentials, permissions or payment (rule 7). A product decision is settled by rule 4, not asked.
+- Stop at once if the problem needs credentials, permissions or payment (rule 3). A product decision is a hard stop under rule 3 only when it would change the stack, the service list or the scope; any other product decision is settled with the FRAMEWORK.md section 6 order and recorded.
 - Stop a command that makes no progress for 5 minutes. Do not start dev servers or watchers in the foreground.
 
 Honesty
@@ -1147,11 +1147,11 @@ Honesty
 - README and pull request descriptions describe only what exists and works now.
 
 Context and credits
-- A session runs as many batches as fit, and the next session continues from PROGRESS.md (rule 1). The repository is the source of truth. Read the current version of a file before editing it.
+- A session runs one Part (rule 7), as many batches of it as fit, and the next session continues from PROGRESS.md (rules 6 and 7). The repository is the source of truth. Read the current version of a file before editing it.
 - Read only the files the batch needs. Do not scan the whole repository.
 - Do not print whole files or full passing test logs. Show the command, the summary and any errors.
 - Pull request descriptions: at most 10 lines. Do not create summary, notes, plan or report files beyond those named in this spec.
-- If something is ambiguous, settle it with the FRAMEWORK.md section 6 order, record it in DECISIONS.md and go on (rule 4).
+- If something is ambiguous, settle it with the FRAMEWORK.md section 6 order, record it in DECISIONS.md and go on (rule 1).
 
 Hallucination
 - Check the installed version of a library before using its API, especially Next.js and Better Auth.
@@ -1162,7 +1162,7 @@ Hallucination
 
 Destructive actions
 - Never force push or rewrite Git history. Never commit directly to `main`.
-- Never run `git reset --hard` or `git clean`, or delete files you did not create in this session. If a task seems to need one, it is a hard stop (rule 7).
+- Never run `git reset --hard` or `git clean`, or delete files you did not create in this session. If a task seems to need one, it is a hard stop (rule 3).
 - Never commit or print secrets.
 
 Build prompt content (the owner pastes it, it is not a file here): the autonomy rules 1 to 7 above, then: "Follow SPEC.md section 14 and section 19. Read PROGRESS.md for the next task. Read only `.kiro/specs/part-<N>-<service>/` for the Part. Write the feature file, then the failing tests as a `test` commit, then the implementation, one service per commit. Update PROGRESS.md. Open one pull request per Part with at most 10 lines." FRAMEWORK.md section 3 is not used for stops (D-41).
@@ -1199,7 +1199,7 @@ identity/ catalog/ community/ orders/ moderation/   TypeScript services, organis
 trust/                          Python service: src/ (routes, services, domain, config), tests/, models/, training/, redteam/, pyproject and pinned requirements
 ```
 
-Rules for the web tree and the service trees (NF-ARC-01, a requirement added to the Part 1 requirements):
+Rules for the web tree and the service trees (NF-ARC-02, defined in `.kiro/specs/part-1-platform/requirements.md`; services keep to NF-ARC-01):
 
 1. Create a folder or file only when a task needs it. No empty placeholder folders.
 2. A generic component (used by two or more features, or with no feature words) lives in `shared/ui`.
@@ -1239,148 +1239,164 @@ Each Part also has its own done-when checklist in section 2, including User chec
 
 ## 17. Requirements and traceability
 
-IDs follow FRAMEWORK.md section 1.1. Areas: IDN identity, CAT catalog, COM community, ORD orders, TRU trust, MOD moderation, WEB web, and the cross-cutting NF areas OBS, SEC, ZT, DAT, FS, ST, TST, CON, COD, A11Y, LIC, CI, DOC, PRC, ML. Requirement lines (R1, R2, ...) are in `.kiro/specs/<owner>/requirements.md`. Each test has one T-ID and covers exactly one F-ID or NF-ID. A row marked `*` is a rule rolled out to every service batch listed in `.kiro/specs/platform/design.md` section 2.4, with the same T-ID run once per service (test titles read `T-xxx-nnn: [service] ...`). The task columns list the first implementing batch and the rollout batches. Totals: 74 functional requirements, 64 non-functional requirements, 315 tests, 62 tasks.
+IDs follow FRAMEWORK.md section 1.1. Areas: IDN identity, CAT catalog, COM community, ORD orders, TRU trust, MOD moderation, WEB web, and the cross-cutting NF areas OBS, SEC, ZT, DAT, FS, ST, TST, CON, COD, A11Y, LIC, CI, DOC, PRC, ML. Requirement lines (R1, R2, ...) are in `.kiro/specs/part-<N>-<service>/requirements.md`. Each test has one T-ID and covers exactly one F-ID or NF-ID. A row marked `*` is a rule rolled out to every service batch listed in `.kiro/specs/part-1-platform/design.md` section 2.4, with the same T-ID run once per service (test titles read `T-xxx-nnn: [service] ...`). The task columns list the first implementing batch and the rollout batches. Totals: 74 functional requirements, 80 non-functional requirements, 347 tests, 96 tasks.
 
 | ID | Title | Owner | Batch | Scenario (T-ID) | Tasks (test, implement) |
 |---|---|---|---|---|---|
-| F-IDN-01 | Sign up | identity | 1.3 | Sign up creates a buyer (T-IDN-001); Duplicate email is refused (T-IDN-002); Short password is refused (T-IDN-003) | K-1.3.1 / K-1.3.2 |
-| F-IDN-02 | Sign in and sign out | identity | 1.3 | Sign in starts a session (T-IDN-004); Wrong password and unknown email look the same (T-IDN-005); Sign out ends the session (T-IDN-006) | K-1.3.1 / K-1.3.2 |
-| F-IDN-03 | Resolve a session for other services | identity | 1.3 | Valid cookie resolves (T-IDN-007); Expired cookie is refused (T-IDN-008); Resolve needs a service token (T-IDN-009) | K-1.3.1 / K-1.3.2 |
-| F-IDN-04 | Become a seller | identity | 1.3 | Buyer becomes seller (T-IDN-010); Moderator cannot change role (T-IDN-011); No endpoint creates a moderator (T-IDN-012) | K-1.3.1 / K-1.3.2 |
-| F-IDN-05 | User lookup for other services | identity | 1.3 | Public fields only (T-IDN-013); Unknown id (T-IDN-014); Lookup by email is limited (T-IDN-015) | K-1.3.1 / K-1.3.2 |
-| F-IDN-06 | Rate limits on sign-in and sign-up | identity | 1.3 | Sixth sign-in in a minute is refused (T-IDN-016); Per-email limit holds across IPs (T-IDN-017); Limit resets after the window (T-IDN-018) | K-1.3.1 / K-1.3.2 |
-| F-IDN-07 | Seed accounts | identity | 1.3 | Seed creates 7 accounts (T-IDN-019); Seed twice (T-IDN-020) | K-1.3.1 / K-1.3.2 |
-| F-CAT-01 | Categories and home feed | catalog | 2.1 | Categories are listed (T-CAT-001); Home feed has 8 newest published (T-CAT-002); Held listings stay out of the feed (T-CAT-003) | K-2.1.1 / K-2.1.2 |
-| F-CAT-02 | Search, filter and sort | catalog | 2.1 | Text search matches title (T-CAT-004); Filters combine (T-CAT-005); Unknown sort is refused (T-CAT-006); Wildcard text is literal (T-CAT-007) | K-2.1.1 / K-2.1.2 |
-| F-CAT-03 | Listing detail | catalog | 2.1 | Published detail is public (T-CAT-008); Held listing is hidden from others (T-CAT-009); Owner sees own held listing (T-CAT-010) | K-2.1.1 / K-2.1.2 |
-| F-CAT-04 | Create a listing | catalog | 2.1 | Seller creates a listing (T-CAT-011); Buyer cannot create (T-CAT-012); Unknown picture is refused (T-CAT-013) | K-2.1.1 / K-2.1.2 |
-| F-CAT-05 | Edit and archive own listings | catalog | 2.1 | Edit triggers a new score (T-CAT-014); Archived listing leaves search (T-CAT-015); Other seller cannot edit (T-CAT-016) | K-2.1.1 / K-2.1.2 |
-| F-CAT-06 | Seller listings | catalog | 2.1 | Public seller listing (T-CAT-017); Own listing list shows every status (T-CAT-018) | K-2.1.1 / K-2.1.2 |
-| F-CAT-07 | Internal status and lookup endpoints | catalog | 2.1 | Moderation publishes a held listing (T-CAT-019); Repeat request is idempotent (T-CAT-020); Orders token cannot set status (T-CAT-021) | K-2.1.1 / K-2.1.2 |
-| F-CAT-08 | Built-in pictures and seed data | catalog | 2.1 | Pictures are listed (T-CAT-022); Seed is idempotent (T-CAT-023); Seed needs its variables (T-CAT-024) | K-2.1.1 / K-2.1.2 |
-| F-CAT-09 | Catalog decision handling and fail-safe | catalog | 4.2 | Allow publishes (T-CAT-025); Flag holds and queues (T-CAT-026); Trust down holds (T-CAT-027); Slow trust holds (T-CAT-028); Invalid trust response holds (T-CAT-029); Moderation down keeps held and retries (T-CAT-030) | K-4.2.1 / K-4.2.2 |
-| F-TRU-01 | Injection check | trust | 3.2 | Obvious injection is flagged (T-TRU-001); Rule floor applies (T-TRU-002); Plain text is allowed (T-TRU-003) | K-3.2.1 / K-3.2.2 |
-| F-TRU-02 | Toxicity check | trust | 3.2 | Abusive text is flagged (T-TRU-004); Polite text is allowed (T-TRU-005) | K-3.2.1 / K-3.2.2 |
-| F-TRU-03 | Spam check | trust | 3.2 | Spam text is flagged (T-TRU-006); Normal question is allowed (T-TRU-007) | K-3.2.1 / K-3.2.2 |
-| F-TRU-04 | Review sentiment | trust | 3.2 | Clear praise is positive (T-TRU-008); Probability near half is mixed (T-TRU-009); Negative label does not flag (T-TRU-010) | K-3.2.1 / K-3.2.2 |
-| F-TRU-05 | Rating and text disagreement | trust | 3.2 | Five stars with negative text (T-TRU-011); Three stars never disagree (T-TRU-012); Missing stars (T-TRU-013) | K-3.2.1 / K-3.2.2 |
-| F-TRU-06 | Text decision and reason | trust | 3.2 | Worst check wins (T-TRU-014); Over-long text is refused (T-TRU-015); Unknown context is refused (T-TRU-016) | K-3.2.1 / K-3.2.2 |
-| F-TRU-07 | Fraud score for an order | trust | 6.2 | Risky order is flagged (T-TRU-017); Normal order is allowed (T-TRU-018); Missing feature is refused (T-TRU-019) | K-6.2.1 / K-6.2.2 |
-| F-TRU-08 | JSON models and plain evaluation | trust | 3.2 | Bad model file stops start (T-TRU-020); No code-running loaders (T-TRU-021); Plain evaluation matches scikit-learn (T-TRU-022) | K-3.2.1 / K-3.2.2 |
-| F-TRU-09 | Models endpoint | trust | 3.2 | Model list (T-TRU-023); Hash matches file (T-TRU-024) | K-3.2.1 / K-3.2.2 |
-| F-TRU-10 | Training pipeline and metrics.json | trust | 3.1 | Pipeline writes metrics (T-TRU-025); Baseline is reported (T-TRU-026); Negative result is kept (T-TRU-027) | K-3.1.1 / K-3.1.2 |
-| F-TRU-11 | Injection red-team list and report | trust | 3.3 | List is large enough (T-TRU-028); Misses are reported (T-TRU-029) | K-3.3.1 / K-3.3.2 |
-| F-TRU-12 | Synthetic order generator | trust | 6.1 | Same seed same data (T-TRU-030); Fraud rate is documented (T-TRU-031); Rules are documented (T-TRU-032) | K-6.1.1 / K-6.1.2 |
-| F-TRU-13 | Fraud model and cost-based threshold | trust | 6.1 | Cost table is complete (T-TRU-033); Lowest cost is chosen (T-TRU-034); Baselines are costed (T-TRU-035) | K-6.1.1 / K-6.1.2 |
-| F-MOD-01 | Receive queue items | moderation | 4.1 | Item is stored (T-MOD-001); Duplicate is idempotent (T-MOD-002); Token cannot claim another source (T-MOD-003) | K-4.1.1 / K-4.1.2 |
-| F-MOD-02 | Moderator queue | moderation | 4.1 | Queue order (T-MOD-004); Buyer is refused (T-MOD-005); Anonymous is refused (T-MOD-006) | K-4.1.1 / K-4.1.2 |
-| F-MOD-03 | Decide an item | moderation | 4.1 | Approve publishes (T-MOD-007); Owner down keeps item open (T-MOD-008); Closed item is final (T-MOD-009); Long note is refused (T-MOD-010) | K-4.1.1 / K-4.1.2 |
-| F-MOD-04 | Audit log | moderation | 4.1 | Entry is written (T-MOD-011); Role cannot rewrite (T-MOD-012); Actor comes from the session (T-MOD-013) | K-4.1.1 / K-4.1.2 |
-| F-MOD-05 | Moderation is not a gate for owners | moderation | 4.1 | Resend after recovery (T-MOD-014); Low priority item keeps owner status (T-MOD-015) | K-4.1.1 / K-4.1.2 |
-| F-COM-01 | Send a message about a listing | community | 5.1 | Buyer sends a message (T-COM-001); Seller cannot start a thread (T-COM-002); Eleventh message is limited (T-COM-003); Unknown listing (T-COM-004); Over-long message (T-COM-005) | K-5.1.1 / K-5.1.2 |
-| F-COM-02 | Inbox and threads | community | 5.1 | Recipient sees published only (T-COM-006); Sender sees own held message (T-COM-007); Stranger gets not found (T-COM-008) | K-5.1.1 / K-5.1.2 |
-| F-COM-03 | Message decision handling and fail-safe | community | 5.1 | Allow publishes a message (T-COM-009); Flag holds a message (T-COM-010); Trust down holds a message (T-COM-011); Slow trust holds a message (T-COM-012); Moderation down retries (T-COM-013) | K-5.1.1 / K-5.1.2 |
-| F-COM-04 | Write a product review | community | 5.5 | Eligible buyer reviews (T-COM-014); No order no review (T-COM-015); One review per listing (T-COM-016); Orders unavailable refuses (T-COM-017) | K-5.5.1 / K-5.5.2 |
-| F-COM-05 | Product reviews list | community | 5.5 | Only published reviews (T-COM-018); Negative label stays visible (T-COM-019) | K-5.5.1 / K-5.5.2 |
-| F-COM-06 | Product sentiment summary | community | 5.5 | Summary numbers (T-COM-020); Few reviews note (T-COM-021); Empty summary (T-COM-022) | K-5.5.1 / K-5.5.2 |
-| F-COM-07 | Seller sentiment summary and trend | community | 5.5 | Seller summary (T-COM-023); Trend has 8 weeks (T-COM-024); Trend is private (T-COM-025) | K-5.5.1 / K-5.5.2 |
-| F-COM-08 | Disagreement signal | community | 5.5 | Disagreement queues at low priority (T-COM-026); Rejection blocks the review (T-COM-027) | K-5.5.1 / K-5.5.2 |
-| F-COM-09 | Review decision handling and fail-safe | community | 5.5 | Flag holds a review (T-COM-028); Trust down holds a review (T-COM-029); Slow trust holds a review (T-COM-030); Invalid trust body holds a review (T-COM-031) | K-5.5.1 / K-5.5.2 |
-| F-COM-10 | Internal status endpoints | community | 5.1 | Moderation sets a message (T-COM-032); Other token refused (T-COM-033) | K-5.1.1 / K-5.1.2 |
-| F-COM-11 | Seeded reviews | community | 5.5 | Seed creates 8 reviews (T-COM-034); Seed twice (T-COM-035) | K-5.5.1 / K-5.5.2 |
-| F-ORD-01 | Place an order | orders | 5.3 | Order is placed (T-ORD-001); Client price is refused (T-ORD-002); Own listing is refused (T-ORD-003); Catalog down refuses (T-ORD-004) | K-5.3.1 / K-5.3.2 |
-| F-ORD-02 | Fake payment takes no card data | orders | 5.3 | Demo method is accepted (T-ORD-005); Card-like field is refused (T-ORD-006); Digit run is refused (T-ORD-007) | K-5.3.1 / K-5.3.2 |
-| F-ORD-03 | Order history and detail | orders | 5.3 | Own history (T-ORD-008); Other buyer's order (T-ORD-009) | K-5.3.1 / K-5.3.2 |
-| F-ORD-04 | Seller order view | orders | 5.3 | Seller sees own lines (T-ORD-010); Address is never exposed (T-ORD-011) | K-5.3.1 / K-5.3.2 |
-| F-ORD-05 | Eligibility check for reviews | orders | 5.3 | Confirmed order is eligible (T-ORD-012); Held order is not eligible (T-ORD-013); Other token refused (T-ORD-014) | K-5.3.1 / K-5.3.2 |
-| F-ORD-06 | Order decision handling and fail-safe | orders | 6.3 | Allow confirms (T-ORD-015); Flag holds and queues (T-ORD-016); Trust down holds (T-ORD-017); Slow trust holds (T-ORD-018); Moderation down retries (T-ORD-019) | K-6.3.1 / K-6.3.2 |
-| F-ORD-07 | Internal status endpoint and seed | orders | 5.3 | Moderation confirms an order (T-ORD-020); Seed is idempotent (T-ORD-021) | K-5.3.1 / K-5.3.2 |
-| F-WEB-01 | Page shell | web | 1.4 | Banner on every page (T-WEB-001); Skip link is first (T-WEB-002); 320 px has no sideways scroll (T-WEB-003) | K-1.4.1 / K-1.4.2 |
-| F-WEB-02 | Sign in and sign up pages | web | 1.4 | Sign up flow (T-WEB-004); Field errors are linked (T-WEB-005); Wrong password message (T-WEB-006) | K-1.4.1 / K-1.4.2 |
-| F-WEB-03 | Home and category pages | web | 2.2 | Home shows cards (T-WEB-007); Category page (T-WEB-008); Catalog error state (T-WEB-009) | K-2.2.1 / K-2.2.2 |
-| F-WEB-04 | Search results | web | 2.2 | Filters apply (T-WEB-010); Empty results (T-WEB-011); Filters work by keyboard (T-WEB-012) | K-2.2.1 / K-2.2.2 |
-| F-WEB-05 | Product page | web | 2.2 | Product page content (T-WEB-013); Hidden listing gives not found (T-WEB-014); Description is plain text (T-WEB-015) | K-2.2.1 / K-2.2.2 |
-| F-WEB-06 | Seller profile | web | 2.2 | Profile lists items (T-WEB-016) | K-2.2.1 / K-2.2.2 |
-| F-WEB-07 | Sell page | web | 2.2 | Seller creates a listing (T-WEB-017); Buyer sees the offer (T-WEB-018); Picture picker by keyboard (T-WEB-019) | K-2.2.1 / K-2.2.2 |
-| F-WEB-08 | Seller dashboard listings | web | 2.2 | Dashboard lists all statuses (T-WEB-020) | K-2.2.1 / K-2.2.2 |
-| F-WEB-09 | State ownership in web | web | 1.4 | Store holds only shared UI state (T-WEB-021); Query keys per resource (T-WEB-022) | K-1.4.1 / K-1.4.2 |
-| F-WEB-10 | Moderator queue page | web | 4.3 | Moderator approves (T-WEB-023); Rejected change rolls back (T-WEB-024); Buyer is forbidden (T-WEB-025) | K-4.3.1 / K-4.3.2 |
-| F-WEB-11 | Status words for held and blocked items | web | 4.3 | Held shown as words (T-WEB-026); Polling stops on change (T-WEB-027) | K-4.3.1 / K-4.3.2 |
-| F-WEB-12 | Inbox and message seller | web | 5.2 | Buyer messages a seller (T-WEB-028); Seller reads the inbox (T-WEB-029); Injection-like text is plain (T-WEB-030) | K-5.2.1 / K-5.2.2 |
-| F-WEB-13 | Cart | web | 5.4 | Add to cart (T-WEB-031); Corrupt storage is discarded (T-WEB-032); Prices come from catalog (T-WEB-033) | K-5.4.1 / K-5.4.2 |
-| F-WEB-14 | Checkout and confirmation | web | 5.4 | Checkout completes (T-WEB-034); No card field exists (T-WEB-035) | K-5.4.1 / K-5.4.2 |
-| F-WEB-15 | Order history page | web | 5.4 | History lists orders (T-WEB-036); Empty history (T-WEB-037) | K-5.4.1 / K-5.4.2 |
-| F-WEB-16 | Seller dashboard orders | web | 5.4 | Seller order lines (T-WEB-038) | K-5.4.1 / K-5.4.2 |
-| F-WEB-17 | Reviews and sentiment on pages | web | 5.6 | Summary with count (T-WEB-039); Few reviews note (T-WEB-040); Model note is present (T-WEB-041) | K-5.6.1 / K-5.6.2 |
-| F-WEB-18 | Write a review | web | 5.6 | Eligible buyer sees the form (T-WEB-042); Others see no form (T-WEB-043); Stars by keyboard (T-WEB-044) | K-5.6.1 / K-5.6.2 |
-| F-WEB-19 | Seller sentiment trend | web | 5.6 | Trend table (T-WEB-045) | K-5.6.1 / K-5.6.2 |
-| F-WEB-20 | Server-side service calls | web | 1.4 | Tokens never reach the browser (T-WEB-046); Invalid upstream body (T-WEB-047) | K-1.4.1 / K-1.4.2 |
-| F-WEB-21 | Built-in SVG pictures | web | 2.2 | Twelve pictures exist (T-WEB-048); Alt text is shown (T-WEB-049); No raster files (T-WEB-050) | K-2.2.1 / K-2.2.2 |
-| F-WEB-22 | Held orders and order items on web | web | 6.4 | Buyer sees Under review (T-WEB-051); Moderator sees order summary (T-WEB-052) | K-6.4.1 / K-6.4.2 |
-| NF-OBS-01 * | Request id | platform | 1.3 | Request id is echoed (T-OBS-001); Request id is created (T-OBS-002) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-OBS-02 * | Health endpoint | platform | 1.3 | Health is open and minimal (T-OBS-003); Health fails without database (T-OBS-004) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-OBS-03 * | Logs hold no content | platform | 1.3 | Canary text is not logged (T-OBS-005); Log fields are fixed (T-OBS-006) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-SEC-01 * | Validate every boundary with zod | platform | 1.3 | Unknown field is rejected (T-SEC-001); Upstream body is validated (T-SEC-002) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-SEC-02 * | Parameterised SQL only | platform | 1.3 | Injection strings are data (T-SEC-003); Static check for joined SQL (T-SEC-004) | K-1.3.1, K-2.1.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-SEC-03 * | Authorisation in server code | platform | 1.3 | Role matrix (T-SEC-005); Proxy is not the only check (T-SEC-006) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-SEC-04 * | Rate limits | platform | 1.3 | Address limit holds (T-SEC-007); Client IP limit holds (T-SEC-008) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-SEC-05 * | Size caps | platform | 1.3 | Big body is refused (T-SEC-009); Field cap is enforced (T-SEC-010) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-SEC-06 | Origin check | web | 1.4 | Foreign origin is refused (T-SEC-011); Missing origin is refused (T-SEC-012) | K-1.4.1 / K-1.4.2 |
-| NF-SEC-07 | Cookie settings | identity | 1.3 | Cookie attributes (T-SEC-013) | K-1.3.1 / K-1.3.2 |
-| NF-SEC-08 | Security headers | web | 1.4 | Web headers (T-SEC-014); Service headers (T-SEC-015) | K-1.4.1 / K-1.4.2 |
+| F-IDN-01 | Sign up | identity | 2.2 | Sign up creates a buyer (T-IDN-001); Duplicate email is refused (T-IDN-002); Short password is refused (T-IDN-003) | K-2.2.1 / K-2.2.2 |
+| F-IDN-02 | Sign in and sign out | identity | 2.2 | Sign in starts a session (T-IDN-004); Wrong password and unknown email look the same (T-IDN-005); Sign out ends the session (T-IDN-006) | K-2.2.1 / K-2.2.2 |
+| F-IDN-03 | Resolve a session for other services | identity | 2.2 | Valid cookie resolves (T-IDN-007); Expired cookie is refused (T-IDN-008); Resolve needs a service token (T-IDN-009) | K-2.2.1 / K-2.2.2 |
+| F-IDN-04 | Become a seller | identity | 2.2 | Buyer becomes seller (T-IDN-010); Moderator cannot change role (T-IDN-011); No endpoint creates a moderator (T-IDN-012) | K-2.2.1 / K-2.2.2 |
+| F-IDN-05 | User lookup for other services | identity | 2.2 | Public fields only (T-IDN-013); Unknown id (T-IDN-014); Lookup by email is limited (T-IDN-015) | K-2.2.1 / K-2.2.2 |
+| F-IDN-06 | Rate limits on sign-in and sign-up | identity | 2.2 | Sixth sign-in in a minute is refused (T-IDN-016); Per-email limit holds across IPs (T-IDN-017); Limit resets after the window (T-IDN-018) | K-2.2.1 / K-2.2.2 |
+| F-IDN-07 | Seed accounts | identity | 2.2 | Seed creates 7 accounts (T-IDN-019); Seed twice (T-IDN-020) | K-2.2.1 / K-2.2.2 |
+| F-CAT-01 | Categories and home feed | catalog | 3.2 | Categories are listed (T-CAT-001); Home feed has 8 newest published (T-CAT-002); Held listings stay out of the feed (T-CAT-003) | K-3.2.1 / K-3.2.2 |
+| F-CAT-02 | Search, filter and sort | catalog | 3.2 | Text search matches title (T-CAT-004); Filters combine (T-CAT-005); Unknown sort is refused (T-CAT-006); Wildcard text is literal (T-CAT-007) | K-3.2.1 / K-3.2.2 |
+| F-CAT-03 | Listing detail | catalog | 3.2 | Published detail is public (T-CAT-008); Held listing is hidden from others (T-CAT-009); Owner sees own held listing (T-CAT-010) | K-3.2.1 / K-3.2.2 |
+| F-CAT-04 | Create a listing | catalog | 3.2 | Seller creates a listing (T-CAT-011); Buyer cannot create (T-CAT-012); Unknown picture is refused (T-CAT-013) | K-3.2.1 / K-3.2.2 |
+| F-CAT-05 | Edit and archive own listings | catalog | 3.2 | Edit triggers a new score (T-CAT-014); Archived listing leaves search (T-CAT-015); Other seller cannot edit (T-CAT-016) | K-3.2.1 / K-3.2.2 |
+| F-CAT-06 | Seller listings | catalog | 3.2 | Public seller listing (T-CAT-017); Own listing list shows every status (T-CAT-018) | K-3.2.1 / K-3.2.2 |
+| F-CAT-07 | Internal status and lookup endpoints | catalog | 3.2 | Moderation publishes a held listing (T-CAT-019); Repeat request is idempotent (T-CAT-020); Orders token cannot set status (T-CAT-021) | K-3.2.1 / K-3.2.2 |
+| F-CAT-08 | Built-in pictures and seed data | catalog | 3.2 | Pictures are listed (T-CAT-022); Seed is idempotent (T-CAT-023); Seed needs its variables (T-CAT-024) | K-3.2.1 / K-3.2.2 |
+| F-CAT-09 | Catalog decision handling and fail-safe | catalog | 5.5 | Allow publishes (T-CAT-025); Flag holds and queues (T-CAT-026); Trust down holds (T-CAT-027); Slow trust holds (T-CAT-028); Invalid trust response holds (T-CAT-029); Moderation down keeps held and retries (T-CAT-030) | K-5.5.1 / K-5.5.2 |
+| F-TRU-01 | Injection check | trust | 5.3 | Obvious injection is flagged (T-TRU-001); Rule floor applies (T-TRU-002); Plain text is allowed (T-TRU-003) | K-5.3.1 / K-5.3.2 |
+| F-TRU-02 | Toxicity check | trust | 5.3 | Abusive text is flagged (T-TRU-004); Polite text is allowed (T-TRU-005) | K-5.3.1 / K-5.3.2 |
+| F-TRU-03 | Spam check | trust | 5.3 | Spam text is flagged (T-TRU-006); Normal question is allowed (T-TRU-007) | K-5.3.1 / K-5.3.2 |
+| F-TRU-04 | Review sentiment | trust | 5.3 | Clear praise is positive (T-TRU-008); Probability near half is mixed (T-TRU-009); Negative label does not flag (T-TRU-010) | K-5.3.1 / K-5.3.2 |
+| F-TRU-05 | Rating and text disagreement | trust | 5.3 | Five stars with negative text (T-TRU-011); Three stars never disagree (T-TRU-012); Missing stars (T-TRU-013) | K-5.3.1 / K-5.3.2 |
+| F-TRU-06 | Text decision and reason | trust | 5.3 | Worst check wins (T-TRU-014); Over-long text is refused (T-TRU-015); Unknown context is refused (T-TRU-016) | K-5.3.1 / K-5.3.2 |
+| F-TRU-07 | Fraud score for an order | trust | 8.3 | Risky order is flagged (T-TRU-017); Normal order is allowed (T-TRU-018); Missing feature is refused (T-TRU-019) | K-8.3.1 / K-8.3.2 |
+| F-TRU-08 | JSON models and plain evaluation | trust | 5.3 | Bad model file stops start (T-TRU-020); No code-running loaders (T-TRU-021); Plain evaluation matches scikit-learn (T-TRU-022) | K-5.3.1 / K-5.3.2 |
+| F-TRU-09 | Models endpoint | trust | 5.3 | Model list (T-TRU-023); Hash matches file (T-TRU-024) | K-5.3.1 / K-5.3.2 |
+| F-TRU-10 | Training pipeline and metrics.json | trust | 5.2 | Pipeline writes metrics (T-TRU-025); Baseline is reported (T-TRU-026); Negative result is kept (T-TRU-027) | K-5.2.1 / K-5.2.2 |
+| F-TRU-11 | Injection red-team list and report | trust | 5.4 | List is large enough (T-TRU-028); Misses are reported (T-TRU-029) | K-5.4.1 / K-5.4.2 |
+| F-TRU-12 | Synthetic order generator | trust | 8.2 | Same seed same data (T-TRU-030); Fraud rate is documented (T-TRU-031); Rules are documented (T-TRU-032) | K-8.2.1 / K-8.2.2 |
+| F-TRU-13 | Fraud model and cost-based threshold | trust | 8.2 | Cost table is complete (T-TRU-033); Lowest cost is chosen (T-TRU-034); Baselines are costed (T-TRU-035) | K-8.2.1 / K-8.2.2 |
+| F-MOD-01 | Receive queue items | moderation | 7.2 | Item is stored (T-MOD-001); Duplicate is idempotent (T-MOD-002); Token cannot claim another source (T-MOD-003) | K-7.2.1 / K-7.2.2 |
+| F-MOD-02 | Moderator queue | moderation | 7.2 | Queue order (T-MOD-004); Buyer is refused (T-MOD-005); Anonymous is refused (T-MOD-006) | K-7.2.1 / K-7.2.2 |
+| F-MOD-03 | Decide an item | moderation | 7.2 | Approve publishes (T-MOD-007); Owner down keeps item open (T-MOD-008); Closed item is final (T-MOD-009); Long note is refused (T-MOD-010) | K-7.2.1 / K-7.2.2 |
+| F-MOD-04 | Audit log | moderation | 7.2 | Entry is written (T-MOD-011); Role cannot rewrite (T-MOD-012); Actor comes from the session (T-MOD-013) | K-7.2.1 / K-7.2.2 |
+| F-MOD-05 | Moderation is not a gate for owners | moderation | 7.2 | Resend after recovery (T-MOD-014); Low priority item keeps owner status (T-MOD-015) | K-7.2.1 / K-7.2.2 |
+| F-COM-01 | Send a message about a listing | community | 6.2 | Buyer sends a message (T-COM-001); Seller cannot start a thread (T-COM-002); Eleventh message is limited (T-COM-003); Unknown listing (T-COM-004); Over-long message (T-COM-005) | K-6.2.1 / K-6.2.2 |
+| F-COM-02 | Inbox and threads | community | 6.2 | Recipient sees published only (T-COM-006); Sender sees own held message (T-COM-007); Stranger gets not found (T-COM-008) | K-6.2.1 / K-6.2.2 |
+| F-COM-03 | Message decision handling and fail-safe | community | 6.2 | Allow publishes a message (T-COM-009); Flag holds a message (T-COM-010); Trust down holds a message (T-COM-011); Slow trust holds a message (T-COM-012); Moderation down retries (T-COM-013) | K-6.2.1 / K-6.2.2 |
+| F-COM-04 | Write a product review | community | 6.4 | Eligible buyer reviews (T-COM-014); No order no review (T-COM-015); One review per listing (T-COM-016); Orders unavailable refuses (T-COM-017) | K-6.4.1 / K-6.4.2 |
+| F-COM-05 | Product reviews list | community | 6.4 | Only published reviews (T-COM-018); Negative label stays visible (T-COM-019) | K-6.4.1 / K-6.4.2 |
+| F-COM-06 | Product sentiment summary | community | 6.4 | Summary numbers (T-COM-020); Few reviews note (T-COM-021); Empty summary (T-COM-022) | K-6.4.1 / K-6.4.2 |
+| F-COM-07 | Seller sentiment summary and trend | community | 6.4 | Seller summary (T-COM-023); Trend has 8 weeks (T-COM-024); Trend is private (T-COM-025) | K-6.4.1 / K-6.4.2 |
+| F-COM-08 | Disagreement signal | community | 6.4 | Disagreement queues at low priority (T-COM-026); Rejection blocks the review (T-COM-027) | K-6.4.1 / K-6.4.2 |
+| F-COM-09 | Review decision handling and fail-safe | community | 6.4 | Flag holds a review (T-COM-028); Trust down holds a review (T-COM-029); Slow trust holds a review (T-COM-030); Invalid trust body holds a review (T-COM-031) | K-6.4.1 / K-6.4.2 |
+| F-COM-10 | Internal status endpoints | community | 6.2 | Moderation sets a message (T-COM-032); Other token refused (T-COM-033) | K-6.2.1 / K-6.2.2 |
+| F-COM-11 | Seeded reviews | community | 6.4 | Seed creates 8 reviews (T-COM-034); Seed twice (T-COM-035) | K-6.4.1 / K-6.4.2 |
+| F-ORD-01 | Place an order | orders | 4.2 | Order is placed (T-ORD-001); Client price is refused (T-ORD-002); Own listing is refused (T-ORD-003); Catalog down refuses (T-ORD-004) | K-4.2.1 / K-4.2.2 |
+| F-ORD-02 | Fake payment takes no card data | orders | 4.2 | Demo method is accepted (T-ORD-005); Card-like field is refused (T-ORD-006); Digit run is refused (T-ORD-007) | K-4.2.1 / K-4.2.2 |
+| F-ORD-03 | Order history and detail | orders | 4.2 | Own history (T-ORD-008); Other buyer's order (T-ORD-009) | K-4.2.1 / K-4.2.2 |
+| F-ORD-04 | Seller order view | orders | 4.2 | Seller sees own lines (T-ORD-010); Address is never exposed (T-ORD-011) | K-4.2.1 / K-4.2.2 |
+| F-ORD-05 | Eligibility check for reviews | orders | 4.2 | Confirmed order is eligible (T-ORD-012); Held order is not eligible (T-ORD-013); Other token refused (T-ORD-014) | K-4.2.1 / K-4.2.2 |
+| F-ORD-06 | Order decision handling and fail-safe | orders | 8.4 | Allow confirms (T-ORD-015); Flag holds and queues (T-ORD-016); Trust down holds (T-ORD-017); Slow trust holds (T-ORD-018); Moderation down retries (T-ORD-019) | K-8.4.1 / K-8.4.2 |
+| F-ORD-07 | Internal status endpoint and seed | orders | 4.2 | Moderation confirms an order (T-ORD-020); Seed is idempotent (T-ORD-021) | K-4.2.1 / K-4.2.2 |
+| F-WEB-01 | Page shell | web | 1.3 | Banner on every page (T-WEB-001); Skip link is first (T-WEB-002); 320 px has no sideways scroll (T-WEB-003) | K-1.3.1 / K-1.3.2 |
+| F-WEB-02 | Sign in and sign up pages | web | 2.3 | Sign up flow (T-WEB-004); Field errors are linked (T-WEB-005); Wrong password message (T-WEB-006) | K-2.3.1 / K-2.3.2 |
+| F-WEB-03 | Home and category pages | web | 3.3 | Home shows cards (T-WEB-007); Category page (T-WEB-008); Catalog error state (T-WEB-009) | K-3.3.1 / K-3.3.2 |
+| F-WEB-04 | Search results | web | 3.3 | Filters apply (T-WEB-010); Empty results (T-WEB-011); Filters work by keyboard (T-WEB-012) | K-3.3.1 / K-3.3.2 |
+| F-WEB-05 | Product page | web | 3.3 | Product page content (T-WEB-013); Hidden listing gives not found (T-WEB-014); Description is plain text (T-WEB-015) | K-3.3.1 / K-3.3.2 |
+| F-WEB-06 | Seller profile | web | 3.3 | Profile lists items (T-WEB-016) | K-3.3.1 / K-3.3.2 |
+| F-WEB-07 | Sell page | web | 3.3 | Seller creates a listing (T-WEB-017); Buyer sees the offer (T-WEB-018); Picture picker by keyboard (T-WEB-019) | K-3.3.1 / K-3.3.2 |
+| F-WEB-08 | Seller dashboard listings | web | 3.3 | Dashboard lists all statuses (T-WEB-020) | K-3.3.1 / K-3.3.2 |
+| F-WEB-09 | State ownership in web | web | 1.3 | Store holds only shared UI state (T-WEB-021); Query keys per resource (T-WEB-022) | K-1.3.1 / K-1.3.2 |
+| F-WEB-10 | Moderator queue page | web | 7.4 | Moderator approves (T-WEB-023); Rejected change rolls back (T-WEB-024); Buyer is forbidden (T-WEB-025) | K-7.4.1 / K-7.4.2 |
+| F-WEB-11 | Status words for held and blocked items | web | 5.6 | Held shown as words (T-WEB-026); Polling stops on change (T-WEB-027) | K-5.6.1 / K-5.6.2 |
+| F-WEB-12 | Inbox and message seller | web | 6.3 | Buyer messages a seller (T-WEB-028); Seller reads the inbox (T-WEB-029); Injection-like text is plain (T-WEB-030) | K-6.3.1 / K-6.3.2 |
+| F-WEB-13 | Cart | web | 4.3 | Add to cart (T-WEB-031); Corrupt storage is discarded (T-WEB-032); Prices come from catalog (T-WEB-033) | K-4.3.1 / K-4.3.2 |
+| F-WEB-14 | Checkout and confirmation | web | 4.3 | Checkout completes (T-WEB-034); No card field exists (T-WEB-035) | K-4.3.1 / K-4.3.2 |
+| F-WEB-15 | Order history page | web | 4.3 | History lists orders (T-WEB-036); Empty history (T-WEB-037) | K-4.3.1 / K-4.3.2 |
+| F-WEB-16 | Seller dashboard orders | web | 4.3 | Seller order lines (T-WEB-038) | K-4.3.1 / K-4.3.2 |
+| F-WEB-17 | Reviews and sentiment on pages | web | 6.5 | Summary with count (T-WEB-039); Few reviews note (T-WEB-040); Model note is present (T-WEB-041) | K-6.5.1 / K-6.5.2 |
+| F-WEB-18 | Write a review | web | 6.5 | Eligible buyer sees the form (T-WEB-042); Others see no form (T-WEB-043); Stars by keyboard (T-WEB-044) | K-6.5.1 / K-6.5.2 |
+| F-WEB-19 | Seller sentiment trend | web | 6.5 | Trend table (T-WEB-045) | K-6.5.1 / K-6.5.2 |
+| F-WEB-20 | Server-side service calls | web | 1.3 | Tokens never reach the browser (T-WEB-046); Invalid upstream body (T-WEB-047) | K-1.3.1 / K-1.3.2 |
+| F-WEB-21 | Built-in SVG pictures | web | 3.3 | Twelve pictures exist (T-WEB-048); Alt text is shown (T-WEB-049); No raster files (T-WEB-050) | K-3.3.1 / K-3.3.2 |
+| F-WEB-22 | Held orders and order items on web | web | 8.5 | Buyer sees Under review (T-WEB-051); Moderator sees order summary (T-WEB-052) | K-8.5.1 / K-8.5.2 |
+| NF-OBS-01 * | Request id | platform | 2.2 | Request id is echoed (T-OBS-001); Request id is created (T-OBS-002) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-OBS-02 * | Health endpoint | platform | 2.2 | Health is open and minimal (T-OBS-003); Health fails without database (T-OBS-004) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-OBS-03 * | Logs hold no content | platform | 2.2 | Canary text is not logged (T-OBS-005); Log fields are fixed (T-OBS-006) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-SEC-01 * | Validate every boundary with zod | platform | 2.2 | Unknown field is rejected (T-SEC-001); Upstream body is validated (T-SEC-002) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-SEC-02 * | Parameterised SQL only | platform | 2.2 | Injection strings are data (T-SEC-003); Static check for joined SQL (T-SEC-004) | K-2.2.1, K-3.2.1, K-4.2.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-6.2.2, K-7.2.2 |
+| NF-SEC-03 * | Authorisation in server code | platform | 2.2 | Role matrix (T-SEC-005); Proxy is not the only check (T-SEC-006) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-SEC-04 * | Rate limits | platform | 2.2 | Address limit holds (T-SEC-007); Client IP limit holds (T-SEC-008) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-SEC-05 * | Size caps | platform | 2.2 | Big body is refused (T-SEC-009); Field cap is enforced (T-SEC-010) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-SEC-06 | Origin check | web | 1.3 | Foreign origin is refused (T-SEC-011); Missing origin is refused (T-SEC-012) | K-1.3.1 / K-1.3.2 |
+| NF-SEC-07 | Cookie settings | identity | 2.2 | Cookie attributes (T-SEC-013) | K-2.2.1 / K-2.2.2 |
+| NF-SEC-08 | Security headers | web | 1.3 | Web headers (T-SEC-014); Service headers (T-SEC-015) | K-1.3.1 / K-1.3.2 |
 | NF-SEC-09 | No secrets in the repository | platform | 1.2 | Scan finds a planted token (T-SEC-016); Clean tree passes (T-SEC-017) | K-1.2.1 / K-1.2.2 |
-| NF-SEC-10 | Models never execute text | trust | 3.2 | Hostile strings return normally (T-SEC-018); Static check (T-SEC-019) | K-3.2.1 / K-3.2.2 |
-| NF-SEC-11 * | Prompt-like text is data | platform | 2.1 | Web never injects HTML (T-SEC-020); Text is stored unchanged (T-SEC-021) | K-2.1.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-2.1.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-SEC-12 | Seed passwords from the environment | identity | 1.3 | Missing variable (T-SEC-022); Password is not printed (T-SEC-023) | K-1.3.1 / K-1.3.2 |
-| NF-ZT-01 * | Bearer token on every internal call | platform | 1.3 | Missing token (T-ZT-001); Constant time compare (T-ZT-002) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-ZT-02 * | One token per direction | platform | 1.3 | Wrong link token (T-ZT-003); Service holds only its tokens (T-ZT-004) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-ZT-03 * | Least privilege per token | platform | 1.3 | Endpoint allow-list (T-ZT-005); Moderation may only set status (T-ZT-006) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-ZT-04 * | The server decides the actor | platform | 1.3 | Actor field is rejected (T-ZT-007); Service writes are attributed (T-ZT-008) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-ZT-05 * | Validate responses from other services | platform | 2.1 | Bad upstream body (T-ZT-009); Bad body keeps item held (T-ZT-010) | K-2.1.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-2.1.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-ZT-06 * | Fail closed on missing tokens | platform | 1.3 | Missing token stops start (T-ZT-011); Short token stops start (T-ZT-012); No bypass flag (T-ZT-013) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
+| NF-SEC-10 | Models never execute text | trust | 5.3 | Hostile strings return normally (T-SEC-018); Static check (T-SEC-019) | K-5.3.1 / K-5.3.2 |
+| NF-SEC-11 * | Prompt-like text is data | platform | 3.2 | Web never injects HTML (T-SEC-020); Text is stored unchanged (T-SEC-021) | K-3.2.1, K-4.2.1, K-6.2.1, K-7.2.1 / K-3.2.2, K-4.2.2, K-6.2.2, K-7.2.2 |
+| NF-SEC-12 | Seed passwords from the environment | identity | 2.2 | Missing variable (T-SEC-022); Password is not printed (T-SEC-023) | K-2.2.1 / K-2.2.2 |
+| NF-ZT-01 * | Bearer token on every internal call | platform | 2.2 | Missing token (T-ZT-001); Constant time compare (T-ZT-002) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-ZT-02 * | One token per direction | platform | 2.2 | Wrong link token (T-ZT-003); Service holds only its tokens (T-ZT-004) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-ZT-03 * | Least privilege per token | platform | 2.2 | Endpoint allow-list (T-ZT-005); Moderation may only set status (T-ZT-006) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-ZT-04 * | The server decides the actor | platform | 2.2 | Actor field is rejected (T-ZT-007); Service writes are attributed (T-ZT-008) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-ZT-05 * | Validate responses from other services | platform | 3.2 | Bad upstream body (T-ZT-009); Bad body keeps item held (T-ZT-010) | K-3.2.1, K-4.2.1, K-6.2.1, K-7.2.1 / K-3.2.2, K-4.2.2, K-6.2.2, K-7.2.2 |
+| NF-ZT-06 * | Fail closed on missing tokens | platform | 2.2 | Missing token stops start (T-ZT-011); Short token stops start (T-ZT-012); No bypass flag (T-ZT-013) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
 | NF-ZT-07 | Tokens live only in the environment | platform | 1.2 | Placeholders only (T-ZT-014); No public token variable (T-ZT-015) | K-1.2.1 / K-1.2.2 |
-| NF-ZT-08 | Web treats input as untrusted | web | 1.4 | Bad URL parameter (T-ZT-016); Bad storage is dropped (T-ZT-017) | K-1.4.1 / K-1.4.2 |
-| NF-ZT-09 | Components do not fetch | web | 1.4 | No fetch in components (T-ZT-018) | K-1.4.1 / K-1.4.2 |
-| NF-ZT-10 | Feature folders import through index | web | 1.4 | Import boundary check (T-ZT-019) | K-1.4.1 / K-1.4.2 |
-| NF-ZT-11 | UI checks are convenience only | web | 4.3 | Direct call is refused (T-ZT-020) | K-4.3.1 / K-4.3.2 |
+| NF-ZT-08 | Web treats input as untrusted | web | 1.3 | Bad URL parameter (T-ZT-016); Bad storage is dropped (T-ZT-017) | K-1.3.1 / K-1.3.2 |
+| NF-ZT-09 | Components do not fetch | web | 1.3 | No fetch in components (T-ZT-018) | K-1.3.1 / K-1.3.2 |
+| NF-ZT-10 | Feature folders import through index | web | 1.3 | Import boundary check (T-ZT-019) | K-1.3.1 / K-1.3.2 |
+| NF-ZT-11 | UI checks are convenience only | web | 7.4 | Direct call is refused (T-ZT-020) | K-7.4.1 / K-7.4.2 |
 | NF-DAT-01 | One schema and one role per service | platform | 1.2 | Role is confined (T-DAT-001); Roles exist (T-DAT-002) | K-1.2.1 / K-1.2.2 |
 | NF-DAT-02 | No cross-schema joins or keys | platform | 1.2 | Migration check (T-DAT-003); Query check (T-DAT-004) | K-1.2.1 / K-1.2.2 |
-| NF-DAT-03 * | Plain SQL migrations | platform | 1.3 | Applies in order (T-DAT-005); Changed file is refused (T-DAT-006); Runner copies are identical (T-DAT-007) | K-1.3.1, K-2.1.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-DAT-04 | Trust has no database | trust | 3.2 | No driver (T-DAT-008); Stateless (T-DAT-009) | K-3.2.1 / K-3.2.2 |
-| NF-FS-01 * | Unpublished items stay private | platform | 2.1 | Other users see nothing (T-FS-001); Owner sees status (T-FS-002) | K-2.1.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-2.1.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-FS-02 * | Timeouts | platform | 2.1 | Timeout is honoured (T-FS-003); Identity timeout (T-FS-004) | K-2.1.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-2.1.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-ST-01 | One owner per piece of state | web | 1.4 | Ownership table is covered (T-ST-001) | K-1.4.1 / K-1.4.2 |
-| NF-ST-02 | No copies of server data | web | 4.3 | Server data is not in the store (T-ST-002) | K-4.3.1 / K-4.3.2 |
-| NF-ST-03 | Compute, do not store | web | 5.4 | Count is derived (T-ST-003) | K-5.4.1 / K-5.4.2 |
-| NF-ST-04 | Optimistic edits roll back | web | 4.3 | Rollback announced (T-ST-004) | K-4.3.1 / K-4.3.2 |
-| NF-ST-05 | Server components fetch on the server | web | 2.2 | Single fetch (T-ST-005) | K-2.2.1 / K-2.2.2 |
+| NF-DAT-03 * | Plain SQL migrations | platform | 2.2 | Applies in order (T-DAT-005); Changed file is refused (T-DAT-006); Runner copies are identical (T-DAT-007) | K-2.2.1, K-3.2.1, K-4.2.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-6.2.2, K-7.2.2 |
+| NF-DAT-04 | Trust has no database | trust | 5.3 | No driver (T-DAT-008); Stateless (T-DAT-009) | K-5.3.1 / K-5.3.2 |
+| NF-FS-01 * | Unpublished items stay private | platform | 3.2 | Other users see nothing (T-FS-001); Owner sees status (T-FS-002) | K-3.2.1, K-4.2.1, K-6.2.1, K-7.2.1, K-7.3.1 / K-3.2.2, K-4.2.2, K-6.2.2, K-7.2.2, K-7.3.2 |
+| NF-FS-02 * | Timeouts | platform | 3.2 | Timeout is honoured (T-FS-003); Identity timeout (T-FS-004) | K-3.2.1, K-4.2.1, K-6.2.1, K-7.2.1, K-7.3.1 / K-3.2.2, K-4.2.2, K-6.2.2, K-7.2.2, K-7.3.2 |
+| NF-ST-01 | One owner per piece of state | web | 1.3 | Ownership table is covered (T-ST-001) | K-1.3.1 / K-1.3.2 |
+| NF-ST-02 | No copies of server data | web | 5.6 | Server data is not in the store (T-ST-002) | K-5.6.1 / K-5.6.2 |
+| NF-ST-03 | Compute, do not store | web | 4.3 | Count is derived (T-ST-003) | K-4.3.1 / K-4.3.2 |
+| NF-ST-04 | Optimistic edits roll back | web | 7.4 | Rollback announced (T-ST-004) | K-7.4.1 / K-7.4.2 |
+| NF-ST-05 | Server components fetch on the server | web | 3.3 | Single fetch (T-ST-005) | K-3.3.1 / K-3.3.2 |
 | NF-TST-01 | Four test levels | platform | 1.1 | Folders exist (T-TST-001) | K-1.1.1 / K-1.1.2 |
 | NF-TST-02 | No fixed sleeps | platform | 1.1 | Sleep scan (T-TST-002) | K-1.1.1 / K-1.1.2 |
-| NF-TST-03 | Coverage measured per Part | platform | 1.5 | Coverage report exists (T-TST-003) | K-1.5.1 / K-1.5.2 |
-| NF-TST-04 | End-to-end flows | platform | 7.1 | All flows pass (T-TST-004) | K-7.1.1 / K-7.1.2 |
+| NF-TST-03 | Coverage measured per Part | platform | 1.4 | Coverage report exists (T-TST-003) | K-1.4.1, K-2.4.1, K-3.4.1, K-4.4.1, K-5.7.1, K-6.6.1, K-7.5.1, K-8.6.1 / K-1.4.3, K-2.4.3, K-3.4.3, K-4.4.3, K-5.7.3, K-6.6.3, K-7.5.3, K-8.6.3 |
+| NF-TST-04 | End-to-end flows | platform | 9.2 | All flows pass (T-TST-004) | K-9.2.1 / K-9.2.2 |
 | NF-CON-01 | Contracts and contract tests | platform | 1.1 | Valid examples pass (T-CON-001); Invalid examples fail (T-CON-002); Python accepts the same examples (T-CON-003) | K-1.1.1 / K-1.1.2 |
-| NF-COD-01 * | Layering and SOLID | platform | 1.3 | Layer check (T-COD-001); Fakes pass the same suite (T-COD-002) | K-1.3.1, K-2.1.1, K-3.2.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-3.2.2, K-4.1.2, K-5.1.2, K-5.3.2 |
+| NF-COD-01 * | Layering and SOLID | platform | 2.2 | Layer check (T-COD-001); Fakes pass the same suite (T-COD-002) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
 | NF-COD-02 | Strict TypeScript | platform | 1.1 | No any (T-COD-003) | K-1.1.1 / K-1.1.2 |
-| NF-COD-03 * | Fail fast | platform | 1.3 | Nothing written on invalid input (T-COD-004) | K-1.3.1, K-2.1.1, K-4.1.1, K-5.1.1, K-5.3.1 / K-1.3.2, K-2.1.2, K-4.1.2, K-5.1.2, K-5.3.2 |
-| NF-COD-04 | Open for new checks | trust | 3.2 | New handler is picked up (T-COD-005) | K-3.2.1 / K-3.2.2 |
-| NF-A11Y-01 | Colour contrast by script | platform | 1.1 | Palette passes (T-A11Y-001); Script catches a bad pair (T-A11Y-002) | K-1.1.1 / K-1.1.2 |
-| NF-A11Y-02 | Keyboard, focus and target size | web | 1.4 | Tab order (T-A11Y-003); Target size (T-A11Y-004) | K-1.4.1 / K-1.4.2 |
-| NF-A11Y-03 | Errors, status and decisions | web | 1.4 | One live region (T-A11Y-005); Decision words (T-A11Y-006) | K-1.4.1 / K-1.4.2 |
-| NF-A11Y-04 | Responsive widths | web | 1.4 | Three widths (T-A11Y-007) | K-1.4.1 / K-1.4.2 |
-| NF-A11Y-05 | Automated axe checks | platform | 7.1 | Axe on all pages (T-A11Y-008) | K-7.1.1 / K-7.1.2 |
+| NF-COD-03 * | Fail fast | platform | 2.2 | Nothing written on invalid input (T-COD-004) | K-2.2.1, K-3.2.1, K-4.2.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-6.2.2, K-7.2.2 |
+| NF-COD-04 | Open for new checks | trust | 5.3 | New handler is picked up (T-COD-005) | K-5.3.1 / K-5.3.2 |
+| NF-A11Y-01 | Colour contrast by script | platform | 1.1 | Palette passes (T-A11Y-001); Script catches a bad pair (T-A11Y-002); Ratios per text size (T-A11Y-014) | K-1.1.1 / K-1.1.2 |
+| NF-A11Y-02 | Keyboard, focus and target size | web | 1.3 | Tab order (T-A11Y-003); Target size (T-A11Y-004) | K-1.3.1 / K-1.3.2 |
+| NF-A11Y-03 | Errors, status and decisions | web | 1.3 | One live region (T-A11Y-005); Decision words (T-A11Y-006); Every input has a label (T-A11Y-013) | K-1.3.1 / K-1.3.2 |
+| NF-A11Y-04 | Responsive widths | web | 1.3 | Three widths (T-A11Y-007) | K-1.3.1 / K-1.3.2 |
+| NF-A11Y-05 | Automated axe checks | platform | 9.2 | Axe on all pages (T-A11Y-008) | K-9.2.1 / K-9.2.2 |
 | NF-LIC-01 | Licence audit | platform | 1.1 | Allowed passes (T-LIC-001); Fail closed (T-LIC-002); Exception is named (T-LIC-003) | K-1.1.1 / K-1.1.2 |
 | NF-LIC-02 | Vulnerability audit | platform | 1.2 | Audit job fails on high (T-LIC-004) | K-1.2.1 / K-1.2.2 |
 | NF-LIC-03 | Package rules | platform | 1.1 | Pin check (T-LIC-005); Install scripts listed (T-LIC-006) | K-1.1.1 / K-1.1.2 |
 | NF-CI-01 | CI hygiene | platform | 1.2 | Unpinned action fails (T-CI-001); Permissions are read-only (T-CI-002) | K-1.2.1 / K-1.2.2 |
 | NF-CI-02 | CI jobs | platform | 1.2 | Pipeline definition (T-CI-003) | K-1.2.1 / K-1.2.2 |
-| NF-CI-03 | Training workflow artifacts | trust | 3.1 | Artifacts are declared (T-CI-004) | K-3.1.1 / K-3.1.2 |
+| NF-CI-03 | Training workflow artifacts | trust | 5.2 | Artifacts are declared (T-CI-004) | K-5.2.1 / K-5.2.2 |
 | NF-DOC-01 | README proof check | platform | 1.1 | Missing image is caught (T-DOC-001); Number must come from metrics (T-DOC-002) | K-1.1.1 / K-1.1.2 |
 | NF-DOC-02 | Documentation consistency | platform | 1.1 | Orphan T-ID is caught (T-DOC-003); Missing task is caught (T-DOC-004) | K-1.1.1 / K-1.1.2 |
 | NF-DOC-03 | Progress file size | platform | 1.1 | Length check (T-DOC-005) | K-1.1.1 / K-1.1.2 |
-| NF-DOC-04 | Proof artifacts | platform | 7.1 | Screenshots are uploaded (T-DOC-006); Fraud caption says synthetic (T-DOC-007) | K-7.1.1 / K-7.1.2 |
+| NF-DOC-04 | Proof artifacts | platform | 9.2 | Screenshots are uploaded (T-DOC-006); Fraud caption says synthetic (T-DOC-007) | K-9.2.1 / K-9.2.2 |
 | NF-PRC-01 | One service per commit | platform | 1.1 | Two services in one commit (T-PRC-001) | K-1.1.1 / K-1.1.2 |
-| NF-PRC-02 | Reviews | platform | 1.5 | Review record exists (T-PRC-002) | K-1.5.1 / K-1.5.2 |
-| NF-ML-01 | Metrics and baselines | trust | 3.1 | Report fields (T-ML-001) | K-3.1.1 / K-3.1.2 |
+| NF-PRC-02 | Reviews | platform | 2.1 | Review record exists (T-PRC-002) | K-2.1.1, K-9.4.1 / K-2.1.2, K-9.4.2 |
+| NF-ML-01 | Metrics and baselines | trust | 5.2 | Report fields (T-ML-001) | K-5.2.1 / K-5.2.2 |
+| NF-ARC-01 | Services share only contracts | platform | 1.1 | No import across services (T-ARC-001); Contracts and test helpers may be imported (T-ARC-002); Each service has its own manifest (T-ARC-003) | K-1.1.1 / K-1.1.2 |
+| NF-ARC-02 | Folder organisation rules | platform | 1.1 | Shared never imports features (T-ARC-004); No dumping-ground names (T-ARC-005) | K-1.1.1 / K-1.1.2 |
+| NF-AUT-01 | Autonomy rules in SPEC.md | platform | 1.1 | Autonomy rules are present (T-AUT-001); Stop and wait wording is refused (T-AUT-002) | K-1.1.1 / K-1.1.2 |
+| NF-AUT-02 | Pull request description | platform | 1.1 | Ten lines pass and eleven fail (T-AUT-003); Noticed line is required (T-AUT-004) | K-1.1.1 / K-1.1.2 |
+| NF-AUT-03 | Only the owner merges | platform | 1.1 | Workflows never merge or push to main (T-AUT-005) | K-1.1.1 / K-1.1.2 |
+| NF-SEC-13 | Service URLs and tokens come from configuration | platform | 1.1 | No literal service URL in source (T-SEC-024); A URL from a request is refused (T-SEC-025) | K-1.1.1 / K-1.1.2 |
+| NF-SEC-14 | No dynamic code, shell commands or built paths | platform | 1.1 | eval and new Function are refused (T-SEC-026); Shell commands and built paths are refused (T-SEC-027) | K-1.1.1 / K-1.1.2 |
+| NF-SEC-15 * | No internals in responses | platform | 2.2 | Internal error is generic (T-SEC-028); Error log line has no stack (T-SEC-029) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-SEC-16 | Scans each Part and no automatic upgrade | platform | 1.2 | No automatic fix step (T-SEC-030); Scan result is reported (T-SEC-031) | K-1.2.1 / K-1.2.2 |
+| NF-SEC-17 * | Services bind to loopback and send no CORS headers | platform | 2.2 | Service binds to loopback (T-SEC-032); No CORS header is sent (T-SEC-033) | K-2.2.1, K-3.2.1, K-4.2.1, K-5.3.1, K-6.2.1, K-7.2.1 / K-2.2.2, K-3.2.2, K-4.2.2, K-5.3.2, K-6.2.2, K-7.2.2 |
+| NF-A11Y-06 | Semantic HTML | web | 1.3 | No clickable div (T-A11Y-009); Actions are buttons and navigation is links (T-A11Y-010) | K-1.3.1 / K-1.3.2 |
+| NF-A11Y-07 | Component tests query by role or label | web | 1.3 | Test ids and selectors are refused (T-A11Y-011) | K-1.3.1 / K-1.3.2 |
+| NF-A11Y-08 | No conformance claim | platform | 1.1 | Compliance claim is caught (T-A11Y-012) | K-1.1.1 / K-1.1.2 |
+| NF-CLI-01 | One MarketplaceClient interface with a fake | web | 1.3 | Fake passes the contract suite (T-CLI-001); Second implementation replaces the first (T-CLI-002) | K-1.3.1 / K-1.3.2 |
+| NF-DOC-05 | Proof script is followed | platform | 9.2 | Every step has a screenshot (T-DOC-008); README links the proof script (T-DOC-009) | K-9.2.1 / K-9.2.2 |
+| NF-DOC-06 | Progress file content | platform | 1.1 | Progress file has its fields (T-DOC-010); Missing field is caught (T-DOC-011) | K-1.1.1 / K-1.1.2 |
 
 ## 18. Known limitations
 
@@ -1428,7 +1444,7 @@ The per-Part requirements, design and tasks are in `.kiro/specs/part-<N>-<servic
 
 ### 19.5 Pausing and resuming
 
-PROGRESS.md is replaced, never appended, and has at most 25 lines (NF-DOC-03). It holds: current Part and batch, the next task id, blockers, the owner's open actions, the last verified state, unfixed review findings and the review log. A new session reads SPEC.md and PROGRESS.md, runs the review of the previous Part if the next task is the first of a Part from Part 2 on, and continues. If the session ended in the middle of a batch, the next session starts at the first unticked task and runs the affected tests first.
+PROGRESS.md is replaced, never appended, and has at most 25 lines (NF-DOC-03). It holds: current Part and batch, the next task id, blockers, the owner's open actions, the last verified state, unfixed review findings and the review log. A new session reads SPEC.md and PROGRESS.md, runs the review of the previous Part if the next task is the first of a Part from Part 2 on, and continues. The review is run once per Part: PROGRESS.md records that it is done, so a later session skips it. When the previous Part pull request is not merged into main after the review and its fix round, the session stops under hard stop rule 3 (an earlier Part it depends on is not merged), writes that into PROGRESS.md and the owner merges and starts the session again (D-41). If the session ended in the middle of a batch, the next session starts at the first unticked task and runs the affected tests first.
 
 ### 19.6 Plan it: senior review of this spec
 
@@ -1452,9 +1468,9 @@ Kiro Web autonomous mode forces the model to Auto, so this table is a guide for 
 ## 20. Microservice rules
 
 1. One service owns its data. No other service reads its tables, and there are no cross-schema joins or foreign keys (section 7).
-2. Services talk only by HTTP with a bearer token and a contract (sections 5 and 6). They never import each other (D-12). Only `contracts/` and test helpers are shared (D-35).
+2. Services talk only by HTTP with a bearer token and a contract (sections 5 and 6). They never import each other (D-12, NF-ARC-01). Only `contracts/` and test helpers are shared (D-35).
 3. A contract comes first. Provider first, then consumer, with the same example files passing on both sides (NF-CON-01).
-4. Each service starts, builds, tests and is audited alone, with its own `package.json` and lockfile (or `pyproject` for trust).
+4. Each service starts, builds, tests and is audited alone, with its own `package.json` and lockfile (or `pyproject` for trust) (NF-ARC-01).
 5. Every call has a timeout (section 4), no retry inside a request, and a defined result when the callee is down (section 2, each Part).
 6. Service URLs and tokens come only from configuration read at start, never from a request, a database row or a literal in code (NF-SEC-13).
 7. Every service answers `GET /health` without a token with `{ "status": "ok" }`.
@@ -1475,18 +1491,18 @@ Rules, each tested (IDs in section 17 and in the Part specs):
 
 1. Every request body, query, parameter and header the service reads is validated with a strict schema. Unknown fields are rejected, not ignored (E_VALIDATION).
 2. Maximum body size is written once per endpoint class and reused (below).
-3. SQL uses placeholders only. There is no `eval`, no `new Function`, no string-built shell command, and no `dangerouslySetInnerHTML` in web.
-4. Responses and logs never contain a stack trace, a token, a cookie, a password or message text (NF-OBS, NF-SEC).
-5. No browser-facing CORS headers on services: services listen on 127.0.0.1 and only web calls them. Web checks `Origin` on state-changing requests.
+3. SQL uses placeholders only. There is no `eval`, no `new Function`, no string-built shell command, and no `dangerouslySetInnerHTML` in web (NF-SEC-02, NF-SEC-11, NF-SEC-14). File paths are never built from user input.
+4. Responses and logs never contain a stack trace, a token, a cookie, a password or message text (NF-OBS-03, NF-SEC-15).
+5. No browser-facing CORS headers on services: services listen on 127.0.0.1 and only web calls them. Web checks `Origin` on state-changing requests (NF-SEC-06, NF-SEC-17).
 6. Rate limits are the ones in section 4 (D-23).
-7. At the end of each Part the vulnerability scans run and are reported. A finding is never fixed by upgrading a package automatically. An upgrade is a separate, recorded decision (DECISIONS.md), because the licence and pin checks must run on it.
+7. At the end of each Part the vulnerability scans run and are reported. A finding is never fixed by upgrading a package automatically. An upgrade is a separate, recorded decision (DECISIONS.md), because the licence and pin checks must run on it (NF-SEC-16).
 8. This project adds no package for security. D-28 stays: headers and rate limiters are written in the repository.
 
 | Concern | What this project uses | Where | Limit or value | Test |
 |---|---|---|---|---|
 | Validation, TypeScript services and web | zod, `strict()` objects | every route, every service response, local storage, URL parameters | unknown fields rejected, field caps from section 4 | NF-SEC-01, NF-ZT-05, NF-ZT-08 |
 | Validation, trust | Pydantic models with `extra="forbid"` | trust routes and response models | same field caps | NF-SEC-01, NF-CON-01 |
-| Body size, all JSON endpoints in all services (one class) | size check before parsing | every service | 16384 bytes, E_TOO_LARGE (cookie header 4096 characters) | NF-SEC-03 |
+| Body size, all JSON endpoints in all services (one class) | size check before parsing | every service | 16384 bytes, E_TOO_LARGE (cookie header 4096 characters) | NF-SEC-05 |
 | Security headers | a small middleware written in the repository (D-28), no `helmet` | every service (`X-Content-Type-Options: nosniff`, `Cache-Control: no-store` on authenticated responses) and web (adds a Content Security Policy that forbids inline scripts without a nonce and frame embedding, and `Referrer-Policy`) | values fixed in the Part 2 and Part 1 designs | NF-SEC-08 |
 | CORS and origin | no CORS headers on services. Web compares `Origin` with `WEB_ORIGIN`, Better Auth also checks it | web and identity | E_ORIGIN | NF-SEC-06 |
 | Rate limiting | two small in-memory classes written in the repository (D-23), no `express-rate-limit` | every service | 600 per 60 s per address, 120 per 60 s per client IP, plus sign-in, sign-up and message limits from section 4 | NF-SEC-04 |
@@ -1494,6 +1510,11 @@ Rules, each tested (IDs in section 17 and in the Part specs):
 | Vulnerability scan, JavaScript | `npm audit` per package, run by CI and at the end of each Part | each TypeScript package and web | CI fails on high; a Part report lists the rest | NF-LIC-02 |
 | Vulnerability scan, Python | `pip-audit` on the pinned requirements | trust and training | same | NF-LIC-02 |
 | Secret scan | `scripts/secret-scan.mjs` | CI | fails on a match | NF-SEC-09 |
+| Service URLs and tokens | read from configuration at start, never from a request, a row or a literal | every service and web | static check in `scripts/check-boundaries.mjs` | NF-SEC-13 |
+| Dynamic code, shell and paths | static check for `eval`, `new Function`, `child_process`, paths built from input | every service and web | the check fails the build | NF-SEC-14 |
+| Error bodies and logs | fixed E_INTERNAL message, fixed log fields | every service | no stack, path, token or secret | NF-SEC-15 |
+| Listening address | `127.0.0.1` only, no `Access-Control-Allow-Origin` header ever | every service | never `*` | NF-SEC-17 |
+| Scan report, no upgrade | scans are read and reported, no `npm audit fix` or `npm update` step | CI and the last batch of each Part | none | NF-SEC-16 |
 
 Scans are reported in the last batch of each Part (section 2). Not verified: the exact advisory counts at build time, because they change over time.
 
