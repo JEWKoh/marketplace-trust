@@ -1,0 +1,15 @@
+{
+  "response": [
+    {
+      "categories": [
+        {
+          "slug": "home",
+          "name": "Home and kitchen"
+        }
+      ]
+    },
+    {
+      "categories": []
+    }
+  ]
+}

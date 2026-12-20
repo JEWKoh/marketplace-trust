@@ -1,5 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/server/session", () => ({ getRequestCookie: async () => undefined }));
+
 import NotFound from "../../not-found";
 import ProductPage from "./page";
 

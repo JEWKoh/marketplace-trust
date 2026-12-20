@@ -3,6 +3,12 @@
  * calls and validates each answer with its contract schema. FakeMarketplaceClient serves tests. Both pass the
  * suite in tests/helpers/marketplace-client-contract.ts. One method per use case, split by feature interface.
  */
+import type { z } from "zod";
+import type { responseSchema as categoriesSchema } from "../../../../contracts/catalog/categories.schema";
+import type { requestSchema as createRequest } from "../../../../contracts/catalog/listing-create.schema";
+import type { listingDetail, listingPage, ownListingPage, sortField } from "../../../../contracts/catalog/listing-fields";
+import type { requestSchema as updateRequest } from "../../../../contracts/catalog/listing-update.schema";
+import type { responseSchema as picturesSchema } from "../../../../contracts/catalog/pictures.schema";
 import type { ErrorCode } from "../../../../contracts/errors";
 
 /** The services that web calls. Trust is called by other services only. */
@@ -24,5 +30,38 @@ export interface ServiceHealthClient {
   getServiceHealth(service: ServiceName): Promise<ClientResult<ServiceHealth>>;
 }
 
+export type Categories = z.infer<typeof categoriesSchema>;
+export type Pictures = z.infer<typeof picturesSchema>;
+export type ListingDetail = z.infer<typeof listingDetail>;
+export type ListingPage = z.infer<typeof listingPage>;
+export type OwnListingPage = z.infer<typeof ownListingPage>;
+export type CreateListingInput = z.infer<typeof createRequest>;
+export type UpdateListingInput = z.infer<typeof updateRequest>;
+export type SortName = z.infer<typeof sortField>;
+
+/** Filters of a search. Prices are in cents. A field that is not set is not sent. */
+export type SearchQuery = { q?: string; category?: string; minPrice?: number; maxPrice?: number; sort?: SortName; page?: number };
+
+/** Who is calling on behalf of a visitor. Only the client IP, which catalog uses for its rate limit. */
+export type CallContext = { clientIp?: string };
+
+/**
+ * The catalog use cases of web (F-WEB-03 to F-WEB-08). The cookie is the session cookie header of the visitor.
+ * It is optional on reads, where it only lets an owner see an unpublished listing, and needed on own listings,
+ * create, update and archive.
+ */
+export interface CatalogClient {
+  getCategories(): Promise<ClientResult<Categories>>;
+  getPictures(): Promise<ClientResult<Pictures>>;
+  getHomeFeed(): Promise<ClientResult<ListingPage>>;
+  searchListings(query: SearchQuery): Promise<ClientResult<ListingPage>>;
+  getListing(id: string, cookie?: string): Promise<ClientResult<ListingDetail>>;
+  getSellerListings(sellerId: string, page?: number): Promise<ClientResult<ListingPage>>;
+  getOwnListings(cookie: string, page?: number): Promise<ClientResult<OwnListingPage>>;
+  createListing(cookie: string, input: CreateListingInput, context?: CallContext): Promise<ClientResult<ListingDetail>>;
+  updateListing(cookie: string, id: string, patch: UpdateListingInput, context?: CallContext): Promise<ClientResult<ListingDetail>>;
+  archiveListing(cookie: string, id: string, context?: CallContext): Promise<ClientResult<ListingDetail>>;
+}
+
 /** Feature interfaces are added here as their Parts are built. */
-export interface MarketplaceClient extends ServiceHealthClient {}
+export interface MarketplaceClient extends ServiceHealthClient, CatalogClient {}

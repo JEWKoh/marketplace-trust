@@ -1,0 +1,22 @@
+{
+  "request": [
+    {
+      "status": "published"
+    },
+    {
+      "status": "blocked"
+    }
+  ],
+  "response": [
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "status": "published",
+      "holdReason": null
+    },
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "status": "blocked",
+      "holdReason": "spam_model"
+    }
+  ]
+}

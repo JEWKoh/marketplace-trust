@@ -27,6 +27,8 @@ export async function main(env: Env, io: Output): Promise<{ code: number; server
     return { code: 1 };
   }
   const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
+  // An idle connection that breaks (database restart) emits "error". Without a listener that ends the process.
+  pool.on("error", () => io.err("identity: a database connection was lost"));
   try {
     const client = await pool.connect();
     try {

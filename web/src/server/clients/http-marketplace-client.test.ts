@@ -1,16 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { runMarketplaceClientContract } from "../../../tests/helpers/marketplace-client-contract";
+import { catalogStubFetch } from "../../../tests/helpers/catalog-stub-fetch";
+import { fakeListings, fakeSessionCookie } from "../../shared/lib/fake-catalog-data";
 import { createHttpMarketplaceClient } from "./http-marketplace-client";
 
 const urls = {
   IDENTITY_URL: "http://identity.invalid:1",
   CATALOG_URL: "http://catalog.invalid:2",
+  TOKEN_WEB_TO_CATALOG: "t".repeat(32),
   COMMUNITY_URL: "http://community.invalid:3",
   ORDERS_URL: "http://orders.invalid:4",
   MODERATION_URL: "http://moderation.invalid:5",
 };
 
-const answering = (async () => Response.json({ status: "ok" })) as unknown as typeof fetch;
+const answering = catalogStubFetch();
 const refusing = (async () => {
   throw new TypeError("fetch failed");
 }) as unknown as typeof fetch;
@@ -34,5 +37,74 @@ describe("http MarketplaceClient", () => {
     }) as unknown as typeof fetch;
     await createHttpMarketplaceClient({ fetchImpl: spy, env: urls }).getServiceHealth("orders");
     expect(seen[0]?.has("authorization")).toBe(false);
+  });
+});
+
+describe("http MarketplaceClient, catalog calls (F-WEB-03..F-WEB-08)", () => {
+  const listing = fakeListings[0]!;
+
+  function recorder(answer: () => Response): { fetchImpl: typeof fetch; seen: { url: URL; headers: Headers; method: string; body: unknown }[] } {
+    const seen: { url: URL; headers: Headers; method: string; body: unknown }[] = [];
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      seen.push({ url: new URL(String(input)), headers: new Headers(init?.headers), method: init?.method ?? "GET", body: init?.body === undefined ? undefined : JSON.parse(String(init.body)) });
+      return answer();
+    }) as unknown as typeof fetch;
+    return { fetchImpl, seen };
+  }
+
+  it("T-WEB-007 the home feed asks for feed=home with the catalog token and no cookie", async () => {
+    const { fetchImpl, seen } = recorder(() => Response.json({ items: [], page: 1, pageSize: 12, total: 0 }));
+    expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).getHomeFeed()).toEqual({ kind: "ok", data: { items: [], page: 1, pageSize: 12, total: 0 } });
+    expect(seen[0]!.url.pathname + seen[0]!.url.search).toBe("/v1/listings?feed=home");
+    expect(seen[0]?.headers.get("authorization")).toBe(`Bearer ${"t".repeat(32)}`);
+    expect(seen[0]?.headers.has("x-user-cookie")).toBe(false);
+  });
+
+  it("T-WEB-010 a search sends only the filters that are set, with prices in cents", async () => {
+    const { fetchImpl, seen } = recorder(() => Response.json({ items: [], page: 2, pageSize: 12, total: 0 }));
+    await createHttpMarketplaceClient({ fetchImpl, env: urls }).searchListings({ q: "mug & cup", category: "home", minPrice: 500, maxPrice: 3000, sort: "price_asc", page: 2 });
+    expect(Object.fromEntries(seen[0]!.url.searchParams)).toEqual({ q: "mug & cup", category: "home", minPrice: "500", maxPrice: "3000", sort: "price_asc", page: "2" });
+    await createHttpMarketplaceClient({ fetchImpl, env: urls }).searchListings({});
+    expect(seen[1]?.url.search).toBe("");
+  });
+
+  it("T-WEB-014 the listing call forwards the cookie of the viewer as X-User-Cookie", async () => {
+    const { fetchImpl, seen } = recorder(() => Response.json(listing));
+    const cookie = fakeSessionCookie(listing.sellerId);
+    await createHttpMarketplaceClient({ fetchImpl, env: urls }).getListing(listing.id, cookie);
+    expect(seen[0]?.url.pathname).toBe(`/v1/listings/${listing.id}`);
+    expect(seen[0]?.headers.get("x-user-cookie")).toBe(cookie);
+  });
+
+  it("F-WEB-06 the seller listing call uses the seller path and a page", async () => {
+    const { fetchImpl, seen } = recorder(() => Response.json({ items: [], page: 3, pageSize: 12, total: 0 }));
+    await createHttpMarketplaceClient({ fetchImpl, env: urls }).getSellerListings("u1Qk3", 3);
+    expect(seen[0]!.url.pathname + seen[0]!.url.search).toBe("/v1/sellers/u1Qk3/listings?page=3");
+  });
+
+  it("F-WEB-08 own listings need the cookie, and create, update and archive send it", async () => {
+    const own = { ...listing, status: "held", holdReason: "trust_unavailable" };
+    const { fetchImpl, seen } = recorder(() => Response.json(own));
+    const client = createHttpMarketplaceClient({ fetchImpl, env: urls });
+    const cookie = fakeSessionCookie(listing.sellerId);
+    const input = { title: "Mug", description: "A mug.", priceCents: 1800, categorySlug: "home", pictureKey: "mug" } as const;
+    await client.createListing(cookie, input, { clientIp: "203.0.113.9" });
+    await client.updateListing(cookie, listing.id, { title: "Mug 2" }, {});
+    await client.archiveListing(cookie, listing.id, {});
+    expect(seen.map((call) => `${call.method} ${call.url.pathname}`)).toEqual(["POST /v1/listings", `PATCH /v1/listings/${listing.id}`, `POST /v1/listings/${listing.id}/archive`]);
+    expect(seen[0]?.body).toEqual(input);
+    expect(seen[0]?.headers.get("x-user-cookie")).toBe(cookie);
+    expect(seen[0]?.headers.get("x-client-ip")).toBe("203.0.113.9");
+    for (const call of seen) expect(call.headers.get("x-user-cookie")).toBe(cookie);
+  });
+
+  it("T-WEB-047 an answer that breaks the listing schema is unavailable", async () => {
+    const { fetchImpl } = recorder(() => Response.json({ ...listing, sellerSecret: "x" }));
+    expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).getListing(listing.id)).toEqual({ kind: "unavailable" });
+  });
+
+  it("T-WEB-014 a refusal passes on the code and the safe message only", async () => {
+    const { fetchImpl } = recorder(() => Response.json({ error: { code: "E_NOT_FOUND", message: "We could not find that.", requestId: "6f1c6d62-9d56-4d4b-8d3e-1f2f6e2a9b11" } }, { status: 404 }));
+    expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).getListing(listing.id)).toEqual({ kind: "error", error: { code: "E_NOT_FOUND", message: "We could not find that." } });
   });
 });

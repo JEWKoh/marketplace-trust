@@ -6,6 +6,7 @@ type Props = {
   title: string;
   priceCents: number;
   sellerName: string;
+  pictureKey: string;
   pictureAlt: string;
   rating: { average: number; count: number } | null;
 };
@@ -16,10 +17,10 @@ function ratingText(rating: Props["rating"]): string {
 }
 
 /** Only the title is a link. There is no card-wide click target that would hide the focus ring. */
-export function ProductCard({ id, title, priceCents, sellerName, pictureAlt, rating }: Props) {
+export function ProductCard({ id, title, priceCents, sellerName, pictureKey, pictureAlt, rating }: Props) {
   return (
     <article className="product-card">
-      <div role="img" aria-label={pictureAlt} className="card-picture" />
+      <img src={`/pictures/${pictureKey}.svg`} alt={pictureAlt} width={320} height={240} className="card-picture" />
       <h3>
         <Link href={`/p/${id}`}>{title}</Link>
       </h3>

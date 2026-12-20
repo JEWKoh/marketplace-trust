@@ -13,7 +13,7 @@ type Handler = (request: Request) => Promise<Response>;
 type Deps = { identity?: IdentityClient; webOrigin?: string };
 
 /** Reads the body up to the limit. Returns null when it is larger. */
-async function readBody(request: Request): Promise<string | null> {
+export async function readBody(request: Request): Promise<string | null> {
   const declared = Number(request.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > bodyLimitBytes) return null;
   if (request.body === null) return "";
@@ -34,7 +34,7 @@ async function readBody(request: Request): Promise<string | null> {
 }
 
 /** The nearest proxy appends the address it saw, so the last entry is the one that is not chosen by the visitor. Anything that is not an IP is dropped. */
-function clientIpOf(request: Request): { clientIp?: string } {
+export function clientIpOf(request: Request): { clientIp?: string } {
   const last = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
   return last !== undefined && isIP(last) !== 0 ? { clientIp: last } : {};
 }

@@ -153,32 +153,32 @@ Done when:
 
 Service: repo. Depends on: Part 2 pull request open.
 
-- [ ] K-3.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 2 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
-- [ ] K-3.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+- [x] K-3.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 2 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [x] K-3.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
 
 #### Batch 3.2: Catalog service
 
 Service: catalog. Depends on: 3.1.
 Covers: F-CAT-01..F-CAT-08, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-FS-01, NF-FS-02, NF-OBS-01..NF-OBS-03, NF-DAT-03, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
-- [ ] K-3.2.1 test (catalog): Feature file and failing tests for the catalog service with the temporary PublishAllScorer.
-- [ ] K-3.2.2 feat (catalog): Implement the catalog service with the temporary PublishAllScorer so that the tests pass.
+- [x] K-3.2.1 test (catalog): Feature file and failing tests for the catalog service with the temporary PublishAllScorer.
+- [x] K-3.2.2 feat (catalog): Implement the catalog service with the temporary PublishAllScorer so that the tests pass.
 
 #### Batch 3.3: Web listing pages, sell page and dashboard listings
 
 Service: web. Depends on: 3.2.
 Covers: F-WEB-03..F-WEB-08, F-WEB-21, NF-ST-05
 
-- [ ] K-3.3.1 test (web): Feature file and failing tests for the home, search, product, seller profile, sell and dashboard pages.
-- [ ] K-3.3.2 feat (web): Implement the home, search, product, seller profile, sell and dashboard pages so that the tests pass.
+- [x] K-3.3.1 test (web): Feature file and failing tests for the home, search, product, seller profile, sell and dashboard pages.
+- [x] K-3.3.2 feat (web): Implement the home, search, product, seller profile, sell and dashboard pages so that the tests pass.
 
 #### Batch 3.4: Part 3 coverage and scan report
 
 Service: repo. Depends on: the other batches of Part 3.
 Covers: NF-TST-03
 
-- [ ] K-3.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
-- [ ] K-3.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [x] K-3.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [x] K-3.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
 - [ ] K-3.4.3 chore (repo): Open the Part 3 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 3 done-when list except the User check lines.
 
 Done when:
@@ -847,6 +847,8 @@ erDiagram
     timestamptz updated_at
   }
 ```
+
+Catalog names that the rest of this file does not fix (DECISIONS.md D-56): categories `home`, `outdoors`, `stationery`, `accessories`; picture keys `mug`, `teapot`, `lamp`, `backpack`, `chair`, `bottle`, `notebook`, `pen`, `clock`, `scarf`, `hat`, `gloves` (also the SVG file names in `web/public/pictures/`); sort values `newest`, `price_asc`, `price_desc`.
 
 ### 7.4 community schema
 

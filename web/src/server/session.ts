@@ -23,10 +23,15 @@ export async function resolveAccount(cookieHeader: string | undefined, client: I
   return result.kind === "unavailable" ? { state: "unavailable" } : { state: "signed-out" };
 }
 
+/** The cookie header of the current request, or undefined when it has none. Server components only. */
+export async function getRequestCookie(): Promise<string | undefined> {
+  const header = (await cookies()).toString();
+  return header === "" ? undefined : header;
+}
+
 /** The account of the current request, read from its cookies. Server components only. */
 export async function getAccountState(): Promise<AccountState> {
-  const store = await cookies();
-  return resolveAccount(store.toString(), getIdentityClient());
+  return resolveAccount(await getRequestCookie(), getIdentityClient());
 }
 
 /** False when identity does not answer its health check. */

@@ -26,16 +26,16 @@ All `/v1` endpoints are called by web only. User endpoints receive `X-User-Cooki
 |---|---|---|---|---|---|---|
 | GET | /health | anyone | none | HealthResponse | none | NF-OBS-02 |
 | GET | /v1/categories | anyone | none | CategoryList | E_SERVICE_AUTH | F-CAT-01 |
-| GET | /v1/listings | anyone | ListingQuery (feed=home, or q, category, minPrice, maxPrice, sort, page) | ListingPage | E_VALIDATION | F-CAT-01, F-CAT-02 |
-| GET | /v1/listings/{id} | anyone, owner for unpublished | none | ListingDetail | E_NOT_FOUND | F-CAT-03 |
-| POST | /v1/listings | seller | CreateListing | ListingDetail | E_VALIDATION, E_FORBIDDEN, E_UNAUTHENTICATED | F-CAT-04 |
-| PATCH | /v1/listings/{id} | owner seller | UpdateListing | ListingDetail | E_VALIDATION, E_FORBIDDEN, E_NOT_FOUND | F-CAT-05 |
-| POST | /v1/listings/{id}/archive | owner seller | none | ListingDetail | E_FORBIDDEN, E_NOT_FOUND | F-CAT-05 |
+| GET | /v1/listings | anyone | ListingQuery (feed=home, or q, category, minPrice, maxPrice, sort of newest, price_asc or price_desc, page) | ListingPage | E_VALIDATION | F-CAT-01, F-CAT-02 |
+| GET | /v1/listings/{id} | anyone, owner for unpublished or archived | none | ListingDetail | E_VALIDATION, E_NOT_FOUND, E_UPSTREAM (owner view while identity is down) | F-CAT-03 |
+| POST | /v1/listings | seller | CreateListing | ListingDetail | E_VALIDATION, E_FORBIDDEN, E_UNAUTHENTICATED, E_UPSTREAM | F-CAT-04 |
+| PATCH | /v1/listings/{id} | owner seller | UpdateListing | ListingDetail | E_VALIDATION, E_FORBIDDEN, E_NOT_FOUND, E_UNAUTHENTICATED, E_UPSTREAM | F-CAT-05 |
+| POST | /v1/listings/{id}/archive | owner seller | none | ListingDetail | E_FORBIDDEN, E_NOT_FOUND, E_UNAUTHENTICATED, E_UPSTREAM | F-CAT-05 |
 | GET | /v1/sellers/{sellerId}/listings | anyone | page | ListingPage | E_VALIDATION | F-CAT-06 |
-| GET | /v1/me/listings | seller | page | OwnListingPage | E_UNAUTHENTICATED, E_FORBIDDEN | F-CAT-06 |
+| GET | /v1/me/listings | seller | page | OwnListingPage | E_UNAUTHENTICATED, E_FORBIDDEN, E_UPSTREAM | F-CAT-06 |
 | GET | /v1/pictures | anyone | none | PictureList | none | F-CAT-08 |
-| PATCH | /internal/v1/listings/{id}/status | moderation | StatusChange | ListingStatus | E_FORBIDDEN, E_CONFLICT, E_NOT_FOUND | F-CAT-07 |
-| GET | /internal/v1/listings/{id} | community, orders | none | InternalListing | E_FORBIDDEN, E_NOT_FOUND | F-CAT-07 |
+| PATCH | /internal/v1/listings/{id}/status | moderation | StatusChange | ListingStatus | E_FORBIDDEN, E_VALIDATION, E_CONFLICT, E_NOT_FOUND | F-CAT-07 |
+| GET | /internal/v1/listings/{id} | community, orders | none | InternalListing | E_FORBIDDEN, E_VALIDATION, E_NOT_FOUND | F-CAT-07 |
 
 ### 2.2 Errors
 
@@ -63,7 +63,7 @@ A listing that trust or moderation cannot handle is not an error for the seller:
 
 ### 2.4 Data
 
-Schema `catalog`, role `catalog_svc`. Tables `categories` and `listings` (see SPEC.md section 7). Listing columns `status`, `hold_reason`, `archived`, `queued`. `queued` is false while a held or blocked listing still has to be sent to moderation. A timer every 60 seconds picks up listings with `queued = false` and a status of held or blocked, asks trust again if the reason is `trust_unavailable`, and sends the queue item. On restart the same query runs, so nothing depends on memory.
+Schema `catalog`, role `catalog_svc`. Tables `categories` and `listings` (see SPEC.md section 7). Listing columns `status`, `hold_reason`, `archived`, `queued`. `queued` is false while a held or blocked listing still has to be sent to moderation. A timer every 60 seconds picks up listings with `queued = false` and a status of held or blocked, asks trust again if the reason is `trust_unavailable`, and sends the queue item. On restart the same query runs, so nothing depends on memory. In Part 3 the timer is not built: the PublishAllScorer never holds a listing and moderation does not exist, so `queued` stays false. K-5.5.2 adds the timer (DECISIONS.md D-56).
 
 Seed: `src/seed.ts` inserts 4 categories and 12 listings as published. It finds seller ids through identity's lookup endpoint by seed email.
 
@@ -160,6 +160,7 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 | T-CAT-013 | API | catalog HTTP API | Unknown picture is refused | status is 400 E_VALIDATION and no row is written | K-3.2.1 |
 | T-CAT-014 | API | catalog HTTP API | Edit triggers a new score | the scorer is called and the status is set again | K-3.2.1 |
 | T-CAT-015 | API | catalog HTTP API | Archived listing leaves search | search no longer returns it | K-3.2.1 |
+| T-CAT-031 | API | catalog HTTP API | Edit of a blocked, held or archived listing is refused | status is 409 E_CONFLICT and nothing changes | K-3.2.1 |
 | T-CAT-016 | API | catalog HTTP API | Other seller cannot edit | status is 403 E_FORBIDDEN | K-3.2.1 |
 | T-CAT-017 | API | catalog HTTP API | Public seller listing | 3 are returned | K-3.2.1 |
 | T-CAT-018 | API | catalog HTTP API | Own listing list shows every status | 4 are returned with statuses | K-3.2.1 |
@@ -198,7 +199,7 @@ Each ID above covers exactly one requirement. This table is the coverage map.
 | F-CAT-02 | T-CAT-004, T-CAT-005, T-CAT-006, T-CAT-007 |
 | F-CAT-03 | T-CAT-008, T-CAT-009, T-CAT-010 |
 | F-CAT-04 | T-CAT-011, T-CAT-012, T-CAT-013 |
-| F-CAT-05 | T-CAT-014, T-CAT-015, T-CAT-016 |
+| F-CAT-05 | T-CAT-014, T-CAT-015, T-CAT-016, T-CAT-031 |
 | F-CAT-06 | T-CAT-017, T-CAT-018 |
 | F-CAT-07 | T-CAT-019, T-CAT-020, T-CAT-021 |
 | F-CAT-08 | T-CAT-022, T-CAT-023, T-CAT-024 |

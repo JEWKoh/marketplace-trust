@@ -43,6 +43,14 @@ jobs:
         run: |
           npm run typecheck
           npm run build
+      - name: Install the catalog packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: catalog
+      - name: Catalog type-check and build
+        working-directory: catalog
+        run: |
+          npm run typecheck
+          npm run build
       - name: Document, contrast, boundary, README and workflow checks
         run: |
           npm run check:docs
@@ -110,6 +118,12 @@ jobs:
       - name: Identity unit and API tests
         working-directory: identity
         run: npm run test:unit
+      - name: Install the catalog packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: catalog
+      - name: Catalog unit and API tests
+        working-directory: catalog
+        run: npm run test:unit
       - name: Python contract tests
         run: npm run test:python
       - name: Integration tests against PostgreSQL
@@ -118,6 +132,11 @@ jobs:
         run: npm run test:integration
       - name: Identity integration tests against PostgreSQL
         working-directory: identity
+        env:
+          TEST_ADMIN_DATABASE_URL: postgresql://postgres:ci-only-${{ github.run_id }}@127.0.0.1:5432/postgres
+        run: npm run test:integration
+      - name: Catalog integration tests against PostgreSQL
+        working-directory: catalog
         env:
           TEST_ADMIN_DATABASE_URL: postgresql://postgres:ci-only-${{ github.run_id }}@127.0.0.1:5432/postgres
         run: npm run test:integration
@@ -138,7 +157,7 @@ jobs:
       - name: Install packages without install scripts
         run: npm ci --ignore-scripts
       - name: Licence audit, pins and install scripts
-        run: node scripts/licence-audit.mjs . web identity
+        run: node scripts/licence-audit.mjs . web identity catalog
       - name: npm audit for the root package
         run: |
           set +e
@@ -165,6 +184,16 @@ jobs:
           npm audit --json | tee audit-identity.json
           set -e
           node ../scripts/check-audit.mjs audit-identity.json
+      - name: Install the catalog packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: catalog
+      - name: npm audit for the catalog package
+        working-directory: catalog
+        run: |
+          set +e
+          npm audit --json | tee audit-catalog.json
+          set -e
+          node ../scripts/check-audit.mjs audit-catalog.json
       - name: pip-audit for contracts/requirements.txt
         run: |
           python -m pip install pip-audit==2.10.1

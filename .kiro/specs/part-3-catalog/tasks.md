@@ -1,6 +1,6 @@
 # Part 3: Catalog with browse, search and product pages: tasks
 
-Format: FRAMEWORK.md section 2.4. Commit message: `<type>(<scope>): <summary> [K-x.y.z]`. One service per commit. Order inside a batch: feature file, failing tests, implementation, refactor. Ids and checkboxes are the same as in SPEC.md section 2.
+Format: FRAMEWORK.md section 2.4. Commit message: `<type>(<scope>): <summary> [K-x.y.z]`. One service per commit. Order inside a batch: feature file, failing tests, implementation, refactor. Ids are the same as in SPEC.md section 2. The checkboxes are only in SPEC.md section 2.
 
 ## Batch 3.1: Senior review of the Part 2 pull request      Services touched: repo
 

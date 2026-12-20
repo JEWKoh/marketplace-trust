@@ -1,0 +1,25 @@
+{
+  "request": [
+    {
+      "status": "held"
+    },
+    {
+      "status": "pending"
+    },
+    {
+      "status": "published",
+      "actor": "moderation"
+    },
+    {
+      "status": "published",
+      "title": "New"
+    },
+    {}
+  ],
+  "response": [
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "status": "published"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "response": [
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "sellerId": "u1Qk3",
+      "title": "Stoneware Mug",
+      "priceCents": 1800,
+      "status": "published"
+    },
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "sellerId": "u1Qk3",
+      "title": "Mug",
+      "priceCents": 1800,
+      "status": "published",
+      "pictureKey": "mug",
+      "description": "no"
+    }
+  ]
+}

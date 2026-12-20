@@ -184,3 +184,113 @@ Feature: Web shell, shared UI, state and the MarketplaceClient
     Given an account exists
     When a wrong password is submitted
     Then the page shows the generic message and no cookie is set
+
+# Part 3, batch 3.3. Source: .kiro/specs/part-3-catalog/design.md section 3.2 (K-3.3.1).
+
+  @F-WEB-03 @T-WEB-007
+  Scenario: Home shows cards
+    Given the seed has run
+    When a visitor opens the home page
+    Then 8 cards and 4 categories are shown
+
+  @F-WEB-03 @T-WEB-008
+  Scenario: Category page
+    Given the seed has run
+    When a visitor opens a category
+    Then only that category's listings are shown
+
+  @F-WEB-03 @T-WEB-009
+  Scenario: Catalog error state
+    Given a failing catalog client
+    When the home page renders
+    Then the error state with retry is shown
+
+  @F-WEB-04 @T-WEB-010
+  Scenario: Filters apply
+    Given the seed has run
+    When a visitor filters by category and price
+    Then the list and the count update
+
+  @F-WEB-04 @T-WEB-011
+  Scenario: Empty results
+    Given no matching listing
+    When the page renders
+    Then the empty state is shown
+
+  @F-WEB-04 @T-WEB-012
+  Scenario: Filters work by keyboard
+    Given the search page is open
+    When the user tabs through controls and submits
+    Then the results update and focus returns to the results heading
+
+  @F-WEB-05 @T-WEB-013
+  Scenario: Product page content
+    Given a published listing
+    When a visitor opens it
+    Then picture, price, seller and description are shown
+
+  @F-WEB-05 @T-WEB-014
+  Scenario: Hidden listing gives not found
+    Given a held listing
+    When another user opens it
+    Then the not-found page is shown
+
+  @F-WEB-05 @T-WEB-015
+  Scenario: Description is plain text
+    Given a description with an HTML tag
+    When the page renders
+    Then the tag is shown as text
+
+  @F-WEB-06 @T-WEB-016
+  Scenario: Profile lists items
+    Given a seeded seller
+    When a visitor opens the profile
+    Then the seller's listings are shown
+
+  @F-WEB-07 @T-WEB-017
+  Scenario: Seller creates a listing
+    Given a signed-in seller
+    When the form is completed
+    Then the listing appears under the dashboard with a status
+
+  @F-WEB-07 @T-WEB-018
+  Scenario: Buyer sees the offer
+    Given a signed-in buyer
+    When the buyer opens the sell page
+    Then the Become a seller action is shown
+
+  @F-WEB-07 @T-WEB-019
+  Scenario: Picture picker by keyboard
+    Given the picker is rendered
+    When arrow keys and Enter are used
+    Then one picture is selected
+
+  @F-WEB-08 @T-WEB-020
+  Scenario: Dashboard lists all statuses
+    Given a seller with a published and a held listing
+    When the seller opens the dashboard
+    Then both are listed with status text
+
+  @F-WEB-21 @T-WEB-048
+  Scenario: Twelve pictures exist
+    Given the pictures folder
+    When the files are counted
+    Then there are 12 SVG files each under 4096 bytes
+
+  @F-WEB-21 @T-WEB-049
+  Scenario: Alt text is shown
+    Given a card with a picture key
+    When the card renders
+    Then the img has the catalog alt text
+
+  @F-WEB-21 @T-WEB-050
+  Scenario: No raster files
+    Given the web public folder
+    When its file types are listed
+    Then only SVG pictures are present
+
+  @NF-ST-05 @T-ST-005
+  Scenario: Single fetch
+    Given a server-rendered page
+    When the browser bundle is inspected
+    Then it contains no query for that data

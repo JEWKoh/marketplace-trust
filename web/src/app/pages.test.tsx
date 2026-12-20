@@ -3,7 +3,8 @@ import path from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import ErrorPage from "./error";
-import HomePage from "./page";
+import { HomeView } from "../features/browse";
+import { FakeMarketplaceClient } from "../shared/lib/fake-marketplace-client";
 import Loading from "./loading";
 
 describe("pages and states (F-WEB-01, UIUX section 5)", () => {
@@ -13,8 +14,8 @@ describe("pages and states (F-WEB-01, UIUX section 5)", () => {
     expect(layout).toMatch(/lang="en"/);
   });
 
-  it("F-WEB-01 the home page has one H1 and the trust note", () => {
-    render(<HomePage />);
+  it("F-WEB-01 the home page has one H1 and the trust note", async () => {
+    render(await HomeView({ client: new FakeMarketplaceClient() }));
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByText("Listings are checked by small models and by people.")).toBeTruthy();
   });

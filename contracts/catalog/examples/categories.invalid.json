@@ -1,0 +1,21 @@
+{
+  "response": [
+    {
+      "categories": [
+        {
+          "slug": "Home Page",
+          "name": "x"
+        }
+      ]
+    },
+    {
+      "categories": [
+        {
+          "slug": "home",
+          "name": "Home",
+          "extra": 1
+        }
+      ]
+    }
+  ]
+}
