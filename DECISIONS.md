@@ -339,9 +339,9 @@ Options: (a) keep horizontal stages; (b) one Part per service in the default ord
 Why: (b) gives a demoable slice per pull request and keeps each pull request reviewable (lower credit cost per session). (c) was rejected because it mixes the security-critical identity service with a larger one. Higher priority lost: security (no scoring of orders in Parts 4 to 7) lost to the dependency order, as in D-25. Nothing is shown to buyers as scored.
 
 ### D-43 ID and table format
-Decided: IDs follow FRAMEWORK.md section 1.1 (F-AREA-nn, NF-AREA-nn, T-AREA-nnn, K-part.batch.n, D-nn, E_NAME). Each design.md has the four sections of SPEC.md section 24, with a functional test specs table (F-ID, scenario, Given, When, Then, K task) and a technical test specs table (T-ID, level, component, case, expected, K task). FRAMEWORK.md templates 2.1 to 2.4 still apply to requirements, the feature file, the endpoint and error tables and the tasks file. The technical table also keeps the column with the F-ID or NF-ID that each T-ID covers, so that each T-ID covers exactly one requirement.
+Decided: IDs follow FRAMEWORK.md section 1.1 (F-AREA-nn, NF-AREA-nn, T-AREA-nnn, K-part.batch.n, D-nn, E_NAME). Each Part's design is the design.md in its Kiro spec folder, with the owner's four sections: 1. Scope (what this Part does and does not do); 2. Technical design (components, data flow, API calls, trust boundaries, error handling); 3. Functional test specs (what the user should experience, table `| ID | Scenario | Given | When | Then | Task |`); 4. Technical test specs (what the code should do, table `| ID | Level | Component | Case | Expected | Task |`). Tests reference an ID from design.md. The endpoint table, error table, headers, caps, tokens, data, pages and training pipeline are sub-sections of section 2. The ID column holds the F-ID, NF-ID or T-ID and the Task column holds the K task. FRAMEWORK.md templates 2.1 to 2.4 still apply to requirements, the feature file, the endpoint and error tables and the tasks file. The requirement that each T-ID covers (exactly one) is kept in a coverage sub-section at the end of section 4, because the owner's technical table has no column for it.
 Options: (a) the owner's own column names only; (b) FRAMEWORK.md ids with the owner's tables; (c) both formats side by side.
-Why: (b) is one format, keeps every existing id and avoids a second numbering. The owner's own text for the design section names was not available, so the four names are defined here (Not verified, section 7). Higher priority lost: none.
+Why: (b) is one format, keeps every existing id and avoids a second numbering. The owner's text for the four sections is now applied as written. Higher priority lost: none.
 
 ### D-44 Web calls the services from the server
 Decided: the web server calls the services (server components and route handlers under `/api/`). The working method said the browser-side code calls services directly, with no API routes and no server actions. The two cannot both hold here. UI components still never call `fetch`: they use hooks and one `MarketplaceClient` interface with a `FakeMarketplaceClient`, and both pass the same contract suite (NF-CLI-01).
@@ -401,7 +401,7 @@ Every rule in the earlier patterns block is listed. "N/A" means not applicable h
 | KISS and YAGNI | SPEC.md 13, 14 | Review and agent rules, no automated check |
 | Fail fast | SPEC.md 13 | NF-COD-03 |
 | Strict TypeScript, no `any` | SPEC.md 13 | NF-COD-02 |
-| Design documents: scope, technical design, functional test specs, technical test specs, each pointing to a task | `.kiro/specs/part-<N>-<service>/design.md` | D-29, D-42, D-43. One folder per Part, four sections in each design. |
+| Each Part's design is the design.md in its Kiro spec folder: 1. Scope, 2. Technical design, 3. Functional test specs (`ID, Scenario, Given, When, Then, Task`), 4. Technical test specs (`ID, Level, Component, Case, Expected, Task`) | `.kiro/specs/part-<N>-<service>/design.md` | D-29, D-42, D-43. One folder per Part, four sections in each design. |
 | Tests reference an ID from the design document | SPEC.md 5, 11 | NF-DOC-02 |
 | Code review: senior per service pull request from the second service, senior per Part, one junior at the end, new session, different model, reviewers never change code, labelled findings, one fix round for Critical and Required, only the owner merges | SPEC.md 12 | NF-PRC-02, D-19 |
 | Agent rules: scope, when stuck, honesty, context and credits, hallucination, destructive actions | SPEC.md 14 | Repeated at the top of every implementation prompt |
@@ -477,6 +477,5 @@ Every rule of the owner's later working-method block (how to work, layout of the
 - Full licence text of scipy's bundled parts.
 - Manual screen reader testing (not planned).
 - Kiro Web autonomous mode forces the model to Auto. Whether later changes allow a model choice again is not verified (D-47).
-- The owner's own text for the four design sections: the names in SPEC.md section 24 are defined here and may differ (D-43).
 - The owner's exact wording of the working method was not available as a file. The autonomy rules in SPEC.md section 14 follow the wording given in the task and are not compared with any other source.
 - Whether a Kiro session can find the previous Part's pull request and run /code-review-and-quality on it in the sandbox (D-41, rule 4).

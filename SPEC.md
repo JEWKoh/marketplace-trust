@@ -1558,11 +1558,13 @@ Not verified: that the model flags the order in step 9 and the text in steps 7 a
 
 ## 24. Document formats
 
-IDs follow FRAMEWORK.md section 1.1 (`F-AREA-nn`, `NF-AREA-nn`, `T-AREA-nnn`, `K-part.batch.n`, `D-nn`, `E_NAME`). The FRAMEWORK.md templates 2.1 to 2.4 still apply to requirements, feature files, endpoint and error tables, and tasks files. Each Part's `design.md` has four sections:
+IDs follow FRAMEWORK.md section 1.1 (`F-AREA-nn`, `NF-AREA-nn`, `T-AREA-nnn`, `K-part.batch.n`, `D-nn`, `E_NAME`). The FRAMEWORK.md templates 2.1 to 2.4 still apply to requirements, feature files, endpoint and error tables, and tasks files.
 
-1. Overview and flow: what the Part builds, a diagram of the flow, and the state it owns.
-2. Interfaces: endpoint table and error table (FRAMEWORK.md 2.3 and 2.4), with the headers, caps and tokens copied from sections 4 to 6.
-3. Functional test specs: a table with the columns F-ID, scenario, Given, When, Then, K task.
-4. Technical test specs: a table with the columns T-ID, level, component, case, expected, K task.
+Each Part's design is the `design.md` in its Kiro spec folder. It must contain:
 
-Each T-ID covers exactly one F-ID or NF-ID. The four section names are defined in this repository because the owner's own section 12 text was not available when this was written (Not verified: it may name the sections differently).
+1. Scope: what this Part does and does not do.
+2. Technical design: components, data flow, API calls, trust boundaries, error handling. The endpoint table, error table, headers, caps, tokens, data, web pages and training pipeline of the Part are sub-sections (`###`) of this section.
+3. Functional test specs: what the user should experience, as a table with the columns `| ID | Scenario | Given | When | Then | Task |`.
+4. Technical test specs: what the code should do, as a table with the columns `| ID | Level | Component | Case | Expected | Task |`.
+
+Tests reference an ID from `design.md`. The ID column holds the F-ID, NF-ID or T-ID and the Task column holds the K task (FRAMEWORK.md section 1.1). Each T-ID covers exactly one F-ID or NF-ID. The requirement that each T-ID covers is listed in the sub-section "Requirement covered by each test" at the end of section 4 of each `design.md`.
