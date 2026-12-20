@@ -52,3 +52,53 @@ describe("FakeMarketplaceClient", () => {
     expect((await client.getListing(id)).kind).toBe("error");
   });
 });
+
+describe("FakeMarketplaceClient, community (F-WEB-12)", () => {
+  const mug = fakeListings[0]!;
+  const buyer = fakeSessionCookie("u-buyer-1");
+  const seller = fakeSessionCookie(mug.sellerId);
+
+  it("T-WEB-028 a buyer sends a message and the thread has it", async () => {
+    const client = new FakeMarketplaceClient();
+    const sent = await client.sendMessage(buyer, { listingId: mug.id, body: "Hello" });
+    expect(sent.kind === "ok" && sent.data).toMatchObject({ listingId: mug.id, buyerId: "u-buyer-1", senderId: "u-buyer-1", body: "Hello", status: "published" });
+    const thread = await client.getThread(buyer, mug.id, "u-buyer-1");
+    expect(thread.kind === "ok" && thread.data.items.map((item) => item.body)).toEqual(["Hello"]);
+  });
+
+  it("F-WEB-12 sending needs a session, a published listing, and a seller may not message their own listing", async () => {
+    const client = new FakeMarketplaceClient();
+    const anonymous = await client.sendMessage("", { listingId: mug.id, body: "Hello" });
+    expect(anonymous.kind === "error" && anonymous.error.code).toBe("E_UNAUTHENTICATED");
+    const unknown = await client.sendMessage(buyer, { listingId: "00000000-0000-4000-8000-00000000ffff", body: "Hello" });
+    expect(unknown.kind === "error" && unknown.error.code).toBe("E_NOT_FOUND");
+    const own = await client.sendMessage(seller, { listingId: mug.id, body: "Hello" });
+    expect(own.kind === "error" && own.error.code).toBe("E_FORBIDDEN");
+  });
+
+  it("F-WEB-12 the seller may answer only in a thread that has a published message", async () => {
+    const client = new FakeMarketplaceClient();
+    const early = await client.sendMessage(seller, { listingId: mug.id, buyerId: "u-buyer-1", body: "Hi" });
+    expect(early.kind === "error" && early.error.code).toBe("E_FORBIDDEN");
+    await client.sendMessage(buyer, { listingId: mug.id, body: "Hello" });
+    const reply = await client.sendMessage(seller, { listingId: mug.id, buyerId: "u-buyer-1", body: "Yes" });
+    expect(reply.kind === "ok" && reply.data.senderId).toBe(mug.sellerId);
+  });
+
+  it("F-WEB-12 a held message is seen by its sender only, and a stranger gets E_NOT_FOUND", async () => {
+    const client = new FakeMarketplaceClient({ messageStatus: "held" });
+    await client.sendMessage(buyer, { listingId: mug.id, body: "Hello" });
+    const own = await client.getInbox(buyer);
+    expect(own.kind === "ok" && own.data.total).toBe(1);
+    const other = await client.getInbox(seller);
+    expect(other.kind === "ok" && other.data.total).toBe(0);
+    const stranger = await client.getThread(fakeSessionCookie("u-stranger"), mug.id, "u-buyer-1");
+    expect(stranger.kind === "error" && stranger.error.code).toBe("E_NOT_FOUND");
+  });
+
+  it("F-WEB-12 community can be made unavailable on its own", async () => {
+    const client = new FakeMarketplaceClient({ unavailable: ["community"] });
+    expect(await client.getInbox(buyer)).toEqual({ kind: "unavailable" });
+    expect((await client.getHomeFeed()).kind).toBe("ok");
+  });
+});

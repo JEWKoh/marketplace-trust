@@ -9,6 +9,7 @@ const urls = {
   CATALOG_URL: "http://catalog.invalid:2",
   TOKEN_WEB_TO_CATALOG: "t".repeat(32),
   TOKEN_WEB_TO_ORDERS: "o".repeat(32),
+  TOKEN_WEB_TO_COMMUNITY: "c".repeat(32),
   COMMUNITY_URL: "http://community.invalid:3",
   ORDERS_URL: "http://orders.invalid:4",
   MODERATION_URL: "http://moderation.invalid:5",
@@ -107,5 +108,50 @@ describe("http MarketplaceClient, catalog calls (F-WEB-03..F-WEB-08)", () => {
   it("T-WEB-014 a refusal passes on the code and the safe message only", async () => {
     const { fetchImpl } = recorder(() => Response.json({ error: { code: "E_NOT_FOUND", message: "We could not find that.", requestId: "6f1c6d62-9d56-4d4b-8d3e-1f2f6e2a9b11" } }, { status: 404 }));
     expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).getListing(listing.id)).toEqual({ kind: "error", error: { code: "E_NOT_FOUND", message: "We could not find that." } });
+  });
+});
+
+describe("http MarketplaceClient, community calls (F-WEB-12)", () => {
+  const message = { id: "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e", listingId: "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e", buyerId: "u-buyer-1", senderId: "u-buyer-1", body: "Hello", status: "published", createdAt: "2026-01-01T00:00:00.000Z" };
+
+  function recorder(answer: () => Response) {
+    const seen: { url: URL; headers: Headers; method: string; body: unknown }[] = [];
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      seen.push({ url: new URL(String(input)), headers: new Headers(init?.headers), method: init?.method ?? "GET", body: init?.body === undefined ? undefined : JSON.parse(String(init.body)) });
+      return answer();
+    }) as unknown as typeof fetch;
+    return { fetchImpl, seen };
+  }
+
+  it("T-WEB-028 sending posts the body to community with the community token and the cookie", async () => {
+    const { fetchImpl, seen } = recorder(() => Response.json(message, { status: 201 }));
+    const result = await createHttpMarketplaceClient({ fetchImpl, env: urls }).sendMessage("sid=abc", { listingId: message.listingId, body: "Hello" }, { clientIp: "203.0.113.9" });
+    expect(result).toEqual({ kind: "ok", data: message });
+    expect(seen[0]!.method).toBe("POST");
+    expect(seen[0]!.url.origin + seen[0]!.url.pathname).toBe("http://community.invalid:3/v1/messages");
+    expect(seen[0]!.body).toEqual({ listingId: message.listingId, body: "Hello" });
+    expect(seen[0]!.headers.get("authorization")).toBe(`Bearer ${"c".repeat(32)}`);
+    expect(seen[0]!.headers.get("x-user-cookie")).toBe("sid=abc");
+    expect(seen[0]!.headers.get("x-client-ip")).toBe("203.0.113.9");
+  });
+
+  it("T-WEB-029 the inbox and a thread are read with the page and the ids encoded", async () => {
+    const { fetchImpl, seen } = recorder(() => Response.json({ items: [], page: 2, pageSize: 20, total: 0 }));
+    const client = createHttpMarketplaceClient({ fetchImpl, env: urls });
+    expect(await client.getInbox("sid=abc", 2)).toEqual({ kind: "ok", data: { items: [], page: 2, pageSize: 20, total: 0 } });
+    expect(seen[0]!.url.pathname + seen[0]!.url.search).toBe("/v1/inbox?page=2");
+    await client.getThread("sid=abc", message.listingId, "u-buyer-1", 3);
+    expect(seen[1]!.url.pathname + seen[1]!.url.search).toBe(`/v1/threads/${message.listingId}/u-buyer-1/messages?page=3`);
+  });
+
+  it("NF-ZT-08 a message with a field that the contract does not have is unavailable", async () => {
+    const { fetchImpl } = recorder(() => Response.json({ ...message, holdReason: "toxicity_model" }, { status: 201 }));
+    expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).sendMessage("sid=abc", { listingId: message.listingId, body: "Hello" })).toEqual({ kind: "unavailable" });
+  });
+
+  it("F-WEB-12 an error body of community is an error result", async () => {
+    const { fetchImpl } = recorder(() => Response.json({ error: { code: "E_NOT_FOUND", message: "We could not find that.", requestId: "r1" } }, { status: 404 }));
+    const result = await createHttpMarketplaceClient({ fetchImpl, env: urls }).getThread("sid=abc", message.listingId, "u-buyer-1");
+    expect(result).toEqual({ kind: "error", error: { code: "E_NOT_FOUND", message: "We could not find that." } });
   });
 });

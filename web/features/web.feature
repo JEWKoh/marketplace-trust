@@ -367,3 +367,21 @@ Feature: Web shell, shared UI, state and the MarketplaceClient
     Given a listing loaded by a query
     When the store is read
     Then it holds no listing data
+
+  @F-WEB-12 @T-WEB-028
+  Scenario: Buyer messages a seller
+    Given a signed-in buyer on a product page
+    When the buyer sends a message
+    Then the thread appears with a status
+
+  @F-WEB-12 @T-WEB-029
+  Scenario: Seller reads the inbox
+    Given a published message
+    When the seller opens the inbox
+    Then the thread and message are shown as text
+
+  @F-WEB-12 @T-WEB-030
+  Scenario: Injection-like text is plain
+    Given a message with prompt-like text
+    When the thread renders
+    Then the text is shown unchanged and nothing is executed
