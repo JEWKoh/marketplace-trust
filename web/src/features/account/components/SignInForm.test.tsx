@@ -49,3 +49,20 @@ describe("sign-in form labels and errors (NF-A11Y-03)", () => {
     expect(onSubmit).toHaveBeenCalledWith({ email: "ana@example.com", password: "a long enough password" });
   });
 });
+
+describe("sign-in form limits and service messages (F-WEB-02)", () => {
+  it("T-WEB-005 a password over 128 characters is refused before any call", () => {
+    const onSubmit = vi.fn();
+    render(<SignInForm onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText(/^email/i), { target: { value: "ana@example.com" } });
+    fireEvent.change(screen.getByLabelText(/^password/i), { target: { value: "p".repeat(129) } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(describedBy(screen.getByLabelText(/^password/i))).toContain("Error: Use at most 128 characters.");
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("T-WEB-006 a message from the service is shown as text in an alert", () => {
+    render(<SignInForm onSubmit={vi.fn()} serverError="Email or password is not correct." />);
+    expect(screen.getByRole("alert").textContent).toBe("Email or password is not correct.");
+  });
+});

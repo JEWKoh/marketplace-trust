@@ -86,4 +86,22 @@ describe("service calls from web (F-WEB-20)", () => {
       })) as typeof fetch;
     expect(await callService({ service: "catalog", path: "/health", schema: healthSchema, fetchImpl: hangs, env, withToken: false, timeoutMs: 5 })).toEqual({ kind: "unavailable" });
   });
+
+  it("T-ZT-006 a cookie over 4096 characters is refused before any call, and one of 4096 is sent", async () => {
+    const { fetchImpl, seen } = recordingFetch(() => Response.json({ status: "ok" }));
+    const refused = await callService({ service: "identity", path: "/v1/me/seller", schema: healthSchema, fetchImpl, env, cookie: "c".repeat(4097) });
+    expect(refused.kind).toBe("error");
+    expect(refused.kind === "error" ? refused.error.code : "").toBe("E_VALIDATION");
+    expect(seen).toHaveLength(0);
+    await callService({ service: "identity", path: "/v1/me/seller", schema: healthSchema, fetchImpl, env, cookie: "c".repeat(4096) });
+    expect(seen).toHaveLength(1);
+  });
+
+  it("F-WEB-02 the Origin header is sent when asked for, and the Set-Cookie headers of an ok answer can be read", async () => {
+    const { fetchImpl, seen } = recordingFetch(() => new Response(JSON.stringify({ status: "ok" }), { headers: [["Set-Cookie", "a=1"], ["Set-Cookie", "b=2"]] }));
+    const cookies: string[][] = [];
+    await callService({ service: "identity", path: "/v1/sign-in", method: "POST", body: {}, schema: healthSchema, fetchImpl, env, origin: "http://127.0.0.1:3000", onHeaders: (headers) => cookies.push(headers.getSetCookie()) });
+    expect(seen[0]?.headers.get("origin")).toBe("http://127.0.0.1:3000");
+    expect(cookies).toEqual([["a=1", "b=2"]]);
+  });
 });
