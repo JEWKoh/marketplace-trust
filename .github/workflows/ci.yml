@@ -59,6 +59,14 @@ jobs:
         run: |
           npm run typecheck
           npm run build
+      - name: Install the community packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: community
+      - name: Community type-check and build
+        working-directory: community
+        run: |
+          npm run typecheck
+          npm run build
       - name: Document, contrast, boundary, README and workflow checks
         run: |
           npm run check:docs
@@ -148,6 +156,12 @@ jobs:
       - name: Orders unit and API tests
         working-directory: orders
         run: npm run test:unit
+      - name: Install the community packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: community
+      - name: Community unit and API tests
+        working-directory: community
+        run: npm run test:unit
       - name: Python contract tests
         run: npm run test:python
       - name: Integration tests against PostgreSQL
@@ -169,6 +183,11 @@ jobs:
         env:
           TEST_ADMIN_DATABASE_URL: postgresql://postgres:ci-only-${{ github.run_id }}@127.0.0.1:5432/postgres
         run: npm run test:integration
+      - name: Community integration tests against PostgreSQL
+        working-directory: community
+        env:
+          TEST_ADMIN_DATABASE_URL: postgresql://postgres:ci-only-${{ github.run_id }}@127.0.0.1:5432/postgres
+        run: npm run test:integration
 
   audit:
     runs-on: ubuntu-24.04
@@ -186,7 +205,7 @@ jobs:
       - name: Install packages without install scripts
         run: npm ci --ignore-scripts
       - name: Licence audit, pins and install scripts
-        run: node scripts/licence-audit.mjs . web identity catalog orders
+        run: node scripts/licence-audit.mjs . web identity catalog community orders
       - name: npm audit for the root package
         run: |
           set +e
@@ -233,6 +252,16 @@ jobs:
           npm audit --json | tee audit-orders.json
           set -e
           node ../scripts/check-audit.mjs audit-orders.json
+      - name: Install the community packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: community
+      - name: npm audit for the community package
+        working-directory: community
+        run: |
+          set +e
+          npm audit --json | tee audit-community.json
+          set -e
+          node ../scripts/check-audit.mjs audit-community.json
       - name: pip-audit for contracts/requirements.txt
         run: |
           python -m pip install pip-audit==2.10.1

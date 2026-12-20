@@ -295,13 +295,13 @@ Covers: F-WEB-11, NF-ST-02
 Service: repo. Depends on: the other batches of Part 5.
 Covers: NF-TST-03
 
-- [ ] K-5.7.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
-- [ ] K-5.7.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
-- [ ] K-5.7.3 chore (repo): Open the Part 5 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 5 done-when list except the User check lines.
+- [x] K-5.7.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [x] K-5.7.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [x] K-5.7.3 chore (repo): Open the Part 5 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 5 done-when list except the User check lines.
 
 Done when:
 
-- [ ] Four JSON models (injection, toxicity, spam, sentiment; the fraud model arrives in Part 8, D-72) and metrics.json are produced by the training workflow as artifacts and the parity test passes on every test row.
+- [x] Four JSON models (injection, toxicity, spam, sentiment; the fraud model arrives in Part 8, D-72) and metrics.json are produced by the training workflow as artifacts and the parity test passes on every test row.
 - [x] The trust API passes its contract and role tests and the red-team report exists with its misses listed.
 - [x] Catalog uses trust and the catalog PublishAllScorer is deleted.
 - [x] With trust stopped, a new listing is held and is invisible to other users, and its owner sees the word Under review.
@@ -318,16 +318,16 @@ Done when:
 
 Service: repo. Depends on: Part 5 pull request open.
 
-- [ ] K-6.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 5 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
-- [ ] K-6.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+- [x] K-6.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 5 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [x] K-6.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
 
 #### Batch 6.2: Community messages
 
 Service: community. Depends on: 6.1.
 Covers: F-COM-01..F-COM-03, F-COM-10, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
-- [ ] K-6.2.1 test (community): Feature file and failing tests for messages.
-- [ ] K-6.2.2 feat (community): Implement messages so that the tests pass.
+- [x] K-6.2.1 test (community): Feature file and failing tests for messages.
+- [x] K-6.2.2 feat (community): Implement messages so that the tests pass.
 
 #### Batch 6.3: Web inbox and message seller
 
