@@ -295,8 +295,8 @@ Covers: F-WEB-11, NF-ST-02
 Service: repo. Depends on: the other batches of Part 5.
 Covers: NF-TST-03
 
-- [x] K-5.7.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
-- [x] K-5.7.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [ ] K-5.7.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [ ] K-5.7.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
 - [ ] K-5.7.3 chore (repo): Open the Part 5 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 5 done-when list except the User check lines.
 
 Done when:
