@@ -227,6 +227,10 @@ jobs:
         run: |
           python -m pip install pip-audit==2.10.1
           pip-audit -r contracts/requirements.txt --no-deps --disable-pip
+      - name: pip-audit for trust/requirements.txt
+        run: |
+          python -m pip install pip-audit==2.10.1
+          pip-audit -r trust/requirements.txt --no-deps --disable-pip
 
   secret-scan:
     runs-on: ubuntu-24.04
