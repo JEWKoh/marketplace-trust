@@ -65,7 +65,7 @@ export class MemoryMessageRepository implements MessageRepository {
 
   async markQueued(id: string, status: ItemStatus): Promise<MessageRecord | null> {
     const row = this.rows.find((r) => r.id === id);
-    if (row === undefined || row.status !== status || row.queued) return null;
+    if (row === undefined || row.status !== status || (status !== "held" && status !== "blocked") || row.queued) return null;
     row.queued = true;
     return this.copy(row);
   }
