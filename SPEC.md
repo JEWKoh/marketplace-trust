@@ -848,6 +848,8 @@ erDiagram
   }
 ```
 
+Catalog names that the rest of this file does not fix (DECISIONS.md D-56): categories `home`, `outdoors`, `stationery`, `accessories`; picture keys `mug`, `teapot`, `lamp`, `backpack`, `chair`, `bottle`, `notebook`, `pen`, `clock`, `scarf`, `hat`, `gloves` (also the SVG file names in `web/public/pictures/`); sort values `newest`, `price_asc`, `price_desc`.
+
 ### 7.4 community schema
 
 ```mermaid

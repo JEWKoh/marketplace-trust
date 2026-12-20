@@ -28,7 +28,7 @@ Out of scope: nothing beyond what the lines above state.
 
 - R1. WHEN anyone asks for a published listing THE system SHALL return picture key, price, title, description, category, seller id and seller display name.
 - R2. WHEN a listing is pending, held or blocked THE system SHALL show it only to its owner, with its status and reason code.
-- R3. IF a listing is not visible to the caller THEN THE system SHALL return E_NOT_FOUND.
+- R3. IF a listing is not visible to the caller THEN THE system SHALL return E_NOT_FOUND. An archived listing is visible to its owner only (D-56).
 
 Out of scope: nothing beyond what the lines above state.
 

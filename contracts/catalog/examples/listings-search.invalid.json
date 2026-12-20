@@ -1,0 +1,75 @@
+{
+  "request": [
+    {
+      "feed": "home",
+      "q": "mug"
+    },
+    {
+      "sort": "rating"
+    },
+    {
+      "q": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "minPrice": "50"
+    },
+    {
+      "page": "0"
+    },
+    {
+      "page": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "response": [
+    {
+      "items": [
+        {
+          "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+          "title": "Stoneware Mug",
+          "priceCents": 1800,
+          "pictureKey": "mug",
+          "categorySlug": "home",
+          "sellerId": "u1Qk3",
+          "sellerName": "Sana Seller",
+          "createdAt": "2026-12-20T18:28:20.833Z",
+          "description": "Hand glazed, holds 300 ml.",
+          "categoryName": "Home and kitchen",
+          "status": "published",
+          "holdReason": null,
+          "archived": false,
+          "updatedAt": "2026-12-20T18:28:20.833Z"
+        }
+      ],
+      "page": 1,
+      "pageSize": 12,
+      "total": 1
+    },
+    {
+      "items": [],
+      "page": 0,
+      "pageSize": 12,
+      "total": 0
+    },
+    {
+      "items": [
+        {
+          "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+          "title": "Stoneware Mug",
+          "priceCents": 1800,
+          "pictureKey": "mug",
+          "categorySlug": "home",
+          "sellerId": "u1Qk3",
+          "sellerName": "Sana Seller",
+          "createdAt": "2026-12-20T18:28:20.833Z"
+        }
+      ],
+      "page": 1,
+      "pageSize": 12,
+      "total": 1,
+      "extra": 1
+    }
+  ]
+}

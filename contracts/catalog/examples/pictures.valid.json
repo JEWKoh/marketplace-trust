@@ -1,0 +1,56 @@
+{
+  "response": [
+    {
+      "pictures": [
+        {
+          "key": "mug",
+          "alt": "A drawing of a mug"
+        },
+        {
+          "key": "teapot",
+          "alt": "A drawing of a teapot"
+        },
+        {
+          "key": "lamp",
+          "alt": "A drawing of a lamp"
+        },
+        {
+          "key": "backpack",
+          "alt": "A drawing of a backpack"
+        },
+        {
+          "key": "chair",
+          "alt": "A drawing of a chair"
+        },
+        {
+          "key": "bottle",
+          "alt": "A drawing of a bottle"
+        },
+        {
+          "key": "notebook",
+          "alt": "A drawing of a notebook"
+        },
+        {
+          "key": "pen",
+          "alt": "A drawing of a pen"
+        },
+        {
+          "key": "clock",
+          "alt": "A drawing of a clock"
+        },
+        {
+          "key": "scarf",
+          "alt": "A drawing of a scarf"
+        },
+        {
+          "key": "hat",
+          "alt": "A drawing of a hat"
+        },
+        {
+          "key": "gloves",
+          "alt": "A drawing of a gloves"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "request": [
+    {
+      "feed": "home"
+    },
+    {
+      "q": "mug",
+      "category": "home",
+      "minPrice": "500",
+      "maxPrice": "5000",
+      "sort": "price_asc",
+      "page": "2"
+    },
+    {}
+  ],
+  "response": [
+    {
+      "items": [
+        {
+          "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+          "title": "Stoneware Mug",
+          "priceCents": 1800,
+          "pictureKey": "mug",
+          "categorySlug": "home",
+          "sellerId": "u1Qk3",
+          "sellerName": "Sana Seller",
+          "createdAt": "2026-12-20T18:28:20.833Z"
+        }
+      ],
+      "page": 1,
+      "pageSize": 12,
+      "total": 1
+    },
+    {
+      "items": [],
+      "page": 1,
+      "pageSize": 12,
+      "total": 0
+    }
+  ]
+}
