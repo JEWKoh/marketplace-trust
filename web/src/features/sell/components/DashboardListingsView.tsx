@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { formatPrice } from "../../../shared/lib/format-price";
-import { holdReasonWords } from "../../../shared/lib/listing-words";
 import type { CatalogClient } from "../../../shared/lib/marketplace-client";
 import type { AccountState } from "../../../server/session";
 import { Breadcrumbs } from "../../../shared/ui/Breadcrumbs";
-import { ListingStatusChip } from "../../../shared/ui/ListingStatusChip";
 import { Pagination } from "../../../shared/ui/Pagination";
 import { problemView } from "../../../shared/ui/ResultProblem";
 import { ArchiveButton } from "./ArchiveButton";
 import { DashboardNav } from "./DashboardNav";
+import { OwnListingStatus } from "./OwnListingStatus";
 import { sellerGate } from "./sell-gate";
 
 type Props = { client: CatalogClient; state: AccountState; cookie: string | undefined; page: number };
@@ -48,7 +47,6 @@ export async function DashboardListingsView({ client, state, cookie, page }: Pro
           </thead>
           <tbody>
             {items.map((item) => {
-              const reason = holdReasonWords(item.holdReason);
               return (
                 <tr key={item.id}>
                   <th scope="row" data-label="Title">
@@ -56,9 +54,8 @@ export async function DashboardListingsView({ client, state, cookie, page }: Pro
                   </th>
                   <td data-label="Price">{formatPrice(item.priceCents)}</td>
                   <td data-label="Status">
-                    <ListingStatusChip status={item.status} />
+                    <OwnListingStatus id={item.id} status={item.status} holdReason={item.holdReason} />
                     {item.archived ? <p>Archived</p> : null}
-                    {reason === null ? null : <p className="muted">{reason}</p>}
                   </td>
                   <td data-label="Actions">
                     {item.archived ? null : (

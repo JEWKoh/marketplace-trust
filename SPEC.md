@@ -287,8 +287,8 @@ Covers: F-CAT-09
 Service: web. Depends on: 5.5.
 Covers: F-WEB-11, NF-ST-02
 
-- [ ] K-5.6.1 test (web): Feature file and failing tests for the status words on the seller dashboard.
-- [ ] K-5.6.2 feat (web): Implement the status words on the seller dashboard so that the tests pass.
+- [x] K-5.6.1 test (web): Feature file and failing tests for the status words on the seller dashboard.
+- [x] K-5.6.2 feat (web): Implement the status words on the seller dashboard so that the tests pass.
 
 #### Batch 5.7: Part 5 coverage and scan report
 

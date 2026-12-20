@@ -23,6 +23,18 @@ describe("listing route handlers (F-WEB-07, F-WEB-08, NF-SEC-06)", () => {
     expect(await response.json()).toMatchObject({ title: "Desk lamp", status: "published", sellerId: "u-new" });
   });
 
+  it("F-WEB-11 the owner reads the status of a listing with the cookie, and a bad id or no cookie is refused", async () => {
+    const mine = { ...fakeListings[0]!, status: "held" as const, holdReason: "spam_model" };
+    const client = new FakeMarketplaceClient({ listings: [mine] });
+    const routes = createListingRoutes({ client, webOrigin });
+    const get = (id: string, headers: Record<string, string>) => routes.get(new Request(`${webOrigin}/api/listings/${id}`, { headers }), id);
+    const ok = await get(mine.id, { cookie: fakeSessionCookie(mine.sellerId) });
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({ status: "held", holdReason: "spam_model" });
+    expect((await get("not-an-id", { cookie })).status).toBe(400);
+    expect((await get(mine.id, {})).status).toBe(401);
+  });
+
   it("NF-SEC-06 a foreign or missing Origin is refused before anything is called", async () => {
     const client = new FakeMarketplaceClient({ listings: [] });
     const routes = createListingRoutes({ client, webOrigin });

@@ -2,7 +2,7 @@
 
 Replace lines, never append. 25 lines or fewer (NF-DOC-03, NF-DOC-06).
 Last completed Part: Part 4 (orders) is built and reviewed (D-62). Part 5 (trust) is in progress. The dataset gate passed (owner ran `datasets-check` on 2026-12-21, all four rows ok, DATA.md).
-Branch: `part-5-training`. Pull request: not opened yet. Batches 5.2 (pipeline, `train.yml`, D-64), 5.3 (text scoring API, `trust/src`, D-65), 5.4 (red-team list and report, D-66) and 5.5 (catalog wired to trust and moderation, D-67) are done: K-5.2.1 to K-5.5.2. Next: batch 5.6 (web status words). The red-team report `trust/redteam/report.fixture.md` is measured on a fixture model, not the real one; the real report is not generated yet.
+Branch: `part-5-training`. Pull request: not opened yet. Batches 5.2 (pipeline, `train.yml`, D-64), 5.3 (text scoring API, `trust/src`, D-65), 5.4 (red-team list and report, D-66), 5.5 (catalog wired to trust and moderation, D-67) and 5.6 (web status words, polling a pending listing every 5 seconds through `GET /api/listings/[id]`) are done: K-5.2.1 to K-5.6.2. Next: batch 5.7 (coverage report). The red-team report `trust/redteam/report.fixture.md` is measured on a fixture model, not the real one; the real report is not generated yet.
 Ran locally (Python 3.11.15, numpy 2.4.6, scikit-learn 1.9.1, scipy 1.17.1, fastapi 0.168.0, pydantic 2.14.4; the scikit-learn pins need 3.12): `trust/tests` and `tests/unit` pytest, 197 pass, parity on fixture models within 0.000001. Ran only in Actions, never yet: real download, checksum check, `train.yml`, Python 3.12 with scikit-learn 1.10.0, parity on the real models (none exist yet, `trust/models` is empty, the service refuses to start without them).
 Next step: run `train.yml` by hand with `record_checksums`, check the files, record the sha256 lines in DATA.md section 8 (none exist, a normal run stops). Then run it normally. Not verified: dataset URLs in `trust/training/datasets.py`.
 
@@ -16,4 +16,4 @@ Part 3 (D-59), Optional: `catalog-service.ts:497-505` edit leaves listing pendin
 Parts 1 and 2 Optional: web size cap, `web.ts:6` throws on invalid WEB_ORIGIN, `account-routes.ts:37` last X-Forwarded-For entry, identity attempt limit after validation, no SIGTERM in identity, whole Cookie header forwarded, global turbopack alias, no test for the identity pool error listener.
 
 Decisions: D-62 review of Part 4, D-63 dataset re-check, D-64 training pipeline, D-65 trust service, D-66 red-team list, D-67 catalog wiring.
-Verified here: `npm run check`, `npm run test:unit` (106 tests). Python tests ran in a venv under `/projects/sandbox`. Not run: workflows, script against the real sites.
+Verified here: `npm run check`, `npm run test:unit` (106 tests), web `npm run typecheck`, `npm run lint`, `npm test` (268 tests). Playwright e2e runs only in GitHub Actions. Python tests ran in a venv under `/projects/sandbox`. Not run: workflows, script against the real sites.
