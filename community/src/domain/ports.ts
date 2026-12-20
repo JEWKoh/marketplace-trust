@@ -57,6 +57,8 @@ export interface MessageRepository {
   listInbox(userId: string, page: number, pageSize: number): Promise<Page<ThreadRecord>>;
   /** Held or blocked messages that moderation has not got yet, oldest first. */
   listUnqueued(limit: number): Promise<MessageRecord[]>;
+  /** Pending messages created before the given time, oldest first. A send whose update failed leaves one behind. */
+  listStalePending(before: Date, limit: number): Promise<MessageRecord[]>;
   /** Sets queued while the message is still held or blocked with the given status and not queued. Null otherwise. */
   markQueued(id: string, status: ItemStatus): Promise<MessageRecord | null>;
   ping(): Promise<void>;

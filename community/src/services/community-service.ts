@@ -8,6 +8,8 @@ export const pageSize = 20;
 export const resendBatchSize = 50;
 const queueTextLimit = 2000;
 const trustUnavailable = "trust_unavailable";
+/** A pending message younger than this may still be in its own send, so the resend leaves it alone. */
+const stalePendingMs = 60_000;
 
 /** What a participant sees. The hold reason stays inside the service: the status is shown in words only. */
 export interface MessageView {
@@ -132,13 +134,22 @@ export class CommunityService {
   }
 
   /**
-   * Runs every 60 seconds (queue-timer.ts). A message held with trust_unavailable is scored again first. A message
+   * Runs every 60 seconds (queue-timer.ts). A message still pending after 60 seconds (its update failed) is
+   * scored first, so it never stays hidden and unseen by moderation. A message held with trust_unavailable is scored again first. A message
    * that trust still cannot score stays as it is and is not sent. Everything else that moderation has not got yet
    * is sent. After the first message that trust cannot score, the run does not ask trust again, so an outage cannot
    * make one run last longer than its 60 second interval. The state is in the database, so a restart loses nothing.
    */
   async resendDue(): Promise<void> {
     let trustDown = false;
+    const cutoff = new Date(this.now().getTime() - stalePendingMs);
+    for (const row of await this.messages.listStalePending(cutoff, resendBatchSize)) {
+      if (trustDown) break;
+      const decision = await this.decide(row);
+      if (decision.holdReason === trustUnavailable) trustDown = true;
+      const current = await this.messages.transition(row.id, "pending", decision.status, decision.holdReason);
+      if (current !== null) await this.enqueue(current);
+    }
     for (const row of await this.messages.listUnqueued(resendBatchSize)) {
       let current: MessageRecord | null = row;
       if (row.status === "held" && row.holdReason === trustUnavailable) {

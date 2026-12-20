@@ -133,8 +133,10 @@ export function messageStoreSuite(name: string, open: () => Promise<StoreUnderTe
       await put(4, 4000, "published");
       await put(5, 90_000);
       const cutoff = new Date(base + 60_000);
-      expect((await messages.listStalePending(cutoff, 10)).map((r) => r.id)).toEqual([newId(601), newId(602)]);
-      expect((await messages.listStalePending(cutoff, 1)).map((r) => r.id)).toEqual([newId(601)]);
+      // the store is shared with other cases, so only the rows of this case are compared
+      const mine = (rows: { id: string; listingId: string }[]): string[] => rows.filter((r) => r.listingId === listingId(60)).map((r) => r.id);
+      expect(mine(await messages.listStalePending(cutoff, 1000))).toEqual([newId(601), newId(602)]);
+      expect((await messages.listStalePending(cutoff, 1)).length).toBe(1);
     });
 
     it(`T-SEC-003: [community] ${name} treats injection strings as data`, async () => {

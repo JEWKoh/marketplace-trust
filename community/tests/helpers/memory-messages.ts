@@ -63,6 +63,12 @@ export class MemoryMessageRepository implements MessageRepository {
       .map((r) => this.copy(r));
   }
 
+  async listStalePending(before: Date, limit: number): Promise<MessageRecord[]> {
+    return this.oldestFirst(this.rows.filter((r) => r.status === "pending" && r.createdAt.getTime() < before.getTime()))
+      .slice(0, limit)
+      .map((r) => this.copy(r));
+  }
+
   async markQueued(id: string, status: ItemStatus): Promise<MessageRecord | null> {
     const row = this.rows.find((r) => r.id === id);
     if (row === undefined || row.status !== status || (status !== "held" && status !== "blocked") || row.queued) return null;

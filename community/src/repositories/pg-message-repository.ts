@@ -112,6 +112,14 @@ export class PgMessageRepository implements MessageRepository {
     return result.rows.map(toRecord);
   }
 
+  async listStalePending(before: Date, limit: number): Promise<MessageRecord[]> {
+    const result = await this.pool.query<MessageRow>(
+      `SELECT id, listing_id, seller_id, buyer_id, sender_id, body, status, hold_reason, queued, created_at FROM messages WHERE status = 'pending' AND created_at < $1 ORDER BY created_at ASC, id ASC LIMIT $2`,
+      [before, limit],
+    );
+    return result.rows.map(toRecord);
+  }
+
   async markQueued(id: string, status: ItemStatus): Promise<MessageRecord | null> {
     const result = await this.pool.query<MessageRow>(
       `UPDATE messages SET queued = true, updated_at = now() WHERE id = $1 AND status = $2 AND status IN ('held', 'blocked') AND queued = false RETURNING id, listing_id, seller_id, buyer_id, sender_id, body, status, hold_reason, queued, created_at`,
