@@ -1,10 +1,10 @@
 # PROGRESS.md
 
 Replace lines, never append. 25 lines or fewer (NF-DOC-03, NF-DOC-06).
-Last completed Part: Part 4 (orders) is built and reviewed (D-62). Part 5 (trust) is NOT built: it stopped at the dataset check gate (SPEC.md 14 rule 3). The dataset check workflow and its two fixes (pull requests #7 and #8) are in progress.
-Branch: `part-5-uci-fix` (UCI licence from the page, K-5.2.1). Pull request: #8.
-HARD STOP: `datasets-check.yml` ran by hand on main after the first fix. Three rows were ok (deepset, amazon_polarity, civil_comments). uci/228 rows and source were ok, but the UCI API (`/api/dataset?id=228`) has no licence field. This pull request reads the licence from the page HTML (`parseUciPageLicence`) for uci/228 only. Whether the sentence is in the raw HTML is unverified: if not, the row stays DIFF and prints the HTML length and whether "CC BY" appears. Part 5 is still not built. K-5.2.1 is unticked.
-Next step: merge this pull request, run `datasets-check.yml` again by hand and read the table (and any "licence missing" line). Build batch 5.2 only if all four rows are ok. If a licence differs, decide DATA.md and D-16 again.
+Last completed Part: Part 4 (orders) is built and reviewed (D-62). Part 5 (trust) is in progress. The dataset gate passed (owner ran `datasets-check` on 2026-12-21, all four rows ok, DATA.md).
+Branch: `part-5-training`. Pull request: not opened yet. Batch 5.2 is done: K-5.2.1 (tests) and K-5.2.2 (pipeline, `train.yml`, D-64). Next: batch 5.3 (text scoring API).
+Ran locally: `trust/tests` and `tests/unit` pytest (31 pass) on Python 3.11.15 with numpy 2.4.6, scikit-learn 1.9.1, scipy 1.17.1 (the pins need 3.12). Ran only in Actions, never yet: real download, checksum check, `train.yml`, Python 3.12 with scikit-learn 1.10.0.
+Next step: run `train.yml` by hand with `record_checksums`, check the files, record the sha256 lines in DATA.md section 8 (none exist, a normal run stops). Then run it normally. Not verified: dataset URLs in `trust/training/datasets.py`.
 
 Open problems: tests that only GitHub Actions can run (`ci.yml` has never run):
 - PostgreSQL: db-roles, identity, catalog, orders `tests/integration/database.test.ts` (catalog and orders SQL ran only on PGlite). Playwright: all `tests/e2e` specs.

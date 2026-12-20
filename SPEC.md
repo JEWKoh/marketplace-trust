@@ -255,8 +255,8 @@ Service: repo. Depends on: Part 4 pull request open.
 Service: trust. Depends on: 5.1.
 Covers: F-TRU-10, NF-CI-03, NF-ML-01
 
-- [ ] K-5.2.1 test (trust): Feature file and failing tests for the training pipeline and metrics.json.
-- [ ] K-5.2.2 feat (trust): Implement the training pipeline and metrics.json so that the tests pass.
+- [x] K-5.2.1 test (trust): Feature file and failing tests for the training pipeline and metrics.json.
+- [x] K-5.2.2 feat (trust): Implement the training pipeline and metrics.json so that the tests pass.
 
 #### Batch 5.3: Trust text scoring API and plain model evaluation
 
