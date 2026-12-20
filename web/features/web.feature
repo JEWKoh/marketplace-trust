@@ -349,3 +349,21 @@ Feature: Web shell, shared UI, state and the MarketplaceClient
     Given a server-rendered page
     When the browser bundle is inspected
     Then it contains no query for that data
+
+  @F-WEB-11 @T-WEB-026
+  Scenario: Held shown as words
+    Given a held listing
+    When the dashboard renders
+    Then the text Under review is present
+
+  @F-WEB-11 @T-WEB-027
+  Scenario: Polling stops on change
+    Given a pending item and a fake clock
+    When 5 seconds pass and the status becomes published
+    Then polling stops
+
+  @NF-ST-02 @T-ST-002
+  Scenario: Server data is not in the store
+    Given a listing loaded by a query
+    When the store is read
+    Then it holds no listing data
