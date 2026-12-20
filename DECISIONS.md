@@ -430,6 +430,11 @@ Decided: (1) The three Part 4 documents were checked against SPEC.md (sections 2
 Options: add `archived` to `contracts/catalog/internal-listing.schema.ts` now (bigger change across two services); leave the plan unchanged (leaves the F-ORD-06 id and the timer claim wrong).
 Why: smallest change that keeps every check true and every requirement testable. Higher priority lost: none. Not verified: the orders migration and queries on a real PostgreSQL server (nothing is built yet).
 
+### D-61 Orders service choices (Part 4, batch 4.2)
+Decided: (1) A seller sees an order line only when the order is published (confirmed). Pending, held and blocked orders are not shown to sellers, so the seller view does not reveal an order that fraud scoring may still stop (NF-FS-01); the buyer sees every status of own orders in words and never the hold reason. (2) The buyer view carries the shipping address, the seller view carries none in any status. (3) The same listing twice in one order is E_VALIDATION, and an unknown listing is E_VALIDATION like an unpublished one. (4) Orders keeps the `Scorer` port with `PublishAllScorer`, and a scorer answer that fails its schema or throws leaves the order held with reason `trust_unavailable`, as D-56 did for catalog (T-ZT-010); Part 4 never sets `queued`. (5) Order numbers come from a database identity that starts at 1001. (6) `orders/tests/integration/database.test.ts` and the repository run on PostgreSQL in GitHub Actions only.
+Options: show held orders to sellers with the status held (leaks the fraud outcome in Part 8); one `ci.yml` change inside the test commit (the owner asked for a separate repo commit).
+Why: smallest change that keeps every check true and every requirement testable. Higher priority lost: none. Not verified: the SQL on a real PostgreSQL server. The migration and the repository passed the same store suite and the seed on PGlite (run from a folder outside the repository), but `orders/tests/integration/database.test.ts` runs for the first time in GitHub Actions.
+
 ## 6. Carry-over rules table (D-29)
 
 Every rule in the earlier patterns block is listed. "N/A" means not applicable here, with the reason.
@@ -549,3 +554,4 @@ Every rule of the owner's later working-method block (how to work, layout of the
 - The owner's exact wording of the working method was not available as a file. The autonomy rules in SPEC.md section 14 follow the wording given in the task and are not compared with any other source.
 - Whether a Kiro session can find the previous Part's pull request and run /code-review-and-quality on it in the sandbox (D-41, rule 4).
 - The catalog migration and queries on a real PostgreSQL server (checked only on PGlite, D-56); `catalog/tests/integration/database.test.ts` first runs in GitHub Actions.
+- The orders migration and queries on a real PostgreSQL server (checked only on PGlite, D-61); `orders/tests/integration/database.test.ts` first runs in GitHub Actions.

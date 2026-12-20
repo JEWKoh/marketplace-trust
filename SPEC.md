@@ -208,8 +208,8 @@ Service: repo. Depends on: Part 3 pull request open.
 Service: orders. Depends on: 4.1.
 Covers: F-ORD-01..F-ORD-05, F-ORD-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
-- [ ] K-4.2.1 test (orders): Feature file and failing tests for the orders service.
-- [ ] K-4.2.2 feat (orders): Implement the orders service so that the tests pass.
+- [x] K-4.2.1 test (orders): Feature file and failing tests for the orders service.
+- [x] K-4.2.2 feat (orders): Implement the orders service so that the tests pass.
 
 #### Batch 4.3: Web cart, checkout, order history and seller orders
 
