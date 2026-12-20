@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fakeCategories, fakeListings } from "../../src/shared/lib/fake-catalog-data";
+import { fakeCategories, fakeListings, fakeSessionCookie } from "../../src/shared/lib/fake-catalog-data";
 import { serviceNames, type MarketplaceClient } from "../../src/shared/lib/marketplace-client";
 
 /** "up": every service answers. "down": no service can be reached. */
@@ -65,6 +65,39 @@ export function runMarketplaceClientContract(name: string, makeClient: (scenario
       expect(await client.getPictures()).toEqual({ kind: "unavailable" });
       expect(await client.getHomeFeed()).toEqual({ kind: "unavailable" });
       expect(await client.getListing(fakeListings[0]!.id)).toEqual({ kind: "unavailable" });
+    });
+  });
+
+  describe(`MarketplaceClient contract, orders: ${name}`, () => {
+    const buyerCookie = fakeSessionCookie("u-buyer-1");
+    const input = {
+      lines: [{ listingId: fakeListings[0]!.id, quantity: 2 }],
+      address: { name: "Bea Buyer", line1: "12 Demo Street", city: "Sampletown", postcode: "10115", country: "Demo Land" },
+      payment: { method: "demo" },
+    } as const;
+
+    it("T-CLI-001 orders: a placed order has the catalog total and shows in the history and in the order lookup", async () => {
+      const client = makeClient("up");
+      const placed = await client.placeOrder(buyerCookie, input);
+      expect(placed.kind === "ok" && placed.data.totalCents).toBe(fakeListings[0]!.priceCents * 2);
+      const id = placed.kind === "ok" ? placed.data.id : "";
+      const history = await client.getOrders(buyerCookie);
+      expect(history.kind === "ok" && history.data.items.map((order) => order.id)).toContain(id);
+      const one = await client.getOrder(buyerCookie, id);
+      expect(one.kind === "ok" && one.data.id).toBe(id);
+    });
+
+    it("T-CLI-001 orders: the seller list answers with a page", async () => {
+      const seen = await makeClient("up").getSellerOrders(fakeSessionCookie(fakeListings[0]!.sellerId));
+      expect(seen.kind === "ok" && seen.data.pageSize).toBe(20);
+    });
+
+    it("T-CLI-001 orders: when orders cannot be reached every call is unavailable and none throws", async () => {
+      const client = makeClient("down");
+      expect(await client.placeOrder(buyerCookie, input)).toEqual({ kind: "unavailable" });
+      expect(await client.getOrders(buyerCookie)).toEqual({ kind: "unavailable" });
+      expect(await client.getOrder(buyerCookie, "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e")).toEqual({ kind: "unavailable" });
+      expect(await client.getSellerOrders(buyerCookie)).toEqual({ kind: "unavailable" });
     });
   });
 }

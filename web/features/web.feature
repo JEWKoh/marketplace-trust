@@ -289,6 +289,61 @@ Feature: Web shell, shared UI, state and the MarketplaceClient
     When its file types are listed
     Then only SVG pictures are present
 
+# Part 4, batch 4.3. Source: .kiro/specs/part-4-orders/design.md section 3.2 (K-4.3.1).
+  @F-WEB-13 @T-WEB-031
+  Scenario: Add to cart
+    Given a product page
+    When the user adds the product
+    Then the header count shows 1
+
+  @F-WEB-13 @T-WEB-032
+  Scenario: Corrupt storage is discarded
+    Given invalid JSON in local storage
+    When the cart loads
+    Then the cart is empty and no error page is shown
+
+  @F-WEB-13 @T-WEB-033
+  Scenario: Prices come from catalog
+    Given a stored cart line with a price field
+    When the cart loads
+    Then the price field is ignored and the catalog price is shown
+
+  @F-WEB-14 @T-WEB-034
+  Scenario: Checkout completes
+    Given a cart with one product
+    When the buyer completes the address and demo payment
+    Then the confirmation shows the number and status
+
+  @F-WEB-14 @T-WEB-035
+  Scenario: No card field exists
+    Given the payment step is rendered
+    When its inputs are listed
+    Then no input accepts card data
+
+  @F-WEB-15 @T-WEB-036
+  Scenario: History lists orders
+    Given a buyer with an order
+    When the buyer opens history
+    Then the order is shown
+
+  @F-WEB-15 @T-WEB-037
+  Scenario: Empty history
+    Given no orders
+    When the page renders
+    Then the empty state is shown
+
+  @F-WEB-16 @T-WEB-038
+  Scenario: Seller order lines
+    Given an order with a seller's listing
+    When the seller opens the orders tab
+    Then the line is shown
+
+  @NF-ST-03 @T-ST-003
+  Scenario: Count is derived
+    Given a cart with two lines
+    When the store is read
+    Then no count field exists and the header shows 2
+
   @NF-ST-05 @T-ST-005
   Scenario: Single fetch
     Given a server-rendered page
