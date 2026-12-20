@@ -113,6 +113,12 @@ jobs:
         run: python -m pip install -r trust/requirements.txt
       - name: Trust unit and API tests
         run: python -m pytest trust/tests
+      - name: Install the pinned coverage tool (test only, D-74)
+        run: python -m pip install coverage==7.18.0
+      - name: Trust tests under branch coverage for trust/src
+        run: python -m coverage run --branch --source=trust/src -m pytest trust/tests
+      - name: Trust coverage report (no limit)
+        run: python -m coverage report --show-missing
       - name: Unit tests
         run: npm run test:unit
       - name: Install the web packages without install scripts

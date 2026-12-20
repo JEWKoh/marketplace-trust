@@ -98,3 +98,21 @@ def test_t_ci_004_it_uploads_metrics_and_models() -> None:
     text = "\n".join(steps())
     assert "metrics.json" in text
     assert "models" in text
+
+
+def test_t_tru_022_train_job_uploads_parity_json_as_artifact_parity() -> None:
+    train = job("train")
+    match = re.search(
+        r"- name: [^\n]*\n\s+(?:if: [^\n]*\n\s+)?uses: actions/upload-artifact@([0-9a-f]{40}) # v\d+\.\d+\.\d+\n\s+with:\n\s+name: parity\n\s+path: \$\{\{ runner\.temp \}\}/trust-out/parity\.json\n",
+        train,
+    )
+    assert match, "the train job has no upload-artifact step with name parity and path trust-out/parity.json"
+    metrics = re.search(r"uses: actions/upload-artifact@([0-9a-f]{40}) # v\d+\.\d+\.\d+\n\s+with:\n\s+name: metrics", train)
+    assert metrics and metrics.group(1) == match.group(1), "parity uses the SHA already pinned for metrics"
+
+
+def test_t_tru_022_parity_upload_runs_after_a_failed_parity_step_but_not_for_record_checksums() -> None:
+    train = job("train")
+    start = train.index("name: parity")
+    step = train[train.rindex("- name:", 0, start):start]
+    assert "!cancelled()" in step and "!inputs.record_checksums" in step
