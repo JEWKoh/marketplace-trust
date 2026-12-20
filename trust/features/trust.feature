@@ -1,7 +1,7 @@
 # Scenarios for Part 5, trust service. Source: .kiro/specs/part-5-trust/design.md sections 3.2 and 4.
 # Every scenario has exactly one F-ID or NF-ID tag and one T-ID tag (D-14, same rule as scripts/check-docs.mjs).
 # This file holds the scenarios of batch 5.2 (training pipeline, workflow artifacts, metrics fields).
-# Batch 5.3 adds the text checks and platform rules below. The red-team list scenarios are added by batch 5.4.
+# Batch 5.3 adds the text checks and platform rules below. Batch 5.4 adds the red-team list scenarios at the end.
 
 Feature: Trust service, training pipeline and metrics.json
 
@@ -361,3 +361,15 @@ Feature: Trust service, training pipeline and metrics.json
     Given a request with an Origin header
     When the service answers
     Then there is no Access-Control-Allow-Origin header
+
+  @F-TRU-11 @T-TRU-028
+  Scenario: List is large enough
+    Given the red-team file
+    When it is parsed
+    Then it has at least 60 cases in 6 categories
+
+  @F-TRU-11 @T-TRU-029
+  Scenario: Misses are reported
+    Given the model and rules
+    When the red-team run executes
+    Then the report lists each missed case and a rate per category
