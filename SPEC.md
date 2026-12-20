@@ -30,7 +30,7 @@ Work rules for Parts (the full text is in section 19 and section 14):
 | 2 Identity with sign-in pages | 2.1 review of Part 1, 2.2 identity service, 2.3 web sign-in pages, 2.4 coverage report | A visitor can sign up, sign in and sign out |
 | 3 Catalog with browse, search and product pages | 3.1 review, 3.2 catalog service, 3.3 web listing pages, 3.4 coverage report | Browse, search, product, seller profile and sell pages, everything published by the temporary scorer |
 | 4 Orders with cart and fake checkout | 4.1 review, 4.2 orders service, 4.3 web cart and checkout, 4.4 coverage report | Cart, fake checkout, order history, seller orders |
-| 5 Trust with text models and training workflow | 5.1 review, 5.2 training, 5.3 text API, 5.4 red-team, 5.5 catalog wiring, 5.6 web status words, 5.7 coverage report | Five JSON models, metrics.json, trust API, catalog scored by trust and held when trust is down |
+| 5 Trust with text models and training workflow | 5.1 review, 5.2 training, 5.3 text API, 5.4 red-team, 5.5 catalog wiring, 5.6 web status words, 5.7 coverage report | Four JSON models (fraud model in Part 8), metrics.json, trust API, catalog scored by trust and held when trust is down |
 | 6 Community with messages, reviews and sentiment | 6.1 review, 6.2 messages, 6.3 web inbox, 6.4 reviews and sentiment, 6.5 web reviews, 6.6 coverage report | Inbox, reviews with stars, sentiment summaries and seller trend |
 | 7 Moderation with queue page | 7.1 review, 7.2 moderation service, 7.3 owner wiring, 7.4 web queue, 7.5 coverage report | Moderator queue, decisions, audit log, held items resolved |
 | 8 Fraud scoring added to trust and orders | 8.1 review, 8.2 synthetic data and model, 8.3 scoring endpoint, 8.4 orders wiring, 8.5 web held orders, 8.6 coverage report | Fraud model with cost threshold, held orders shown as Under review |
@@ -301,8 +301,8 @@ Covers: NF-TST-03
 
 Done when:
 
-- [ ] Five JSON models and metrics.json are produced by the training workflow as artifacts and the parity test passes on every test row.
-- [ ] The trust API passes its contract and role tests and the red-team report exists with its misses listed.
+- [ ] Four JSON models (injection, toxicity, spam, sentiment; the fraud model arrives in Part 8, D-72) and metrics.json are produced by the training workflow as artifacts and the parity test passes on every test row.
+- [x] The trust API passes its contract and role tests and the red-team report exists with its misses listed.
 - [x] Catalog uses trust and the catalog PublishAllScorer is deleted.
 - [x] With trust stopped, a new listing is held and is invisible to other users, and its owner sees the word Under review.
 - [ ] User check: read metrics.json from the workflow artifacts.
@@ -1232,7 +1232,7 @@ A Part is complete when every item holds, in addition to FRAMEWORK.md section 5.
 - Part 2 (identity): a visitor can sign up, sign in and sign out through web; identity passes the contract examples; the senior review of Part 1 has no open Critical or Required finding.
 - Part 3 (catalog): a visitor can browse, search, filter, sort, open a product and a seller profile; a seller can create, edit, archive and list own listings; everything is published by the temporary scorer; 12 SVG pictures and the seed data exist; the senior review of Part 2 is done.
 - Part 4 (orders): cart, checkout, order history and seller orders work with the temporary scorer; no card data is requested; the senior review of Part 3 is done.
-- Part 5 (trust): five JSON models and `metrics.json` are produced by the training workflow as artifacts; the parity test passes; the trust API passes its contract and role tests; the red-team report exists with its misses listed; catalog uses trust and its temporary scorer is deleted; with trust stopped a new listing is held and invisible to others; the senior review of Part 4 is done.
+- Part 5 (trust): four JSON models (injection, toxicity, spam, sentiment; the fraud model arrives in Part 8) and `metrics.json` are produced by the training workflow as artifacts; the parity test passes; the trust API passes its contract and role tests; the red-team report exists with its misses listed; catalog uses trust and its temporary scorer is deleted; with trust stopped a new listing is held and invisible to others; the senior review of Part 4 is done.
 - Part 6 (community): messages, the inbox, reviews with sentiment, summaries and the seller trend work; messages and reviews are held when trust is down; the senior review of Part 5 is done.
 - Part 7 (moderation): moderation works end to end with the audit log; owner services send items to the real queue; the moderator page works; the senior review of Part 6 is done.
 - Part 8 (fraud): the synthetic generator, fraud model, cost table and stored threshold exist; orders use trust and moderation and the temporary scorer is deleted; a held order shows Under review; the senior review of Part 7 is done.
