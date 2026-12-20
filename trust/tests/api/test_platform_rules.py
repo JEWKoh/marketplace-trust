@@ -106,7 +106,10 @@ def test_t_sec_002_trust_the_service_calls_no_other_service() -> None:
     # The first form of this test banned the words anywhere in src. The shared error text "Too many requests."
     # (contracts/service-wide) contains one of them, so the check reads the syntax tree instead. It is stricter
     # than a word search on the import lines: it also catches an alias, an attribute use and a URL in a string.
+    # A string that is exactly a module name is a hit too, and so is any use of __import__ or import_module, so a
+    # module cannot be loaded by name. Longer text such as "Too many requests." is not an exact match.
     banned = {"httpx", "requests", "urllib", "aiohttp", "socket"}
+    loaders = {"__import__", "import_module"}
     for path in (Path(__file__).resolve().parents[2] / "src").rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):
@@ -114,10 +117,11 @@ def test_t_sec_002_trust_the_service_calls_no_other_service() -> None:
             elif isinstance(node, ast.ImportFrom):
                 assert (node.module or "").split(".")[0] not in banned, f"{path.name}:{node.lineno}"
             elif isinstance(node, ast.Name):
-                assert node.id not in banned, f"{path.name}:{node.lineno}"
+                assert node.id not in banned | loaders, f"{path.name}:{node.lineno}"
             elif isinstance(node, ast.Attribute):
-                assert node.attr not in banned, f"{path.name}:{node.lineno}"
+                assert node.attr not in banned | loaders, f"{path.name}:{node.lineno}"
             elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                assert node.value.split(".")[0] not in banned, f"{path.name}:{node.lineno}"
                 assert not re.search(r"https?://|\b(?:httpx|aiohttp|urllib)\b", node.value), f"{path.name}:{node.lineno}"
 
 
