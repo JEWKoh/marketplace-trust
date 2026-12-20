@@ -1,0 +1,11 @@
+{
+  "request": [
+    { "email": "ada@example.test" },
+    { "email": "ada@example.test", "password": "" },
+    { "email": "ada@example.test", "password": "correct horse battery", "actor": "moderation" }
+  ],
+  "response": [
+    { "user": { "id": "u1Qk3", "displayName": "Ada Buyer" } },
+    { "user": { "id": "u1Qk3", "displayName": "Ada Buyer", "role": "seller", "passwordHash": "x" } }
+  ]
+}

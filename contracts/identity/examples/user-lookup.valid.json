@@ -1,0 +1,8 @@
+{
+  "request": [
+    { "email": "seller1@example.test" }
+  ],
+  "response": [
+    { "id": "u1Qk3" }
+  ]
+}

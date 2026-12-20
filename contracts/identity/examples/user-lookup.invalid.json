@@ -1,0 +1,11 @@
+{
+  "request": [
+    {},
+    { "email": "seller1" },
+    { "email": "seller1@example.test", "role": "seller" }
+  ],
+  "response": [
+    { "id": "u1Qk3", "role": "seller" },
+    {}
+  ]
+}
