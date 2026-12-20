@@ -15,6 +15,9 @@ const serverRendered = [
   "app/sell/page.tsx",
   "app/sell/[id]/page.tsx",
   "app/dashboard/page.tsx",
+  "app/dashboard/orders/page.tsx",
+  "app/orders/page.tsx",
+  "app/orders/[id]/page.tsx",
   "features/browse/components/HomeView.tsx",
   "features/browse/components/CategoryView.tsx",
   "features/browse/components/SearchView.tsx",
@@ -23,6 +26,9 @@ const serverRendered = [
   "features/sell/components/SellView.tsx",
   "features/sell/components/DashboardListingsView.tsx",
   "features/sell/components/EditListingView.tsx",
+  "features/orders/components/OrderHistoryView.tsx",
+  "features/orders/components/OrderDetailView.tsx",
+  "features/orders/components/SellerOrdersView.tsx",
 ];
 
 describe("server components fetch on the server (NF-ST-05)", () => {

@@ -2,21 +2,20 @@
 
 Replace lines, never append. 25 lines or fewer (NF-DOC-03, NF-DOC-06).
 
-Last completed Part: Part 3 (catalog and web catalog pages), built; the review of it is addressed. Parts 1 and 2 are pull requests #2 and #3.
-Branch: `part-3-catalog`. Pull request: number pending owner (not opened from the sandbox).
-Next step: senior review of the Part 3 pull request (batch 4.1), then build Part 4 (orders).
-Review fix (D-58): a seller can edit only a published, unarchived listing; blocked, held and archived give E_CONFLICT (T-CAT-031). Spec self-review of Part 3: gaps fixed (D-56). `web/next.config.mjs` got one turbopack.resolveAlias entry (D-57). `ci.yml` got additive catalog steps.
+Last completed Part: Part 4 (orders service, web cart, checkout, history, seller orders), built. Parts 1 to 3 are pull requests #2, #3 and the Part 3 one.
+Branch: `part-4-orders`. Pull request: number pending owner (not opened from the sandbox).
+Next step: senior review of the Part 4 pull request (batch 5.1), then Part 5 (trust) after re-checking the 4 datasets in DATA.md from a GitHub Actions run.
+Decisions: D-59 review of Part 3 (no Critical or Required), D-60 spec self-review of Part 4, D-61 orders choices. `ci.yml` got additive orders steps; `web/next.config.mjs` got a second turbopack alias.
 
 Open problems: tests that only GitHub Actions can run (`ci.yml` has never run):
-- PostgreSQL: db-roles, identity `database.test.ts`, `catalog/tests/integration/database.test.ts` (T-DAT-005/006, T-COD-002, T-SEC-003, T-COD-004, T-CAT-023/024). Catalog SQL ran only on PGlite.
-- Playwright: `tests/e2e/catalog-pages.spec.ts` (T-WEB-007, 008, 010, 012, 013, 014, 016, 017, 018, 020) and the Part 2 specs.
-- Unticked for that reason: K-3.4.3 and four Part 3 done-when items (browse, seller, pictures and seed, identity stopped), as for Parts 1 and 2.
+- PostgreSQL: db-roles, identity, catalog and `orders/tests/integration/database.test.ts`. Catalog and orders SQL ran only on PGlite.
+- Playwright: `tests/e2e/orders-pages.spec.ts` (T-WEB-031, 034, 036, 038) and the earlier specs.
+- Unticked for that reason: K-3.4.3, K-4.4.2, K-4.4.3, two Part 4 done-when items (buy flow, catalog stopped) and the earlier Part 1 to 3 ones.
 
-Unfixed review findings. Part 1: Optional `web/src/server/clients/service-call.ts` no body size cap; Nit `web/src/server/config/web.ts:6` throws on invalid WEB_ORIGIN.
-Part 3: Optional whole Cookie header sent to catalog; global turbopack alias; no test for the identity pool error listener (D-58).
-Part 2: Optional `web/src/server/account-routes.ts:37` uses last X-Forwarded-For entry; `identity/src/routes/app.ts:164` attempt limit after validation (SPEC 5.4 step 5); E_UNAUTHENTICATED message reused for missing session (`identity/src/domain/errors.ts`); no SIGTERM shutdown in identity; web forwards the whole Cookie header. Nit `web/src/server/clients/service-call.ts:6` stacked doc comments.
+Unfixed review findings. Part 3 (D-59, no Critical or Required): Optional `catalog-service.ts:497-505` edit leaves the listing pending on DB failure; `pg-listing-repository.ts:193-195` failed ROLLBACK hides the first error; no response body size cap in `catalog/src/repositories/service-call.ts:261` and `web/src/server/clients/service-call.ts:270`; `catalog/src/routes/app.ts:290-293` asks identity before the token permission check. Nit `web/.../service-call.ts:196-197` doc comments; `web/src/shared/lib/search-params.ts` comma expressions.
+Part 4 limitation (D-60): the catalog internal listing has no `archived` field, so archived listings can be ordered (needs a Part 3 contract change).
+Parts 1 and 2: Optional web `service-call.ts` size cap, `web.ts:6` throws on invalid WEB_ORIGIN, `account-routes.ts:37` last X-Forwarded-For entry, identity attempt limit after validation, no SIGTERM in identity, whole Cookie header forwarded; global turbopack alias, no test for the identity pool error listener.
 
-Coverage (SPEC 11.1): catalog unit+api domain 97.4%, routes 96.8%, services 93.8% (repository only on PG in CI); web 94.0% statements, 86.9% branches (target 70%).
-Untested: web `session.ts` (40% lines), catalog `main.ts`, `migrate.ts`, `seed.ts` entry points, PostgreSQL repository.
-Audit: npm audit root, identity, catalog, web 0 vulnerabilities. pip-audit contracts: no known vulnerabilities. No package upgraded.
-Verified here: tsc, `npm run check`, root unit 85, python tests, identity and catalog unit+api, web 217 tests. Python 11 tests pass (pydantic via pip --target).
+Coverage (SPEC 11.1): orders unit+api statements 92.3%, branches 89.0%, routes 96.4%, services 93.3% (PostgreSQL repository only in CI); web 94.0% statements, 85.7% branches (target 70%). Untested: orders and catalog `main.ts`, `migrate.ts`, `seed.ts`, web `session.ts` (40% lines).
+Audit: npm audit root, identity, catalog, orders, web 0 vulnerabilities. pip-audit not run (not installed, no network). No package upgraded.
+Verified here: tsc, `npm run check`, unit+api tests of root, identity, catalog, orders, web; python tests.

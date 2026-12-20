@@ -10,6 +10,8 @@ import type { listingDetail, listingPage, ownListingPage, sortField } from "../.
 import type { requestSchema as updateRequest } from "../../../../contracts/catalog/listing-update.schema";
 import type { responseSchema as picturesSchema } from "../../../../contracts/catalog/pictures.schema";
 import type { ErrorCode } from "../../../../contracts/errors";
+import type { requestSchema as placeOrderRequest } from "../../../../contracts/orders/order-create.schema";
+import type { order, orderPage, sellerOrderPage } from "../../../../contracts/orders/order-fields";
 
 /** The services that web calls. Trust is called by other services only. */
 export const serviceNames = ["identity", "catalog", "community", "orders", "moderation"] as const;
@@ -63,5 +65,21 @@ export interface CatalogClient {
   archiveListing(cookie: string, id: string, context?: CallContext): Promise<ClientResult<ListingDetail>>;
 }
 
+export type Order = z.infer<typeof order>;
+export type OrderPage = z.infer<typeof orderPage>;
+export type SellerOrderPage = z.infer<typeof sellerOrderPage>;
+export type PlaceOrderInput = z.infer<typeof placeOrderRequest>;
+
+/**
+ * The orders use cases of web (F-WEB-14 to F-WEB-16). Every call needs the session cookie of the visitor. The
+ * order is priced by orders from catalog, so the input has no price (F-ORD-01).
+ */
+export interface OrdersClient {
+  placeOrder(cookie: string, input: PlaceOrderInput, context?: CallContext): Promise<ClientResult<Order>>;
+  getOrders(cookie: string, page?: number): Promise<ClientResult<OrderPage>>;
+  getOrder(cookie: string, id: string): Promise<ClientResult<Order>>;
+  getSellerOrders(cookie: string, page?: number): Promise<ClientResult<SellerOrderPage>>;
+}
+
 /** Feature interfaces are added here as their Parts are built. */
-export interface MarketplaceClient extends ServiceHealthClient, CatalogClient {}
+export interface MarketplaceClient extends ServiceHealthClient, CatalogClient, OrdersClient {}

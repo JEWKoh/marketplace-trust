@@ -1,0 +1,10 @@
+import type { Server } from "node:http";
+import type { Express } from "express";
+
+/** Starts listening on the given address. The caller passes 127.0.0.1 from the configuration. */
+export function listen(app: Express, options: { host: string; port: number }): Promise<Server> {
+  return new Promise((resolve, reject) => {
+    const server = app.listen(options.port, options.host, () => resolve(server));
+    server.once("error", reject);
+  });
+}

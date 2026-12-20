@@ -200,39 +200,39 @@ Done when:
 
 Service: repo. Depends on: Part 3 pull request open.
 
-- [ ] K-4.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 3 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
-- [ ] K-4.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+- [x] K-4.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 3 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [x] K-4.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
 
 #### Batch 4.2: Orders service (no fraud scoring yet)
 
 Service: orders. Depends on: 4.1.
 Covers: F-ORD-01..F-ORD-05, F-ORD-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
-- [ ] K-4.2.1 test (orders): Feature file and failing tests for the orders service.
-- [ ] K-4.2.2 feat (orders): Implement the orders service so that the tests pass.
+- [x] K-4.2.1 test (orders): Feature file and failing tests for the orders service.
+- [x] K-4.2.2 feat (orders): Implement the orders service so that the tests pass.
 
 #### Batch 4.3: Web cart, checkout, order history and seller orders
 
 Service: web. Depends on: 4.2.
 Covers: F-WEB-13..F-WEB-16, NF-ST-03
 
-- [ ] K-4.3.1 test (web): Feature file and failing tests for the cart, checkout, confirmation, history and seller orders pages.
-- [ ] K-4.3.2 feat (web): Implement the cart, checkout, confirmation, history and seller orders pages so that the tests pass.
+- [x] K-4.3.1 test (web): Feature file and failing tests for the cart, checkout, confirmation, history and seller orders pages.
+- [x] K-4.3.2 feat (web): Implement the cart, checkout, confirmation, history and seller orders pages so that the tests pass.
 
 #### Batch 4.4: Part 4 coverage and scan report
 
 Service: repo. Depends on: the other batches of Part 4.
 Covers: NF-TST-03
 
-- [ ] K-4.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [x] K-4.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
 - [ ] K-4.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
 - [ ] K-4.4.3 chore (repo): Open the Part 4 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 4 done-when list except the User check lines.
 
 Done when:
 
 - [ ] A buyer can add to the cart, check out with an address and the demo payment, see the confirmation and see the order in history.
-- [ ] No card data is requested anywhere and orders are confirmed immediately by the temporary scorer.
-- [ ] The cart count and total are computed and not stored.
+- [x] No card data is requested anywhere and orders are confirmed immediately by the temporary scorer.
+- [x] The cart count and total are computed and not stored.
 - [ ] With catalog stopped, checkout shows an error and no order exists.
 - [ ] User check: buy two items and find the order in history.
 - [ ] User check: read the banner on the checkout page.

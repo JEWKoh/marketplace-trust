@@ -4,6 +4,10 @@ import { responseSchema as listingsSearchSchema } from "../../../../contracts/ca
 import { responseSchema as meListingsSchema } from "../../../../contracts/catalog/me-listings.schema";
 import { responseSchema as picturesSchema } from "../../../../contracts/catalog/pictures.schema";
 import { responseSchema as sellerListingsSchema } from "../../../../contracts/catalog/seller-listings.schema";
+import { responseSchema as orderByIdSchema } from "../../../../contracts/orders/order-by-id.schema";
+import { responseSchema as orderCreateSchema } from "../../../../contracts/orders/order-create.schema";
+import { responseSchema as ordersListSchema } from "../../../../contracts/orders/orders-list.schema";
+import { responseSchema as sellerOrdersSchema } from "../../../../contracts/orders/seller-orders.schema";
 import { responseSchema as healthSchema } from "../../../../contracts/service-wide/health.schema";
 import type { ClientResult, MarketplaceClient, SearchQuery, ServiceHealth, ServiceName } from "../../shared/lib/marketplace-client";
 import type { Env } from "../config/web";
@@ -24,6 +28,7 @@ function withQuery(path: string, fields: Record<string, string | number | undefi
 /** The real MarketplaceClient. Server code only: it reads tokens from the environment. */
 export function createHttpMarketplaceClient(options: ClientOptions = {}): MarketplaceClient {
   const base = { service: "catalog", fetchImpl: options.fetchImpl, env: options.env } as const;
+  const ordersBase = { service: "orders", fetchImpl: options.fetchImpl, env: options.env } as const;
   return {
     getServiceHealth(service: ServiceName): Promise<ClientResult<ServiceHealth>> {
       return callService({ service, path: "/health", schema: healthSchema, withToken: false, fetchImpl: options.fetchImpl, env: options.env });
@@ -42,5 +47,10 @@ export function createHttpMarketplaceClient(options: ClientOptions = {}): Market
       callService({ ...base, method: "PATCH", path: `/v1/listings/${encodeURIComponent(id)}`, body: patch, schema: listingByIdSchema, cookie, clientIp: context?.clientIp }),
     archiveListing: (cookie, id, context) =>
       callService({ ...base, method: "POST", path: `/v1/listings/${encodeURIComponent(id)}/archive`, body: {}, schema: listingByIdSchema, cookie, clientIp: context?.clientIp }),
+    placeOrder: (cookie, input, context) =>
+      callService({ ...ordersBase, method: "POST", path: "/v1/orders", body: input, schema: orderCreateSchema, cookie, clientIp: context?.clientIp }),
+    getOrders: (cookie, page) => callService({ ...ordersBase, path: withQuery("/v1/orders", { page }), schema: ordersListSchema, cookie }),
+    getOrder: (cookie, id) => callService({ ...ordersBase, path: `/v1/orders/${encodeURIComponent(id)}`, schema: orderByIdSchema, cookie }),
+    getSellerOrders: (cookie, page) => callService({ ...ordersBase, path: withQuery("/v1/seller/orders", { page }), schema: sellerOrdersSchema, cookie }),
   };
 }

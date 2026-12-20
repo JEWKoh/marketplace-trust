@@ -6,7 +6,8 @@ import { cartLimits } from "../shared/lib/limits";
 /** Shared UI state that outlives a page: the cart lines and the signed-in role. Nothing else (F-WEB-09). */
 export type Role = "buyer" | "seller" | "moderator";
 
-const cartLineSchema = z.strictObject({
+/** A stored line keeps only the id and the quantity. Any other field, such as a price, is dropped (F-WEB-13, NF-ST-03). */
+const cartLineSchema = z.object({
   listingId: z.uuid(),
   quantity: z.number().int().min(1).max(cartLimits.quantity),
 });

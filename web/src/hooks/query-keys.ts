@@ -11,6 +11,7 @@ function resource<Name extends string>(name: Name) {
 
 export const queryKeys = {
   serviceHealth: resource("service-health"),
+  cartPrices: resource("cart-prices"),
   moderationQueue: resource("moderation-queue"),
   inbox: resource("inbox"),
   reviewStatus: resource("review-status"),

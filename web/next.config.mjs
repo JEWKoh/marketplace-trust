@@ -9,8 +9,12 @@ const nextConfig = {
   turbopack: {
     root: path.join(import.meta.dirname, ".."),
     // The catalog contracts import "./listing-fields.js" because catalog is built with NodeNext. Turbopack does not map
-    // that .js name to the .ts file, so the one shared module is named here (DECISIONS.md D-57).
-    resolveAlias: { "./listing-fields.js": "../contracts/catalog/listing-fields.ts" },
+    // that .js name to the .ts file, so the one shared module is named here (DECISIONS.md D-57). The orders contracts
+    // do the same with "./order-fields.js".
+    resolveAlias: {
+      "./listing-fields.js": "../contracts/catalog/listing-fields.ts",
+      "./order-fields.js": "../contracts/orders/order-fields.ts",
+    },
   },
 };
 

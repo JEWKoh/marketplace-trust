@@ -8,6 +8,7 @@ const urls = {
   IDENTITY_URL: "http://identity.invalid:1",
   CATALOG_URL: "http://catalog.invalid:2",
   TOKEN_WEB_TO_CATALOG: "t".repeat(32),
+  TOKEN_WEB_TO_ORDERS: "o".repeat(32),
   COMMUNITY_URL: "http://community.invalid:3",
   ORDERS_URL: "http://orders.invalid:4",
   MODERATION_URL: "http://moderation.invalid:5",

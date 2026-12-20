@@ -1,0 +1,87 @@
+{
+  "request": [
+    {
+      "page": "0"
+    },
+    {
+      "sort": "newest"
+    }
+  ],
+  "response": [
+    {
+      "items": [
+        {
+          "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+          "orderNumber": 1001,
+          "status": "published",
+          "buyerName": "Bea Buyer",
+          "lines": [
+            {
+              "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+              "title": "Stoneware Mug",
+              "unitPriceCents": 1800,
+              "quantity": 2
+            }
+          ],
+          "createdAt": "2026-12-20T18:28:20.833Z",
+          "address": {
+            "name": "Bea Buyer",
+            "line1": "12 Demo Street",
+            "city": "Sampletown",
+            "postcode": "10115",
+            "country": "Demo Land"
+          }
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 1
+    },
+    {
+      "items": [
+        {
+          "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+          "orderNumber": 1001,
+          "status": "published",
+          "buyerName": "Bea Buyer",
+          "lines": [
+            {
+              "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+              "title": "Stoneware Mug",
+              "unitPriceCents": 1800,
+              "quantity": 2
+            }
+          ],
+          "createdAt": "2026-12-20T18:28:20.833Z",
+          "buyerId": "u2"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 1
+    },
+    {
+      "items": [
+        {
+          "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+          "orderNumber": 1001,
+          "status": "published",
+          "buyerName": "Bea Buyer",
+          "lines": [
+            {
+              "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+              "sellerId": "u1Qk3",
+              "title": "Stoneware Mug",
+              "unitPriceCents": 1800,
+              "quantity": 2
+            }
+          ],
+          "createdAt": "2026-12-20T18:28:20.833Z"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 1
+    }
+  ]
+}
