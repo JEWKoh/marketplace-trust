@@ -1,6 +1,6 @@
 # NOTICE.md: attributions
 
-Status: planning stage. No dataset has been downloaded, no model trained and no package installed in this repository yet. This notice lists what the project will use, so that attribution is in place before anything derived exists. Licences and sources were not all re-checked: see DATA.md and DECISIONS.md for each "Not verified:" item.
+Status: planning stage. No dataset has been downloaded, no model trained and no package installed in this repository yet. This notice lists what the project will use, so that attribution is in place before anything derived exists. Licences and row counts were read from search results of the dataset pages on 2026-12-21 (not downloads). See DATA.md and DECISIONS.md for each "Not verified:" item.
 
 The project's own code and documents are under the MIT licence (see LICENSE).
 
@@ -8,12 +8,12 @@ The project's own code and documents are under the MIT licence (see LICENSE).
 
 Models trained by the GitHub Actions training workflow are derived from the datasets below. Each model file and each `metrics.json` carries the dataset names in its `training` field. Datasets are downloaded at training time and are not committed.
 
-| Dataset | Used for | Licence (claimed, Not verified) | Attribution |
+| Dataset | Used for | Licence (checked 2026-12-21 by search, not a download) | Attribution |
 |---|---|---|---|
-| UCI SMS Spam Collection | Spam model | CC BY 4.0 | Almeida, T. and Hidalgo, J., SMS Spam Collection, UCI Machine Learning Repository, https://archive.ics.uci.edu/dataset/228/sms+spam+collection. The exact citation text on the UCI page is Not verified (page unreachable on 2026-12-20). The data is used unmodified apart from splitting and tokenising, and trained model coefficients are derived from it. |
-| google/civil_comments (Civil Comments) | Toxicity model | CC0-1.0 | No attribution is required. Source: https://huggingface.co/datasets/google/civil_comments. The data comes from the Civil Comments platform and the Conversation AI project. Not verified. |
-| fancyzhx/amazon_polarity | Sentiment model | Apache-2.0 per the uploader (a claim, not checked against Amazon's terms) | Source: https://huggingface.co/datasets/fancyzhx/amazon_polarity, built from Amazon product reviews. The card's citation of the dataset authors is Not verified. |
-| deepset/prompt-injections | Injection model | Apache-2.0 | Source: https://huggingface.co/datasets/deepset/prompt-injections, published by deepset. Not verified. |
+| UCI SMS Spam Collection | Spam model | CC BY 4.0 | Almeida, T. and Hidalgo, J., SMS Spam Collection, UCI Machine Learning Repository, https://archive.ics.uci.edu/dataset/228/sms+spam+collection. Citation: Almeida, T. and Hidalgo, J. (2011), DOI 10.24432/C5CC84. UCI states CC BY 4.0 provided the appropriate credit is given. The Hugging Face copy lists the licence as unknown, so the UCI page is the source (D-48). The data is used unmodified apart from splitting and tokenising, and trained model coefficients are derived from it. |
+| google/civil_comments (Civil Comments) | Toxicity model | cc0-1.0 | No attribution is required. The card says "This dataset is released under CC0, as is the underlying comment text". Source: https://huggingface.co/datasets/google/civil_comments. The origin of the data (Civil Comments platform, Conversation AI project) is Not verified. |
+| fancyzhx/amazon_polarity | Sentiment model | Apache License 2.0 per the card (the uploader's claim, not checked against Amazon's terms) | Source: https://huggingface.co/datasets/fancyzhx/amazon_polarity, constructed by Xiang Zhang from Amazon reviews. The card has no statement on Amazon's terms. The card's citation text is Not verified. |
+| deepset/prompt-injections | Injection model | apache-2.0 | Source: https://huggingface.co/datasets/deepset/prompt-injections, published by deepset. The card text is nearly empty, so any further attribution wording is Not verified. |
 | Synthetic orders | Fraud model | not applicable | Produced by this repository's seeded generator. |
 
 The SMS Spam Collection attribution also appears in README.md, as CC BY 4.0 requires.

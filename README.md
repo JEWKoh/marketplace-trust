@@ -37,12 +37,12 @@ The planned proof script has 12 numbered steps, each naming the services involve
 - Error rates across groups were not measured.
 - Nothing is hosted. There is no public site and no demo link.
 - No accessibility conformance is claimed. The target is WCAG 2.2 AA with automated checks, and automated checks do not prove conformance.
-- Several facts could not be checked while planning (dataset pages were unreachable). They are marked "Not verified:" in DECISIONS.md and DATA.md.
+- Dataset pages were checked by search on 2026-12-21, not downloaded. Facts that were not checked are marked "Not verified:" in DECISIONS.md and DATA.md.
 
 ## Data licences and attribution
 
 - UCI SMS Spam Collection, licensed CC BY 4.0, is used to train the spam model. Source: https://archive.ics.uci.edu/dataset/228/sms+spam+collection. See NOTICE.md for the attribution.
-- The other datasets and their licences are in DATA.md and NOTICE.md. Licences are as claimed by their pages and were not all re-checked (Not verified).
+- The other datasets and their licences are in DATA.md and NOTICE.md. Licences were read from search results of their pages on 2026-12-21 (not downloaded) and are re-checked by the first task of the trust Part (K-5.2.1). The Hugging Face copy of the SMS data lists its licence as unknown, so UCI is the source (D-48).
 
 ## Services and ports
 
