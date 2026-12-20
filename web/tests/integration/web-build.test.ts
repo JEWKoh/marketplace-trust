@@ -11,7 +11,7 @@ const nextBin = path.join(webRoot, "node_modules", "next", "dist", "bin", "next"
 const tokens: Record<string, string> = Object.fromEntries(
   ["IDENTITY", "CATALOG", "COMMUNITY", "ORDERS", "MODERATION"].map((name) => [`TOKEN_WEB_TO_${name}`, `canary-${name.toLowerCase()}-${crypto.randomUUID()}${crypto.randomUUID()}`]),
 );
-const env = { ...process.env, NODE_ENV: "production", ...tokens, WEB_ORIGIN: "http://127.0.0.1:3000" };
+const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: "production", ...tokens, WEB_ORIGIN: "http://127.0.0.1:3000" };
 
 function walk(dir: string, found: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -84,8 +84,9 @@ describe("the built web app (F-WEB-20, NF-SEC-08)", () => {
     expect(html).toContain("Demo store: no real payments, sample data");
   });
 
-  it("T-ZT-016 a bad id answers 404 and a UUID answers with the unavailable state", async () => {
-    expect((await fetch(`${origin}/p/not-a-uuid`)).status).toBe(404);
+  it("T-ZT-016 a bad id shows the not-found page and a UUID shows the unavailable state", async () => {
+    // The status stays 200 here: loading.tsx (UIUX.md section 5) makes Next stream the page, see DECISIONS.md D-53.
+    expect(await (await fetch(`${origin}/p/not-a-uuid`)).text()).toContain("We could not find that page.");
     const ok = await fetch(`${origin}/p/6f1c6d62-9d56-4d4b-8d3e-1f2f6e2a9b11`);
     expect(await ok.text()).toContain("This part of the store is not available right now.");
   });

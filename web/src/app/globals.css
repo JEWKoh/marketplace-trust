@@ -1,0 +1,466 @@
+/* Design tokens from UIUX.md section 2. Light theme only, system fonts only, no external requests. */
+:root {
+  --bg: #ffffff;
+  --surface: #f4f6f8;
+  --text: #1a202c;
+  --muted: #475467;
+  --primary: #1b4b9b;
+  --primary-hover: #143a7a;
+  --border-input: #667085;
+  --border-card: #d0d5dd;
+  --banner-bg: #ffe9a8;
+  --banner-text: #3b2a00;
+  --allow-bg: #dcfce7;
+  --allow-text: #14532d;
+  --flag-bg: #fef0c7;
+  --flag-text: #7a2e0e;
+  --block-bg: #fee4e2;
+  --block-text: #912018;
+  --info-bg: #e8f0fc;
+  --danger: #b42318;
+  --star: #8a5a00;
+  --footer-bg: #1a202c;
+  --footer-text: #e4e7ec;
+  --disabled-bg: #eaecf0;
+  --disabled-text: #667085;
+  --page-padding: 16px;
+  --control: 44px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-padding: 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --page-padding: 32px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 96px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+  margin: 0 0 16px;
+}
+
+h2 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+h3 {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+  margin: 0;
+}
+
+@media (min-width: 1280px) {
+  h1 {
+    font-size: 36px;
+    line-height: 44px;
+  }
+}
+
+p {
+  margin: 0 0 12px;
+  max-width: 70ch;
+}
+
+a {
+  color: var(--primary);
+}
+
+/* A focus ring is on every focusable element and is never removed. */
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page-width {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: var(--page-padding);
+  padding-right: var(--page-padding);
+}
+
+.main-content {
+  padding-top: 24px;
+  padding-bottom: 48px;
+  min-height: 50vh;
+}
+
+.demo-banner {
+  margin: 0;
+  max-width: none;
+  padding: 8px var(--page-padding);
+  background: var(--banner-bg);
+  color: var(--banner-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--page-padding);
+  top: 0;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  min-width: var(--control);
+  padding: 0 20px;
+  background: var(--bg);
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Controls */
+.button,
+.menu-link,
+.cart-link,
+.logo,
+.footer-links a,
+input,
+textarea {
+  min-height: var(--control);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--control);
+  padding: 12px 20px;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.button-primary:hover {
+  background: var(--primary-hover);
+}
+
+.button-secondary {
+  background: var(--bg);
+  color: var(--primary);
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* Header */
+.site-header {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-card);
+}
+
+.header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.header-search {
+  display: flex;
+  order: 3;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.header-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-left: auto;
+}
+
+.cart-link,
+.menu-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: var(--control);
+  padding: 0 4px;
+}
+
+.account-menu {
+  display: none;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-menu.is-open {
+  display: block;
+}
+
+.menu-text {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+}
+
+@media (min-width: 768px) {
+  .header-search {
+    order: 0;
+    flex: 1 1 auto;
+    max-width: 480px;
+  }
+
+  .menu-button {
+    display: none;
+  }
+
+  .account-menu,
+  .account-menu.is-open {
+    display: flex;
+    flex-basis: auto;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+/* Footer */
+.site-footer {
+  background: var(--footer-bg);
+  color: var(--footer-text);
+  padding: 24px 0;
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--control);
+  color: #ffffff;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Breadcrumbs */
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs li + li::before {
+  content: "/";
+  margin-right: 8px;
+  color: var(--muted);
+}
+
+/* Status region and notices */
+.status-region {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.notice {
+  margin-top: 24px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.skeleton {
+  height: 96px;
+  background: var(--surface);
+  border-radius: 8px;
+}
+
+/* Chips: the word is always shown, colour and icon are extra signals. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.chip-allow {
+  background: var(--allow-bg);
+  color: var(--allow-text);
+}
+
+.chip-flag {
+  background: var(--flag-bg);
+  color: var(--flag-text);
+}
+
+.chip-block {
+  background: var(--block-bg);
+  color: var(--block-text);
+}
+
+/* Forms */
+.form {
+  max-width: 480px;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.required-note,
+.helper,
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 0;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.error-summary {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  color: var(--danger);
+}
+
+.error-summary a {
+  color: var(--danger);
+}
+
+.error-summary h2 {
+  font-size: 18px;
+  line-height: 28px;
+}
+
+/* Product card */
+.product-card {
+  padding: 16px;
+  border: 1px solid var(--border-card);
+  border-radius: 8px;
+}
+
+.card-picture {
+  aspect-ratio: 4 / 3;
+  margin-bottom: 8px;
+  background: var(--surface);
+  border-radius: 8px;
+}
+
+.price {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
