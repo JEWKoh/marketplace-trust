@@ -87,7 +87,7 @@ export class PgMessageRepository implements MessageRepository {
   }
 
   async hasThread(listingId: string, buyerId: string): Promise<boolean> {
-    const result = await this.pool.query("SELECT 1 FROM messages WHERE listing_id = $1 AND buyer_id = $2 LIMIT 1", [listingId, buyerId]);
+    const result = await this.pool.query("SELECT 1 FROM messages WHERE listing_id = $1 AND buyer_id = $2 AND status = 'published' LIMIT 1", [listingId, buyerId]);
     return (result.rowCount ?? 0) > 0;
   }
 

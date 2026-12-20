@@ -49,7 +49,7 @@ export interface MessageRepository {
   findById(id: string): Promise<MessageRecord | null>;
   /** Changes the status only while it is still `from`, and clears the queued flag. Null when the message is missing or has moved on. */
   transition(id: string, from: ItemStatus, to: ItemStatus, holdReason: string | null): Promise<MessageRecord | null>;
-  /** True when the thread (listing, buyer) has at least one message. */
+  /** True when the thread (listing, buyer) has at least one published message. Held, blocked and pending ones do not count (NF-FS-01). */
   hasThread(listingId: string, buyerId: string): Promise<boolean>;
   /** The messages of one thread that the viewer may see, oldest first: published ones and the viewer's own. */
   listThread(listingId: string, buyerId: string, viewerId: string, page: number, pageSize: number): Promise<Page<MessageRecord>>;

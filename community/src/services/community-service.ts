@@ -81,7 +81,7 @@ export class CommunityService {
   /**
    * Reads the listing from catalog (E_UPSTREAM when catalog fails, E_NOT_FOUND unless it is published), decides who
    * the buyer of the thread is, saves the message as pending, scores it and sets the final status. The seller of
-   * the listing may only answer in a thread that exists. Nothing is saved when a rule refuses the message.
+   * the listing may only answer in a thread that has a published message. Nothing is saved when a rule refuses the message.
    */
   async send(session: SessionUser, input: SendMessageInput): Promise<MessageView> {
     const listing = await this.catalog.listing(input.listingId);

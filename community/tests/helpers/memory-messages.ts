@@ -31,7 +31,7 @@ export class MemoryMessageRepository implements MessageRepository {
   }
 
   async hasThread(listingId: string, buyerId: string): Promise<boolean> {
-    return this.rows.some((r) => r.listingId === listingId && r.buyerId === buyerId);
+    return this.rows.some((r) => r.listingId === listingId && r.buyerId === buyerId && r.status === "published");
   }
 
   /** A message is visible to a participant when it is published or when the participant sent it. */
