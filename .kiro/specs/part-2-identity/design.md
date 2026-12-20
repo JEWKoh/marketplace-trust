@@ -1,16 +1,20 @@
 # Part 2: Identity with sign-in pages: design
 
-Format: FRAMEWORK.md sections 2.1 to 2.4 and SPEC.md section 24: four sections (1 overview and flow, 2 interfaces, 3 functional test specs, 4 technical test specs), each test row pointing to a K task. Contracts, error codes and shared numbers are in SPEC.md.
+Format: the four sections required by SPEC.md section 24 and FRAMEWORK.md section 2.1 (1 scope, 2 technical design, 3 functional test specs, 4 technical test specs). Every test row points to a K task, and tests reference an ID from this file. Contracts, error codes and shared numbers are in SPEC.md.
 
-## 1. Overview and flow
+## 1. Scope
 
-Port 4001. TypeScript, Express 5, Better Auth. Owns accounts, sessions and roles (buyer, seller, moderator) in the `identity` schema. Answers "who is this session and which role" for the other services.
+Owns accounts, sessions and roles (buyer, seller, moderator) in the `identity` schema. Answers "who is this session and which role" for the other services.
 
 It never stores listings, orders, messages or reviews, never sends email, and never offers an endpoint that creates a moderator (moderators exist only through the seed script). Better Auth is used inside this service only. Other services see the contract below, not Better Auth routes.
 
 Out of scope: social sign-in, email verification, password reset, two-factor sign-in (no email is sent and nothing is hosted).
 
-## 2. Interfaces
+## 2. Technical design
+
+### Components and data flow
+
+Port 4001. TypeScript, Express 5, Better Auth.
 
 ### 2.1 Endpoints
 
@@ -61,7 +65,7 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 3. Functional test specs
 
-### 3.1 F table
+### 3.1 Requirements covered
 
 | F-ID | Requirement (title) | Scenario file | Part |
 |---|---|---|---|
@@ -109,34 +113,51 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 4. Technical test specs
 
-| T-ID | F-ID | Level | Component | Case | Expected | Task |
-|---|---|---|---|---|---|---|
-| T-IDN-001 | F-IDN-01 | API | identity HTTP API | Sign up creates a buyer | status is 201, role is buyer, a session cookie is set | K-2.2.1 |
-| T-IDN-002 | F-IDN-01 | API | identity HTTP API | Duplicate email is refused | status is 409 with E_CONFLICT and the same message as other failures | K-2.2.1 |
-| T-IDN-003 | F-IDN-01 | API | identity HTTP API | Short password is refused | status is 400 with E_VALIDATION and no row is written | K-2.2.1 |
-| T-IDN-004 | F-IDN-02 | API | identity HTTP API | Sign in starts a session | status is 200 and the session cookie is set | K-2.2.1 |
-| T-IDN-005 | F-IDN-02 | API | identity HTTP API | Wrong password and unknown email look the same | both return 401 E_UNAUTHENTICATED with identical bodies apart from the request id | K-2.2.1 |
-| T-IDN-006 | F-IDN-02 | API | identity HTTP API | Sign out ends the session | resolve returns 401 E_UNAUTHENTICATED | K-2.2.1 |
-| T-IDN-007 | F-IDN-03 | API | identity HTTP API | Valid cookie resolves | the response holds userId, role seller, displayName and createdAt | K-2.2.1 |
-| T-IDN-008 | F-IDN-03 | API | identity HTTP API | Expired cookie is refused | status is 401 E_UNAUTHENTICATED | K-2.2.1 |
-| T-IDN-009 | F-IDN-03 | API | identity HTTP API | Resolve needs a service token | status is 401 E_SERVICE_AUTH | K-2.2.1 |
-| T-IDN-010 | F-IDN-04 | API | identity HTTP API | Buyer becomes seller | role is seller on the next resolve | K-2.2.1 |
-| T-IDN-011 | F-IDN-04 | API | identity HTTP API | Moderator cannot change role | status is 403 E_FORBIDDEN and the role stays moderator | K-2.2.1 |
-| T-IDN-012 | F-IDN-04 | API | identity HTTP API | No endpoint creates a moderator | status is 400 E_VALIDATION because the field is unknown | K-2.2.1 |
-| T-IDN-013 | F-IDN-05 | API | identity HTTP API | Public fields only | the body has id, displayName and role and no email or hash | K-2.2.1 |
-| T-IDN-014 | F-IDN-05 | API | identity HTTP API | Unknown id | status is 404 E_NOT_FOUND | K-2.2.1 |
-| T-IDN-015 | F-IDN-05 | API | identity HTTP API | Lookup by email is limited | status is 403 E_FORBIDDEN | K-2.2.1 |
-| T-IDN-016 | F-IDN-06 | API | identity HTTP API | Sixth sign-in in a minute is refused | status is 429 E_RATE_LIMIT with a Retry-After header | K-2.2.1 |
-| T-IDN-017 | F-IDN-06 | API | identity HTTP API | Per-email limit holds across IPs | status is 429 E_RATE_LIMIT | K-2.2.1 |
-| T-IDN-018 | F-IDN-06 | unit | identity module | Limit resets after the window | the next attempt is allowed | K-2.2.1 |
-| T-IDN-019 | F-IDN-07 | integration | identity with database or fakes | Seed creates 7 accounts | 2 buyers, 4 sellers and 1 moderator exist | K-2.2.1 |
-| T-IDN-020 | F-IDN-07 | integration | identity with database or fakes | Seed twice | the account count is still 7 | K-2.2.1 |
-| T-SEC-013 | NF-SEC-07 | API | identity HTTP API | Cookie attributes | it has HttpOnly, Secure, SameSite=Lax and a 7 day lifetime | K-2.2.1 |
-| T-SEC-022 | NF-SEC-12 | integration | identity with database or fakes | Missing variable | it exits with code 1 and creates nothing | K-2.2.1 |
-| T-SEC-023 | NF-SEC-12 | integration | identity with database or fakes | Password is not printed | the output does not contain the value | K-2.2.1 |
-| T-WEB-004 | F-WEB-02 | e2e | Playwright, web | Sign up flow | the header shows the name | K-2.3.1 |
-| T-WEB-005 | F-WEB-02 | component | web component | Field errors are linked | the message is tied to the field with aria-describedby | K-2.3.1 |
-| T-WEB-006 | F-WEB-02 | e2e | Playwright, web | Wrong password message | the page shows the generic message and no cookie is set | K-2.3.1 |
+| ID | Level | Component | Case | Expected | Task |
+|---|---|---|---|---|---|
+| T-IDN-001 | API | identity HTTP API | Sign up creates a buyer | status is 201, role is buyer, a session cookie is set | K-2.2.1 |
+| T-IDN-002 | API | identity HTTP API | Duplicate email is refused | status is 409 with E_CONFLICT and the same message as other failures | K-2.2.1 |
+| T-IDN-003 | API | identity HTTP API | Short password is refused | status is 400 with E_VALIDATION and no row is written | K-2.2.1 |
+| T-IDN-004 | API | identity HTTP API | Sign in starts a session | status is 200 and the session cookie is set | K-2.2.1 |
+| T-IDN-005 | API | identity HTTP API | Wrong password and unknown email look the same | both return 401 E_UNAUTHENTICATED with identical bodies apart from the request id | K-2.2.1 |
+| T-IDN-006 | API | identity HTTP API | Sign out ends the session | resolve returns 401 E_UNAUTHENTICATED | K-2.2.1 |
+| T-IDN-007 | API | identity HTTP API | Valid cookie resolves | the response holds userId, role seller, displayName and createdAt | K-2.2.1 |
+| T-IDN-008 | API | identity HTTP API | Expired cookie is refused | status is 401 E_UNAUTHENTICATED | K-2.2.1 |
+| T-IDN-009 | API | identity HTTP API | Resolve needs a service token | status is 401 E_SERVICE_AUTH | K-2.2.1 |
+| T-IDN-010 | API | identity HTTP API | Buyer becomes seller | role is seller on the next resolve | K-2.2.1 |
+| T-IDN-011 | API | identity HTTP API | Moderator cannot change role | status is 403 E_FORBIDDEN and the role stays moderator | K-2.2.1 |
+| T-IDN-012 | API | identity HTTP API | No endpoint creates a moderator | status is 400 E_VALIDATION because the field is unknown | K-2.2.1 |
+| T-IDN-013 | API | identity HTTP API | Public fields only | the body has id, displayName and role and no email or hash | K-2.2.1 |
+| T-IDN-014 | API | identity HTTP API | Unknown id | status is 404 E_NOT_FOUND | K-2.2.1 |
+| T-IDN-015 | API | identity HTTP API | Lookup by email is limited | status is 403 E_FORBIDDEN | K-2.2.1 |
+| T-IDN-016 | API | identity HTTP API | Sixth sign-in in a minute is refused | status is 429 E_RATE_LIMIT with a Retry-After header | K-2.2.1 |
+| T-IDN-017 | API | identity HTTP API | Per-email limit holds across IPs | status is 429 E_RATE_LIMIT | K-2.2.1 |
+| T-IDN-018 | unit | identity module | Limit resets after the window | the next attempt is allowed | K-2.2.1 |
+| T-IDN-019 | integration | identity with database or fakes | Seed creates 7 accounts | 2 buyers, 4 sellers and 1 moderator exist | K-2.2.1 |
+| T-IDN-020 | integration | identity with database or fakes | Seed twice | the account count is still 7 | K-2.2.1 |
+| T-SEC-013 | API | identity HTTP API | Cookie attributes | it has HttpOnly, Secure, SameSite=Lax and a 7 day lifetime | K-2.2.1 |
+| T-SEC-022 | integration | identity with database or fakes | Missing variable | it exits with code 1 and creates nothing | K-2.2.1 |
+| T-SEC-023 | integration | identity with database or fakes | Password is not printed | the output does not contain the value | K-2.2.1 |
+| T-WEB-004 | e2e | Playwright, web | Sign up flow | the header shows the name | K-2.3.1 |
+| T-WEB-005 | component | web component | Field errors are linked | the message is tied to the field with aria-describedby | K-2.3.1 |
+| T-WEB-006 | e2e | Playwright, web | Wrong password message | the page shows the generic message and no cookie is set | K-2.3.1 |
+
+### Requirement covered by each test
+
+Each ID above covers exactly one requirement. This table is the coverage map.
+
+| Requirement | IDs |
+|---|---|
+| F-IDN-01 | T-IDN-001, T-IDN-002, T-IDN-003 |
+| F-IDN-02 | T-IDN-004, T-IDN-005, T-IDN-006 |
+| F-IDN-03 | T-IDN-007, T-IDN-008, T-IDN-009 |
+| F-IDN-04 | T-IDN-010, T-IDN-011, T-IDN-012 |
+| F-IDN-05 | T-IDN-013, T-IDN-014, T-IDN-015 |
+| F-IDN-06 | T-IDN-016, T-IDN-017, T-IDN-018 |
+| F-IDN-07 | T-IDN-019, T-IDN-020 |
+| NF-SEC-07 | T-SEC-013 |
+| NF-SEC-12 | T-SEC-022, T-SEC-023 |
+| F-WEB-02 | T-WEB-004, T-WEB-005, T-WEB-006 |
 
 ### 4.1 Pattern tests run in this service
 

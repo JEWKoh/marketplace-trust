@@ -1,10 +1,10 @@
 # Part 3: Catalog with browse, search and product pages: design
 
-Format: FRAMEWORK.md sections 2.1 to 2.4 and SPEC.md section 24: four sections (1 overview and flow, 2 interfaces, 3 functional test specs, 4 technical test specs), each test row pointing to a K task. Contracts, error codes and shared numbers are in SPEC.md.
+Format: the four sections required by SPEC.md section 24 and FRAMEWORK.md section 2.1 (1 scope, 2 technical design, 3 functional test specs, 4 technical test specs). Every test row points to a K task, and tests reference an ID from this file. Contracts, error codes and shared numbers are in SPEC.md.
 
-## 1. Overview and flow
+## 1. Scope
 
-Port 4002. TypeScript, Express 5. Owns categories, listings and the list of 12 built-in pictures in the `catalog` schema.
+Owns categories, listings and the list of 12 built-in pictures in the `catalog` schema.
 
 It does not hold prices of orders, reviews, messages or user accounts. The seller display name is copied into the listing when it is created (no cross-schema join). Sorting by rating is not offered because ratings live in community (recorded in D-26).
 
@@ -12,7 +12,11 @@ In Part 3 there is no trust service. The scorer is an interface with one impleme
 
 Out of scope: photo upload, inventory counts, discounts, categories created by users.
 
-## 2. Interfaces
+## 2. Technical design
+
+### Components and data flow
+
+Port 4002. TypeScript, Express 5.
 
 ### 2.1 Endpoints
 
@@ -69,7 +73,7 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 3. Functional test specs
 
-### 3.1 F table
+### 3.1 Requirements covered
 
 | F-ID | Requirement (title) | Scenario file | Part |
 |---|---|---|---|
@@ -139,50 +143,73 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 4. Technical test specs
 
-| T-ID | F-ID | Level | Component | Case | Expected | Task |
-|---|---|---|---|---|---|---|
-| T-CAT-001 | F-CAT-01 | API | catalog HTTP API | Categories are listed | 4 categories are returned | K-3.2.1 |
-| T-CAT-002 | F-CAT-01 | API | catalog HTTP API | Home feed has 8 newest published | the 8 newest are returned in order | K-3.2.1 |
-| T-CAT-003 | F-CAT-01 | API | catalog HTTP API | Held listings stay out of the feed | the held listing is absent | K-3.2.1 |
-| T-CAT-004 | F-CAT-02 | API | catalog HTTP API | Text search matches title | the listing is returned | K-3.2.1 |
-| T-CAT-005 | F-CAT-02 | API | catalog HTTP API | Filters combine | only listings matching both are returned | K-3.2.1 |
-| T-CAT-006 | F-CAT-02 | API | catalog HTTP API | Unknown sort is refused | status is 400 E_VALIDATION | K-3.2.1 |
-| T-CAT-007 | F-CAT-02 | API | catalog HTTP API | Wildcard text is literal | no listing matches unless its text contains a percent sign | K-3.2.1 |
-| T-CAT-008 | F-CAT-03 | API | catalog HTTP API | Published detail is public | status is 200 with all fields | K-3.2.1 |
-| T-CAT-009 | F-CAT-03 | API | catalog HTTP API | Held listing is hidden from others | status is 404 E_NOT_FOUND | K-3.2.1 |
-| T-CAT-010 | F-CAT-03 | API | catalog HTTP API | Owner sees own held listing | status is 200 and status is held | K-3.2.1 |
-| T-CAT-011 | F-CAT-04 | API | catalog HTTP API | Seller creates a listing | status is 201 and the listing has an owner and a status | K-3.2.1 |
-| T-CAT-012 | F-CAT-04 | API | catalog HTTP API | Buyer cannot create | status is 403 E_FORBIDDEN | K-3.2.1 |
-| T-CAT-013 | F-CAT-04 | API | catalog HTTP API | Unknown picture is refused | status is 400 E_VALIDATION and no row is written | K-3.2.1 |
-| T-CAT-014 | F-CAT-05 | API | catalog HTTP API | Edit triggers a new score | the scorer is called and the status is set again | K-3.2.1 |
-| T-CAT-015 | F-CAT-05 | API | catalog HTTP API | Archived listing leaves search | search no longer returns it | K-3.2.1 |
-| T-CAT-016 | F-CAT-05 | API | catalog HTTP API | Other seller cannot edit | status is 403 E_FORBIDDEN | K-3.2.1 |
-| T-CAT-017 | F-CAT-06 | API | catalog HTTP API | Public seller listing | 3 are returned | K-3.2.1 |
-| T-CAT-018 | F-CAT-06 | API | catalog HTTP API | Own listing list shows every status | 4 are returned with statuses | K-3.2.1 |
-| T-CAT-019 | F-CAT-07 | API | catalog HTTP API | Moderation publishes a held listing | status is published | K-3.2.1 |
-| T-CAT-020 | F-CAT-07 | API | catalog HTTP API | Repeat request is idempotent | status is 200 and nothing changes | K-3.2.1 |
-| T-CAT-021 | F-CAT-07 | API | catalog HTTP API | Orders token cannot set status | status is 403 E_FORBIDDEN and the listing stays held | K-3.2.1 |
-| T-CAT-022 | F-CAT-08 | API | catalog HTTP API | Pictures are listed | 12 keys with alt text are returned | K-3.2.1 |
-| T-CAT-023 | F-CAT-08 | integration | catalog with database or fakes | Seed is idempotent | the table counts are 4 categories and 12 listings after both runs | K-3.2.1 |
-| T-CAT-024 | F-CAT-08 | integration | catalog with database or fakes | Seed needs its variables | it exits with code 1 and no rows exist | K-3.2.1 |
-| T-WEB-007 | F-WEB-03 | e2e | Playwright, web | Home shows cards | 8 cards and 4 categories are shown | K-3.3.1 |
-| T-WEB-008 | F-WEB-03 | e2e | Playwright, web | Category page | only that category's listings are shown | K-3.3.1 |
-| T-WEB-009 | F-WEB-03 | component | web component | Catalog error state | the error state with retry is shown | K-3.3.1 |
-| T-WEB-010 | F-WEB-04 | e2e | Playwright, web | Filters apply | the list and the count update | K-3.3.1 |
-| T-WEB-011 | F-WEB-04 | component | web component | Empty results | the empty state is shown | K-3.3.1 |
-| T-WEB-012 | F-WEB-04 | e2e | Playwright, web | Filters work by keyboard | the results update and focus returns to the results heading | K-3.3.1 |
-| T-WEB-013 | F-WEB-05 | e2e | Playwright, web | Product page content | picture, price, seller and description are shown | K-3.3.1 |
-| T-WEB-014 | F-WEB-05 | e2e | Playwright, web | Hidden listing gives not found | the not-found page is shown | K-3.3.1 |
-| T-WEB-015 | F-WEB-05 | component | web component | Description is plain text | the tag is shown as text | K-3.3.1 |
-| T-WEB-016 | F-WEB-06 | e2e | Playwright, web | Profile lists items | the seller's listings are shown | K-3.3.1 |
-| T-WEB-017 | F-WEB-07 | e2e | Playwright, web | Seller creates a listing | the listing appears under the dashboard with a status | K-3.3.1 |
-| T-WEB-018 | F-WEB-07 | e2e | Playwright, web | Buyer sees the offer | the Become a seller action is shown | K-3.3.1 |
-| T-WEB-019 | F-WEB-07 | component | web component | Picture picker by keyboard | one picture is selected | K-3.3.1 |
-| T-WEB-020 | F-WEB-08 | e2e | Playwright, web | Dashboard lists all statuses | both are listed with status text | K-3.3.1 |
-| T-WEB-048 | F-WEB-21 | unit | web module | Twelve pictures exist | there are 12 SVG files each under 4096 bytes | K-3.3.1 |
-| T-WEB-049 | F-WEB-21 | component | web component | Alt text is shown | the img has the catalog alt text | K-3.3.1 |
-| T-WEB-050 | F-WEB-21 | unit | web module | No raster files | only SVG pictures are present | K-3.3.1 |
-| T-ST-005 | NF-ST-05 | component | web component | Single fetch | it contains no query for that data | K-3.3.1 |
+| ID | Level | Component | Case | Expected | Task |
+|---|---|---|---|---|---|
+| T-CAT-001 | API | catalog HTTP API | Categories are listed | 4 categories are returned | K-3.2.1 |
+| T-CAT-002 | API | catalog HTTP API | Home feed has 8 newest published | the 8 newest are returned in order | K-3.2.1 |
+| T-CAT-003 | API | catalog HTTP API | Held listings stay out of the feed | the held listing is absent | K-3.2.1 |
+| T-CAT-004 | API | catalog HTTP API | Text search matches title | the listing is returned | K-3.2.1 |
+| T-CAT-005 | API | catalog HTTP API | Filters combine | only listings matching both are returned | K-3.2.1 |
+| T-CAT-006 | API | catalog HTTP API | Unknown sort is refused | status is 400 E_VALIDATION | K-3.2.1 |
+| T-CAT-007 | API | catalog HTTP API | Wildcard text is literal | no listing matches unless its text contains a percent sign | K-3.2.1 |
+| T-CAT-008 | API | catalog HTTP API | Published detail is public | status is 200 with all fields | K-3.2.1 |
+| T-CAT-009 | API | catalog HTTP API | Held listing is hidden from others | status is 404 E_NOT_FOUND | K-3.2.1 |
+| T-CAT-010 | API | catalog HTTP API | Owner sees own held listing | status is 200 and status is held | K-3.2.1 |
+| T-CAT-011 | API | catalog HTTP API | Seller creates a listing | status is 201 and the listing has an owner and a status | K-3.2.1 |
+| T-CAT-012 | API | catalog HTTP API | Buyer cannot create | status is 403 E_FORBIDDEN | K-3.2.1 |
+| T-CAT-013 | API | catalog HTTP API | Unknown picture is refused | status is 400 E_VALIDATION and no row is written | K-3.2.1 |
+| T-CAT-014 | API | catalog HTTP API | Edit triggers a new score | the scorer is called and the status is set again | K-3.2.1 |
+| T-CAT-015 | API | catalog HTTP API | Archived listing leaves search | search no longer returns it | K-3.2.1 |
+| T-CAT-016 | API | catalog HTTP API | Other seller cannot edit | status is 403 E_FORBIDDEN | K-3.2.1 |
+| T-CAT-017 | API | catalog HTTP API | Public seller listing | 3 are returned | K-3.2.1 |
+| T-CAT-018 | API | catalog HTTP API | Own listing list shows every status | 4 are returned with statuses | K-3.2.1 |
+| T-CAT-019 | API | catalog HTTP API | Moderation publishes a held listing | status is published | K-3.2.1 |
+| T-CAT-020 | API | catalog HTTP API | Repeat request is idempotent | status is 200 and nothing changes | K-3.2.1 |
+| T-CAT-021 | API | catalog HTTP API | Orders token cannot set status | status is 403 E_FORBIDDEN and the listing stays held | K-3.2.1 |
+| T-CAT-022 | API | catalog HTTP API | Pictures are listed | 12 keys with alt text are returned | K-3.2.1 |
+| T-CAT-023 | integration | catalog with database or fakes | Seed is idempotent | the table counts are 4 categories and 12 listings after both runs | K-3.2.1 |
+| T-CAT-024 | integration | catalog with database or fakes | Seed needs its variables | it exits with code 1 and no rows exist | K-3.2.1 |
+| T-WEB-007 | e2e | Playwright, web | Home shows cards | 8 cards and 4 categories are shown | K-3.3.1 |
+| T-WEB-008 | e2e | Playwright, web | Category page | only that category's listings are shown | K-3.3.1 |
+| T-WEB-009 | component | web component | Catalog error state | the error state with retry is shown | K-3.3.1 |
+| T-WEB-010 | e2e | Playwright, web | Filters apply | the list and the count update | K-3.3.1 |
+| T-WEB-011 | component | web component | Empty results | the empty state is shown | K-3.3.1 |
+| T-WEB-012 | e2e | Playwright, web | Filters work by keyboard | the results update and focus returns to the results heading | K-3.3.1 |
+| T-WEB-013 | e2e | Playwright, web | Product page content | picture, price, seller and description are shown | K-3.3.1 |
+| T-WEB-014 | e2e | Playwright, web | Hidden listing gives not found | the not-found page is shown | K-3.3.1 |
+| T-WEB-015 | component | web component | Description is plain text | the tag is shown as text | K-3.3.1 |
+| T-WEB-016 | e2e | Playwright, web | Profile lists items | the seller's listings are shown | K-3.3.1 |
+| T-WEB-017 | e2e | Playwright, web | Seller creates a listing | the listing appears under the dashboard with a status | K-3.3.1 |
+| T-WEB-018 | e2e | Playwright, web | Buyer sees the offer | the Become a seller action is shown | K-3.3.1 |
+| T-WEB-019 | component | web component | Picture picker by keyboard | one picture is selected | K-3.3.1 |
+| T-WEB-020 | e2e | Playwright, web | Dashboard lists all statuses | both are listed with status text | K-3.3.1 |
+| T-WEB-048 | unit | web module | Twelve pictures exist | there are 12 SVG files each under 4096 bytes | K-3.3.1 |
+| T-WEB-049 | component | web component | Alt text is shown | the img has the catalog alt text | K-3.3.1 |
+| T-WEB-050 | unit | web module | No raster files | only SVG pictures are present | K-3.3.1 |
+| T-ST-005 | component | web component | Single fetch | it contains no query for that data | K-3.3.1 |
+
+### Requirement covered by each test
+
+Each ID above covers exactly one requirement. This table is the coverage map.
+
+| Requirement | IDs |
+|---|---|
+| F-CAT-01 | T-CAT-001, T-CAT-002, T-CAT-003 |
+| F-CAT-02 | T-CAT-004, T-CAT-005, T-CAT-006, T-CAT-007 |
+| F-CAT-03 | T-CAT-008, T-CAT-009, T-CAT-010 |
+| F-CAT-04 | T-CAT-011, T-CAT-012, T-CAT-013 |
+| F-CAT-05 | T-CAT-014, T-CAT-015, T-CAT-016 |
+| F-CAT-06 | T-CAT-017, T-CAT-018 |
+| F-CAT-07 | T-CAT-019, T-CAT-020, T-CAT-021 |
+| F-CAT-08 | T-CAT-022, T-CAT-023, T-CAT-024 |
+| F-WEB-03 | T-WEB-007, T-WEB-008, T-WEB-009 |
+| F-WEB-04 | T-WEB-010, T-WEB-011, T-WEB-012 |
+| F-WEB-05 | T-WEB-013, T-WEB-014, T-WEB-015 |
+| F-WEB-06 | T-WEB-016 |
+| F-WEB-07 | T-WEB-017, T-WEB-018, T-WEB-019 |
+| F-WEB-08 | T-WEB-020 |
+| F-WEB-21 | T-WEB-048, T-WEB-049, T-WEB-050 |
+| NF-ST-05 | T-ST-005 |
 
 ### 4.1 Pattern tests run in this service
 

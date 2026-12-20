@@ -1,22 +1,20 @@
 # Part 1: Platform skeleton: design
 
-Format: FRAMEWORK.md sections 2.1 to 2.4 and SPEC.md section 24: four sections (1 overview and flow, 2 interfaces, 3 functional test specs, 4 technical test specs), each test row pointing to a K task. Contracts, error codes and shared numbers are in SPEC.md.
+Format: the four sections required by SPEC.md section 24 and FRAMEWORK.md section 2.1 (1 scope, 2 technical design, 3 functional test specs, 4 technical test specs). Every test row points to a K task, and tests reference an ID from this file. Contracts, error codes and shared numbers are in SPEC.md.
 
-## 1. Overview and flow
+## 1. Scope
 
 Repository-level work that belongs to no single service: the skeleton, the `contracts/` folder, the audit and check scripts under `scripts/`, the database setup under `db/`, the GitHub Actions workflows, the end-to-end tests and the proof checks. Cross-cutting rules that apply to every service (the `*` rows in the traceability table) are specified here once and rolled out to each service batch.
 
-Out of scope: any hosting, deployment, container image publishing, or secret.
+Out of scope: any hosting, deployment, container image publishing, or secret. For the web service: dark theme, internationalisation, user-uploaded images, real payment forms.
 
-### Web shell and web layout
+## 2. Technical design
 
-Port 3000. Next.js App Router, TypeScript. It renders the pages, calls the other services over HTTP from server code, and keeps no database and no business rules. Every rule the pages show is enforced again by the service that owns the data.
+### Components and data flow
+
+The skeleton, scripts, database setup and workflows are listed in 2.1 to 2.4. The web service runs on port 3000, built with Next.js App Router and TypeScript. It renders the pages, calls the other services over HTTP from server code, and keeps no database and no business rules. Every rule the pages show is enforced again by the service that owns the data.
 
 It does not score text, compute prices or totals, decide roles or store anything except the session cookie set by identity and the cart (listing ids and quantities) in the browser.
-
-Out of scope: dark theme, internationalisation, user-uploaded images, real payment forms.
-
-## 2. Interfaces
 
 ### 2.1 Contents
 
@@ -106,7 +104,7 @@ Web returns the service error code and safe message to its own pages. It adds on
 
 ## 3. Functional test specs
 
-### 3.1 F table
+### 3.1 Requirements covered
 
 | F-ID | Requirement (title) | Scenario file | Part |
 |---|---|---|---|
@@ -310,130 +308,204 @@ Web returns the service error code and safe message to its own pages. It adds on
 
 ## 4. Technical test specs
 
-| T-ID | F-ID | Level | Component | Case | Expected | Task |
-|---|---|---|---|---|---|---|
-| T-A11Y-001 | NF-A11Y-01 | unit | repository module | Palette passes | every pair meets its ratio | K-1.1.1 |
-| T-A11Y-002 | NF-A11Y-01 | unit | repository module | Script catches a bad pair | it fails | K-1.1.1 |
-| T-COD-003 | NF-COD-02 | unit | repository module | No any | none are found | K-1.1.1 |
-| T-CON-001 | NF-CON-01 | unit | repository module | Valid examples pass | all pass | K-1.1.1 |
-| T-CON-002 | NF-CON-01 | unit | repository module | Invalid examples fail | all are rejected | K-1.1.1 |
-| T-CON-003 | NF-CON-01 | unit | repository module | Python accepts the same examples | valid pass and invalid fail | K-1.1.1 |
-| T-DOC-001 | NF-DOC-01 | unit | repository module | Missing image is caught | it fails | K-1.1.1 |
-| T-DOC-002 | NF-DOC-01 | unit | repository module | Number must come from metrics | it fails | K-1.1.1 |
-| T-DOC-003 | NF-DOC-02 | unit | repository module | Orphan T-ID is caught | it fails | K-1.1.1 |
-| T-DOC-004 | NF-DOC-02 | unit | repository module | Missing task is caught | it fails | K-1.1.1 |
-| T-DOC-005 | NF-DOC-03 | unit | repository module | Length check | at most 25 | K-1.1.1 |
-| T-LIC-001 | NF-LIC-01 | unit | repository module | Allowed passes | it passes | K-1.1.1 |
-| T-LIC-002 | NF-LIC-01 | unit | repository module | Fail closed | each fails | K-1.1.1 |
-| T-LIC-003 | NF-LIC-01 | unit | repository module | Exception is named | it passes and lists the exception | K-1.1.1 |
-| T-LIC-005 | NF-LIC-03 | unit | repository module | Pin check | it fails | K-1.1.1 |
-| T-LIC-006 | NF-LIC-03 | unit | repository module | Install scripts listed | it fails | K-1.1.1 |
-| T-PRC-001 | NF-PRC-01 | unit | repository module | Two services in one commit | it fails | K-1.1.1 |
-| T-TST-001 | NF-TST-01 | unit | repository module | Folders exist | each service and tests/e2e exist when its batch is done | K-1.1.1 |
-| T-TST-002 | NF-TST-02 | unit | repository module | Sleep scan | none are found | K-1.1.1 |
-| T-CI-001 | NF-CI-01 | unit | repository module | Unpinned action fails | it fails | K-1.2.1 |
-| T-CI-002 | NF-CI-01 | unit | repository module | Permissions are read-only | contents is read | K-1.2.1 |
-| T-CI-003 | NF-CI-02 | unit | repository module | Pipeline definition | build, test, audit and secret-scan jobs exist | K-1.2.1 |
-| T-DAT-001 | NF-DAT-01 | integration | repository with database or fakes | Role is confined | the database refuses with a permission error | K-1.2.1 |
-| T-DAT-002 | NF-DAT-01 | integration | repository with database or fakes | Roles exist | five of each exist | K-1.2.1 |
-| T-DAT-003 | NF-DAT-02 | unit | repository module | Migration check | none cross a schema | K-1.2.1 |
-| T-DAT-004 | NF-DAT-02 | unit | repository module | Query check | none are found | K-1.2.1 |
-| T-LIC-004 | NF-LIC-02 | unit | repository module | Audit job fails on high | it fails | K-1.2.1 |
-| T-SEC-016 | NF-SEC-09 | unit | repository module | Scan finds a planted token | it exits with failure and names the file | K-1.2.1 |
-| T-SEC-017 | NF-SEC-09 | integration | repository with database or fakes | Clean tree passes | it exits successfully | K-1.2.1 |
-| T-ZT-014 | NF-ZT-07 | unit | repository module | Placeholders only | each is a placeholder such as CHANGE_ME | K-1.2.1 |
-| T-ZT-015 | NF-ZT-07 | unit | repository module | No public token variable | none are found | K-1.2.1 |
-| T-COD-001 | NF-COD-01 | unit | repository module | Layer check | no violations | K-2.2.1 |
-| T-COD-002 | NF-COD-01 | integration | repository with database or fakes | Fakes pass the same suite | both pass | K-2.2.1 |
-| T-COD-004 | NF-COD-03 | integration | repository with database or fakes | Nothing written on invalid input | the table row count is unchanged | K-2.2.1 |
-| T-DAT-005 | NF-DAT-03 | integration | repository with database or fakes | Applies in order | both apply in order and are recorded | K-2.2.1 |
-| T-DAT-006 | NF-DAT-03 | integration | repository with database or fakes | Changed file is refused | it stops with an error and applies nothing | K-2.2.1 |
-| T-DAT-007 | NF-DAT-03 | unit | repository module | Runner copies are identical | they match | K-2.2.1 |
-| T-OBS-001 | NF-OBS-01 | API | repository HTTP API | Request id is echoed | the same id is in the header | K-2.2.1 |
-| T-OBS-002 | NF-OBS-01 | API | repository HTTP API | Request id is created | a new UUID is in the header and the error body | K-2.2.1 |
-| T-OBS-003 | NF-OBS-02 | API | repository HTTP API | Health is open and minimal | the body is exactly status ok | K-2.2.1 |
-| T-OBS-004 | NF-OBS-02 | integration | repository with database or fakes | Health fails without database | status is 503 | K-2.2.1 |
-| T-OBS-005 | NF-OBS-03 | API | repository HTTP API | Canary text is not logged | the captured log lines do not contain the canary | K-2.2.1 |
-| T-OBS-006 | NF-OBS-03 | unit | repository module | Log fields are fixed | they are exactly the allowed keys | K-2.2.1 |
-| T-SEC-001 | NF-SEC-01 | API | repository HTTP API | Unknown field is rejected | status is 400 E_VALIDATION | K-2.2.1 |
-| T-SEC-002 | NF-SEC-01 | unit | repository module | Upstream body is validated | the client reports unavailable | K-2.2.1 |
-| T-SEC-003 | NF-SEC-02 | integration | repository with database or fakes | Injection strings are data | the table still exists and the text is stored unchanged | K-2.2.1 |
-| T-SEC-004 | NF-SEC-02 | unit | repository module | Static check for joined SQL | none are found | K-2.2.1 |
-| T-SEC-005 | NF-SEC-03 | API | repository HTTP API | Role matrix | allowed callers succeed and every other caller gets E_UNAUTHENTICATED or E_FORBIDDEN | K-2.2.1 |
-| T-SEC-006 | NF-SEC-03 | e2e | Playwright, all services | Proxy is not the only check | the service still refuses | K-2.2.1 |
-| T-SEC-007 | NF-SEC-04 | API | repository HTTP API | Address limit holds | status is 429 E_RATE_LIMIT before the body is read | K-2.2.1 |
-| T-SEC-008 | NF-SEC-04 | API | repository HTTP API | Client IP limit holds | status is 429 E_RATE_LIMIT | K-2.2.1 |
-| T-SEC-009 | NF-SEC-05 | API | repository HTTP API | Big body is refused | status is 413 E_TOO_LARGE | K-2.2.1 |
-| T-SEC-010 | NF-SEC-05 | API | repository HTTP API | Field cap is enforced | status is 400 E_VALIDATION | K-2.2.1 |
-| T-ZT-001 | NF-ZT-01 | API | repository HTTP API | Missing token | status is 401 E_SERVICE_AUTH | K-2.2.1 |
-| T-ZT-002 | NF-ZT-01 | unit | repository module | Constant time compare | it uses timingSafeEqual or hmac.compare_digest | K-2.2.1 |
-| T-ZT-003 | NF-ZT-02 | API | repository HTTP API | Wrong link token | status is 401 E_SERVICE_AUTH | K-2.2.1 |
-| T-ZT-004 | NF-ZT-02 | unit | repository module | Service holds only its tokens | they match the table for that service | K-2.2.1 |
-| T-ZT-005 | NF-ZT-03 | API | repository HTTP API | Endpoint allow-list | status is 403 E_FORBIDDEN | K-2.2.1 |
-| T-ZT-006 | NF-ZT-03 | API | repository HTTP API | Moderation may only set status | status is 403 E_FORBIDDEN or 400 E_VALIDATION and nothing changes | K-2.2.1 |
-| T-ZT-007 | NF-ZT-04 | API | repository HTTP API | Actor field is rejected | status is 400 E_VALIDATION | K-2.2.1 |
-| T-ZT-008 | NF-ZT-04 | integration | repository with database or fakes | Service writes are attributed | the actor is the service name moderation | K-2.2.1 |
-| T-ZT-011 | NF-ZT-06 | integration | repository with database or fakes | Missing token stops start | it exits with code 1 and names the variable | K-2.2.1 |
-| T-ZT-012 | NF-ZT-06 | integration | repository with database or fakes | Short token stops start | it exits with code 1 | K-2.2.1 |
-| T-ZT-013 | NF-ZT-06 | unit | repository module | No bypass flag | none are found | K-2.2.1 |
-| T-PRC-002 | NF-PRC-02 | unit | repository module | Review record exists | a review record with labelled findings exists | K-2.1.1 |
-| T-TST-003 | NF-TST-03 | unit | repository module | Coverage report exists | a report per package is produced | K-1.4.1 |
-| T-FS-001 | NF-FS-01 | API | repository HTTP API | Other users see nothing | only published items are returned | K-3.2.1 |
-| T-FS-002 | NF-FS-01 | API | repository HTTP API | Owner sees status | all are returned with status words | K-3.2.1 |
-| T-FS-003 | NF-FS-02 | integration | repository with database or fakes | Timeout is honoured | it fails after 2000 ms | K-3.2.1 |
-| T-FS-004 | NF-FS-02 | integration | repository with database or fakes | Identity timeout | it fails after 1000 ms | K-3.2.1 |
-| T-SEC-020 | NF-SEC-11 | unit | repository module | Web never injects HTML | none are found | K-3.2.1 |
-| T-SEC-021 | NF-SEC-11 | API | repository HTTP API | Text is stored unchanged | it equals the input | K-3.2.1 |
-| T-ZT-009 | NF-ZT-05 | unit | repository module | Bad upstream body | it returns unavailable | K-3.2.1 |
-| T-ZT-010 | NF-ZT-05 | integration | repository with database or fakes | Bad body keeps item held | the item is held | K-3.2.1 |
-| T-ARC-001 | NF-ARC-01 | unit | repository module | No import across services | it fails and names the file | K-1.1.1 |
-| T-ARC-002 | NF-ARC-01 | unit | repository module | Contracts and test helpers may be imported | it passes | K-1.1.1 |
-| T-ARC-003 | NF-ARC-01 | unit | repository module | Each service has its own manifest | every service folder has its own manifest and lockfile | K-1.1.1 |
-| T-ARC-004 | NF-ARC-02 | unit | repository module | Shared never imports features | it fails | K-1.1.1 |
-| T-ARC-005 | NF-ARC-02 | unit | repository module | No dumping-ground names | it fails for each | K-1.1.1 |
-| T-AUT-001 | NF-AUT-01 | unit | repository module | Autonomy rules are present | rules 1 to 7 and the hard-stop list are found | K-1.1.1 |
-| T-AUT-002 | NF-AUT-01 | unit | repository module | Stop and wait wording is refused | it fails | K-1.1.1 |
-| T-AUT-003 | NF-AUT-02 | unit | repository module | Ten lines pass and eleven fail | the first passes and the second fails | K-1.1.1 |
-| T-AUT-004 | NF-AUT-02 | unit | repository module | Noticed line is required | it fails | K-1.1.1 |
-| T-AUT-005 | NF-AUT-03 | unit | repository module | Workflows never merge or push to main | no merge command, no push to main and no force push is found | K-1.1.1 |
-| T-SEC-024 | NF-SEC-13 | unit | repository module | No literal service URL in source | it fails | K-1.1.1 |
-| T-SEC-025 | NF-SEC-13 | unit | repository module | A URL from a request is refused | it fails | K-1.1.1 |
-| T-SEC-026 | NF-SEC-14 | unit | repository module | eval and new Function are refused | it fails for each | K-1.1.1 |
-| T-SEC-027 | NF-SEC-14 | unit | repository module | Shell commands and built paths are refused | it fails for each | K-1.1.1 |
-| T-SEC-028 | NF-SEC-15 | API | repository HTTP API | Internal error is generic | the answer is 500 E_INTERNAL with the fixed message and no path, stack or token | K-2.2.1 |
-| T-SEC-029 | NF-SEC-15 | API | repository HTTP API | Error log line has no stack | it has only the fixed fields and no stack or path | K-2.2.1 |
-| T-SEC-030 | NF-SEC-16 | unit | repository module | No automatic fix step | no npm audit fix, no npm update and no automatic dependency pull request step is found | K-1.2.1 |
-| T-SEC-031 | NF-SEC-16 | unit | repository module | Scan result is reported | an audit step exists for each package and its output is kept in the job log | K-1.2.1 |
-| T-SEC-032 | NF-SEC-17 | integration | repository with database or fakes | Service binds to loopback | it is 127.0.0.1 | K-2.2.1 |
-| T-SEC-033 | NF-SEC-17 | API | repository HTTP API | No CORS header is sent | there is no Access-Control-Allow-Origin header | K-2.2.1 |
-| T-A11Y-012 | NF-A11Y-08 | unit | repository module | Compliance claim is caught | it fails | K-1.1.1 |
-| T-DOC-010 | NF-DOC-06 | unit | repository module | Progress file has its fields | it passes | K-1.1.1 |
-| T-DOC-011 | NF-DOC-06 | unit | repository module | Missing field is caught | it fails | K-1.1.1 |
-| T-A11Y-014 | NF-A11Y-01 | unit | repository module | Ratios per text size | the normal text pair fails and the large text pair passes | K-1.1.1 |
-| T-WEB-001 | F-WEB-01 | component | web component | Banner on every page | the banner text is present | K-1.3.1 |
-| T-WEB-002 | F-WEB-01 | e2e | Playwright, web | Skip link is first | the skip link has focus | K-1.3.1 |
-| T-WEB-003 | F-WEB-01 | e2e | Playwright, web | 320 px has no sideways scroll | the document width equals the viewport width | K-1.3.1 |
-| T-WEB-021 | F-WEB-09 | component | web component | Store holds only shared UI state | only the cart lines and the signed-in role are present | K-1.3.1 |
-| T-WEB-022 | F-WEB-09 | unit | web module | Query keys per resource | the keys differ and are stable | K-1.3.1 |
-| T-WEB-046 | F-WEB-20 | integration | web with database or fakes | Tokens never reach the browser | none are found | K-1.3.1 |
-| T-WEB-047 | F-WEB-20 | unit | web module | Invalid upstream body | the result is unavailable | K-1.3.1 |
-| T-A11Y-003 | NF-A11Y-02 | e2e | Playwright, web | Tab order | focus follows the visual order and each stop shows a ring | K-1.3.1 |
-| T-A11Y-004 | NF-A11Y-02 | e2e | Playwright, web | Target size | each is at least 44 by 44 px | K-1.3.1 |
-| T-A11Y-005 | NF-A11Y-03 | component | web component | One live region | exactly one polite region exists | K-1.3.1 |
-| T-A11Y-006 | NF-A11Y-03 | component | web component | Decision words | each shows a word | K-1.3.1 |
-| T-A11Y-007 | NF-A11Y-04 | e2e | Playwright, web | Three widths | there is no horizontal scroll | K-1.3.1 |
-| T-SEC-011 | NF-SEC-06 | API | web HTTP API | Foreign origin is refused | status is 403 E_ORIGIN | K-1.3.1 |
-| T-SEC-012 | NF-SEC-06 | API | web HTTP API | Missing origin is refused | status is 403 E_ORIGIN | K-1.3.1 |
-| T-SEC-014 | NF-SEC-08 | API | web HTTP API | Web headers | the headers are present | K-1.3.1 |
-| T-SEC-015 | NF-SEC-08 | API | web HTTP API | Service headers | nosniff and no-store are present and X-Powered-By is absent | K-1.3.1 |
-| T-ST-001 | NF-ST-01 | unit | web module | Ownership table is covered | each module exists | K-1.3.1 |
-| T-ZT-016 | NF-ZT-08 | component | web component | Bad URL parameter | the not-found page is shown | K-1.3.1 |
-| T-ZT-017 | NF-ZT-08 | component | web component | Bad storage is dropped | it is discarded | K-1.3.1 |
-| T-ZT-018 | NF-ZT-09 | unit | web module | No fetch in components | none are found | K-1.3.1 |
-| T-ZT-019 | NF-ZT-10 | unit | web module | Import boundary check | all go through index.ts | K-1.3.1 |
-| T-A11Y-009 | NF-A11Y-06 | unit | web module | No clickable div | it fails | K-1.3.1 |
-| T-A11Y-010 | NF-A11Y-06 | component | web component | Actions are buttons and navigation is links | the actions are found as buttons and the navigation as links | K-1.3.1 |
-| T-A11Y-011 | NF-A11Y-07 | unit | web module | Test ids and selectors are refused | it fails for each | K-1.3.1 |
-| T-CLI-001 | NF-CLI-01 | unit | web module | Fake passes the contract suite | every case passes | K-1.3.1 |
-| T-CLI-002 | NF-CLI-01 | component | web component | Second implementation replaces the first | the same assertions pass without a change in the component | K-1.3.1 |
-| T-A11Y-013 | NF-A11Y-03 | component | web component | Every input has a label | each is found and its error is linked | K-1.3.1 |
+| ID | Level | Component | Case | Expected | Task |
+|---|---|---|---|---|---|
+| T-A11Y-001 | unit | repository module | Palette passes | every pair meets its ratio | K-1.1.1 |
+| T-A11Y-002 | unit | repository module | Script catches a bad pair | it fails | K-1.1.1 |
+| T-COD-003 | unit | repository module | No any | none are found | K-1.1.1 |
+| T-CON-001 | unit | repository module | Valid examples pass | all pass | K-1.1.1 |
+| T-CON-002 | unit | repository module | Invalid examples fail | all are rejected | K-1.1.1 |
+| T-CON-003 | unit | repository module | Python accepts the same examples | valid pass and invalid fail | K-1.1.1 |
+| T-DOC-001 | unit | repository module | Missing image is caught | it fails | K-1.1.1 |
+| T-DOC-002 | unit | repository module | Number must come from metrics | it fails | K-1.1.1 |
+| T-DOC-003 | unit | repository module | Orphan T-ID is caught | it fails | K-1.1.1 |
+| T-DOC-004 | unit | repository module | Missing task is caught | it fails | K-1.1.1 |
+| T-DOC-005 | unit | repository module | Length check | at most 25 | K-1.1.1 |
+| T-LIC-001 | unit | repository module | Allowed passes | it passes | K-1.1.1 |
+| T-LIC-002 | unit | repository module | Fail closed | each fails | K-1.1.1 |
+| T-LIC-003 | unit | repository module | Exception is named | it passes and lists the exception | K-1.1.1 |
+| T-LIC-005 | unit | repository module | Pin check | it fails | K-1.1.1 |
+| T-LIC-006 | unit | repository module | Install scripts listed | it fails | K-1.1.1 |
+| T-PRC-001 | unit | repository module | Two services in one commit | it fails | K-1.1.1 |
+| T-TST-001 | unit | repository module | Folders exist | each service and tests/e2e exist when its batch is done | K-1.1.1 |
+| T-TST-002 | unit | repository module | Sleep scan | none are found | K-1.1.1 |
+| T-CI-001 | unit | repository module | Unpinned action fails | it fails | K-1.2.1 |
+| T-CI-002 | unit | repository module | Permissions are read-only | contents is read | K-1.2.1 |
+| T-CI-003 | unit | repository module | Pipeline definition | build, test, audit and secret-scan jobs exist | K-1.2.1 |
+| T-DAT-001 | integration | repository with database or fakes | Role is confined | the database refuses with a permission error | K-1.2.1 |
+| T-DAT-002 | integration | repository with database or fakes | Roles exist | five of each exist | K-1.2.1 |
+| T-DAT-003 | unit | repository module | Migration check | none cross a schema | K-1.2.1 |
+| T-DAT-004 | unit | repository module | Query check | none are found | K-1.2.1 |
+| T-LIC-004 | unit | repository module | Audit job fails on high | it fails | K-1.2.1 |
+| T-SEC-016 | unit | repository module | Scan finds a planted token | it exits with failure and names the file | K-1.2.1 |
+| T-SEC-017 | integration | repository with database or fakes | Clean tree passes | it exits successfully | K-1.2.1 |
+| T-ZT-014 | unit | repository module | Placeholders only | each is a placeholder such as CHANGE_ME | K-1.2.1 |
+| T-ZT-015 | unit | repository module | No public token variable | none are found | K-1.2.1 |
+| T-COD-001 | unit | repository module | Layer check | no violations | K-2.2.1 |
+| T-COD-002 | integration | repository with database or fakes | Fakes pass the same suite | both pass | K-2.2.1 |
+| T-COD-004 | integration | repository with database or fakes | Nothing written on invalid input | the table row count is unchanged | K-2.2.1 |
+| T-DAT-005 | integration | repository with database or fakes | Applies in order | both apply in order and are recorded | K-2.2.1 |
+| T-DAT-006 | integration | repository with database or fakes | Changed file is refused | it stops with an error and applies nothing | K-2.2.1 |
+| T-DAT-007 | unit | repository module | Runner copies are identical | they match | K-2.2.1 |
+| T-OBS-001 | API | repository HTTP API | Request id is echoed | the same id is in the header | K-2.2.1 |
+| T-OBS-002 | API | repository HTTP API | Request id is created | a new UUID is in the header and the error body | K-2.2.1 |
+| T-OBS-003 | API | repository HTTP API | Health is open and minimal | the body is exactly status ok | K-2.2.1 |
+| T-OBS-004 | integration | repository with database or fakes | Health fails without database | status is 503 | K-2.2.1 |
+| T-OBS-005 | API | repository HTTP API | Canary text is not logged | the captured log lines do not contain the canary | K-2.2.1 |
+| T-OBS-006 | unit | repository module | Log fields are fixed | they are exactly the allowed keys | K-2.2.1 |
+| T-SEC-001 | API | repository HTTP API | Unknown field is rejected | status is 400 E_VALIDATION | K-2.2.1 |
+| T-SEC-002 | unit | repository module | Upstream body is validated | the client reports unavailable | K-2.2.1 |
+| T-SEC-003 | integration | repository with database or fakes | Injection strings are data | the table still exists and the text is stored unchanged | K-2.2.1 |
+| T-SEC-004 | unit | repository module | Static check for joined SQL | none are found | K-2.2.1 |
+| T-SEC-005 | API | repository HTTP API | Role matrix | allowed callers succeed and every other caller gets E_UNAUTHENTICATED or E_FORBIDDEN | K-2.2.1 |
+| T-SEC-006 | e2e | Playwright, all services | Proxy is not the only check | the service still refuses | K-2.2.1 |
+| T-SEC-007 | API | repository HTTP API | Address limit holds | status is 429 E_RATE_LIMIT before the body is read | K-2.2.1 |
+| T-SEC-008 | API | repository HTTP API | Client IP limit holds | status is 429 E_RATE_LIMIT | K-2.2.1 |
+| T-SEC-009 | API | repository HTTP API | Big body is refused | status is 413 E_TOO_LARGE | K-2.2.1 |
+| T-SEC-010 | API | repository HTTP API | Field cap is enforced | status is 400 E_VALIDATION | K-2.2.1 |
+| T-ZT-001 | API | repository HTTP API | Missing token | status is 401 E_SERVICE_AUTH | K-2.2.1 |
+| T-ZT-002 | unit | repository module | Constant time compare | it uses timingSafeEqual or hmac.compare_digest | K-2.2.1 |
+| T-ZT-003 | API | repository HTTP API | Wrong link token | status is 401 E_SERVICE_AUTH | K-2.2.1 |
+| T-ZT-004 | unit | repository module | Service holds only its tokens | they match the table for that service | K-2.2.1 |
+| T-ZT-005 | API | repository HTTP API | Endpoint allow-list | status is 403 E_FORBIDDEN | K-2.2.1 |
+| T-ZT-006 | API | repository HTTP API | Moderation may only set status | status is 403 E_FORBIDDEN or 400 E_VALIDATION and nothing changes | K-2.2.1 |
+| T-ZT-007 | API | repository HTTP API | Actor field is rejected | status is 400 E_VALIDATION | K-2.2.1 |
+| T-ZT-008 | integration | repository with database or fakes | Service writes are attributed | the actor is the service name moderation | K-2.2.1 |
+| T-ZT-011 | integration | repository with database or fakes | Missing token stops start | it exits with code 1 and names the variable | K-2.2.1 |
+| T-ZT-012 | integration | repository with database or fakes | Short token stops start | it exits with code 1 | K-2.2.1 |
+| T-ZT-013 | unit | repository module | No bypass flag | none are found | K-2.2.1 |
+| T-PRC-002 | unit | repository module | Review record exists | a review record with labelled findings exists | K-2.1.1 |
+| T-TST-003 | unit | repository module | Coverage report exists | a report per package is produced | K-1.4.1 |
+| T-FS-001 | API | repository HTTP API | Other users see nothing | only published items are returned | K-3.2.1 |
+| T-FS-002 | API | repository HTTP API | Owner sees status | all are returned with status words | K-3.2.1 |
+| T-FS-003 | integration | repository with database or fakes | Timeout is honoured | it fails after 2000 ms | K-3.2.1 |
+| T-FS-004 | integration | repository with database or fakes | Identity timeout | it fails after 1000 ms | K-3.2.1 |
+| T-SEC-020 | unit | repository module | Web never injects HTML | none are found | K-3.2.1 |
+| T-SEC-021 | API | repository HTTP API | Text is stored unchanged | it equals the input | K-3.2.1 |
+| T-ZT-009 | unit | repository module | Bad upstream body | it returns unavailable | K-3.2.1 |
+| T-ZT-010 | integration | repository with database or fakes | Bad body keeps item held | the item is held | K-3.2.1 |
+| T-ARC-001 | unit | repository module | No import across services | it fails and names the file | K-1.1.1 |
+| T-ARC-002 | unit | repository module | Contracts and test helpers may be imported | it passes | K-1.1.1 |
+| T-ARC-003 | unit | repository module | Each service has its own manifest | every service folder has its own manifest and lockfile | K-1.1.1 |
+| T-ARC-004 | unit | repository module | Shared never imports features | it fails | K-1.1.1 |
+| T-ARC-005 | unit | repository module | No dumping-ground names | it fails for each | K-1.1.1 |
+| T-AUT-001 | unit | repository module | Autonomy rules are present | rules 1 to 7 and the hard-stop list are found | K-1.1.1 |
+| T-AUT-002 | unit | repository module | Stop and wait wording is refused | it fails | K-1.1.1 |
+| T-AUT-003 | unit | repository module | Ten lines pass and eleven fail | the first passes and the second fails | K-1.1.1 |
+| T-AUT-004 | unit | repository module | Noticed line is required | it fails | K-1.1.1 |
+| T-AUT-005 | unit | repository module | Workflows never merge or push to main | no merge command, no push to main and no force push is found | K-1.1.1 |
+| T-SEC-024 | unit | repository module | No literal service URL in source | it fails | K-1.1.1 |
+| T-SEC-025 | unit | repository module | A URL from a request is refused | it fails | K-1.1.1 |
+| T-SEC-026 | unit | repository module | eval and new Function are refused | it fails for each | K-1.1.1 |
+| T-SEC-027 | unit | repository module | Shell commands and built paths are refused | it fails for each | K-1.1.1 |
+| T-SEC-028 | API | repository HTTP API | Internal error is generic | the answer is 500 E_INTERNAL with the fixed message and no path, stack or token | K-2.2.1 |
+| T-SEC-029 | API | repository HTTP API | Error log line has no stack | it has only the fixed fields and no stack or path | K-2.2.1 |
+| T-SEC-030 | unit | repository module | No automatic fix step | no npm audit fix, no npm update and no automatic dependency pull request step is found | K-1.2.1 |
+| T-SEC-031 | unit | repository module | Scan result is reported | an audit step exists for each package and its output is kept in the job log | K-1.2.1 |
+| T-SEC-032 | integration | repository with database or fakes | Service binds to loopback | it is 127.0.0.1 | K-2.2.1 |
+| T-SEC-033 | API | repository HTTP API | No CORS header is sent | there is no Access-Control-Allow-Origin header | K-2.2.1 |
+| T-A11Y-012 | unit | repository module | Compliance claim is caught | it fails | K-1.1.1 |
+| T-DOC-010 | unit | repository module | Progress file has its fields | it passes | K-1.1.1 |
+| T-DOC-011 | unit | repository module | Missing field is caught | it fails | K-1.1.1 |
+| T-A11Y-014 | unit | repository module | Ratios per text size | the normal text pair fails and the large text pair passes | K-1.1.1 |
+| T-WEB-001 | component | web component | Banner on every page | the banner text is present | K-1.3.1 |
+| T-WEB-002 | e2e | Playwright, web | Skip link is first | the skip link has focus | K-1.3.1 |
+| T-WEB-003 | e2e | Playwright, web | 320 px has no sideways scroll | the document width equals the viewport width | K-1.3.1 |
+| T-WEB-021 | component | web component | Store holds only shared UI state | only the cart lines and the signed-in role are present | K-1.3.1 |
+| T-WEB-022 | unit | web module | Query keys per resource | the keys differ and are stable | K-1.3.1 |
+| T-WEB-046 | integration | web with database or fakes | Tokens never reach the browser | none are found | K-1.3.1 |
+| T-WEB-047 | unit | web module | Invalid upstream body | the result is unavailable | K-1.3.1 |
+| T-A11Y-003 | e2e | Playwright, web | Tab order | focus follows the visual order and each stop shows a ring | K-1.3.1 |
+| T-A11Y-004 | e2e | Playwright, web | Target size | each is at least 44 by 44 px | K-1.3.1 |
+| T-A11Y-005 | component | web component | One live region | exactly one polite region exists | K-1.3.1 |
+| T-A11Y-006 | component | web component | Decision words | each shows a word | K-1.3.1 |
+| T-A11Y-007 | e2e | Playwright, web | Three widths | there is no horizontal scroll | K-1.3.1 |
+| T-SEC-011 | API | web HTTP API | Foreign origin is refused | status is 403 E_ORIGIN | K-1.3.1 |
+| T-SEC-012 | API | web HTTP API | Missing origin is refused | status is 403 E_ORIGIN | K-1.3.1 |
+| T-SEC-014 | API | web HTTP API | Web headers | the headers are present | K-1.3.1 |
+| T-SEC-015 | API | web HTTP API | Service headers | nosniff and no-store are present and X-Powered-By is absent | K-1.3.1 |
+| T-ST-001 | unit | web module | Ownership table is covered | each module exists | K-1.3.1 |
+| T-ZT-016 | component | web component | Bad URL parameter | the not-found page is shown | K-1.3.1 |
+| T-ZT-017 | component | web component | Bad storage is dropped | it is discarded | K-1.3.1 |
+| T-ZT-018 | unit | web module | No fetch in components | none are found | K-1.3.1 |
+| T-ZT-019 | unit | web module | Import boundary check | all go through index.ts | K-1.3.1 |
+| T-A11Y-009 | unit | web module | No clickable div | it fails | K-1.3.1 |
+| T-A11Y-010 | component | web component | Actions are buttons and navigation is links | the actions are found as buttons and the navigation as links | K-1.3.1 |
+| T-A11Y-011 | unit | web module | Test ids and selectors are refused | it fails for each | K-1.3.1 |
+| T-CLI-001 | unit | web module | Fake passes the contract suite | every case passes | K-1.3.1 |
+| T-CLI-002 | component | web component | Second implementation replaces the first | the same assertions pass without a change in the component | K-1.3.1 |
+| T-A11Y-013 | component | web component | Every input has a label | each is found and its error is linked | K-1.3.1 |
+
+### Requirement covered by each test
+
+Each ID above covers exactly one requirement. This table is the coverage map.
+
+| Requirement | IDs |
+|---|---|
+| NF-A11Y-01 | T-A11Y-001, T-A11Y-002, T-A11Y-014 |
+| NF-COD-02 | T-COD-003 |
+| NF-CON-01 | T-CON-001, T-CON-002, T-CON-003 |
+| NF-DOC-01 | T-DOC-001, T-DOC-002 |
+| NF-DOC-02 | T-DOC-003, T-DOC-004 |
+| NF-DOC-03 | T-DOC-005 |
+| NF-LIC-01 | T-LIC-001, T-LIC-002, T-LIC-003 |
+| NF-LIC-03 | T-LIC-005, T-LIC-006 |
+| NF-PRC-01 | T-PRC-001 |
+| NF-TST-01 | T-TST-001 |
+| NF-TST-02 | T-TST-002 |
+| NF-CI-01 | T-CI-001, T-CI-002 |
+| NF-CI-02 | T-CI-003 |
+| NF-DAT-01 | T-DAT-001, T-DAT-002 |
+| NF-DAT-02 | T-DAT-003, T-DAT-004 |
+| NF-LIC-02 | T-LIC-004 |
+| NF-SEC-09 | T-SEC-016, T-SEC-017 |
+| NF-ZT-07 | T-ZT-014, T-ZT-015 |
+| NF-COD-01 | T-COD-001, T-COD-002 |
+| NF-COD-03 | T-COD-004 |
+| NF-DAT-03 | T-DAT-005, T-DAT-006, T-DAT-007 |
+| NF-OBS-01 | T-OBS-001, T-OBS-002 |
+| NF-OBS-02 | T-OBS-003, T-OBS-004 |
+| NF-OBS-03 | T-OBS-005, T-OBS-006 |
+| NF-SEC-01 | T-SEC-001, T-SEC-002 |
+| NF-SEC-02 | T-SEC-003, T-SEC-004 |
+| NF-SEC-03 | T-SEC-005, T-SEC-006 |
+| NF-SEC-04 | T-SEC-007, T-SEC-008 |
+| NF-SEC-05 | T-SEC-009, T-SEC-010 |
+| NF-ZT-01 | T-ZT-001, T-ZT-002 |
+| NF-ZT-02 | T-ZT-003, T-ZT-004 |
+| NF-ZT-03 | T-ZT-005, T-ZT-006 |
+| NF-ZT-04 | T-ZT-007, T-ZT-008 |
+| NF-ZT-06 | T-ZT-011, T-ZT-012, T-ZT-013 |
+| NF-PRC-02 | T-PRC-002 |
+| NF-TST-03 | T-TST-003 |
+| NF-FS-01 | T-FS-001, T-FS-002 |
+| NF-FS-02 | T-FS-003, T-FS-004 |
+| NF-SEC-11 | T-SEC-020, T-SEC-021 |
+| NF-ZT-05 | T-ZT-009, T-ZT-010 |
+| NF-ARC-01 | T-ARC-001, T-ARC-002, T-ARC-003 |
+| NF-ARC-02 | T-ARC-004, T-ARC-005 |
+| NF-AUT-01 | T-AUT-001, T-AUT-002 |
+| NF-AUT-02 | T-AUT-003, T-AUT-004 |
+| NF-AUT-03 | T-AUT-005 |
+| NF-SEC-13 | T-SEC-024, T-SEC-025 |
+| NF-SEC-14 | T-SEC-026, T-SEC-027 |
+| NF-SEC-15 | T-SEC-028, T-SEC-029 |
+| NF-SEC-16 | T-SEC-030, T-SEC-031 |
+| NF-SEC-17 | T-SEC-032, T-SEC-033 |
+| NF-A11Y-08 | T-A11Y-012 |
+| NF-DOC-06 | T-DOC-010, T-DOC-011 |
+| F-WEB-01 | T-WEB-001, T-WEB-002, T-WEB-003 |
+| F-WEB-09 | T-WEB-021, T-WEB-022 |
+| F-WEB-20 | T-WEB-046, T-WEB-047 |
+| NF-A11Y-02 | T-A11Y-003, T-A11Y-004 |
+| NF-A11Y-03 | T-A11Y-005, T-A11Y-006, T-A11Y-013 |
+| NF-A11Y-04 | T-A11Y-007 |
+| NF-SEC-06 | T-SEC-011, T-SEC-012 |
+| NF-SEC-08 | T-SEC-014, T-SEC-015 |
+| NF-ST-01 | T-ST-001 |
+| NF-ZT-08 | T-ZT-016, T-ZT-017 |
+| NF-ZT-09 | T-ZT-018 |
+| NF-ZT-10 | T-ZT-019 |
+| NF-A11Y-06 | T-A11Y-009, T-A11Y-010 |
+| NF-A11Y-07 | T-A11Y-011 |
+| NF-CLI-01 | T-CLI-001, T-CLI-002 |
