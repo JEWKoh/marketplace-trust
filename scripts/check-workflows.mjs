@@ -25,11 +25,23 @@ function withoutComments(text) {
     .join("\n");
 }
 
+// D-70: the one exception. In .github/workflows/train.yml the job publish-models may run exactly
+// `git push origin "$BRANCH"` and hold `contents: write`. Nothing else is allowed there or in any other file.
+const TRAIN_WORKFLOW = ".github/workflows/train.yml";
+const PUBLISH_JOB = /^ {2}publish-models:\n(?:(?: {3,}\S.*| *)\n?)*/m;
+const PUBLISH_PUSH = /^ +git push origin "\$BRANCH"[ \t]*$/m;
+const PUBLISH_PERMISSION = /^ {4}permissions:\n {6}contents: write[ \t]*\n/m;
+
+function withoutPublishException(file, text, exception) {
+  if (file.path !== TRAIN_WORKFLOW) return text;
+  return text.replace(PUBLISH_JOB, (job) => job.replace(exception, ""));
+}
+
 /** files: [{ path, text }] */
 export function checkNoMergeOrPush(files) {
   const failures = [];
   for (const file of files) {
-    const text = withoutComments(file.text);
+    const text = withoutPublishException(file, withoutComments(file.text), PUBLISH_PUSH);
     for (const [pattern, label] of MERGE_OR_PUSH) {
       if (pattern.test(text)) failures.push({ file: file.path, rule: "NF-AUT-03", message: `Found ${label}` });
     }
@@ -64,7 +76,7 @@ export function checkActionsPinned(files) {
 export function checkPermissions(files) {
   const failures = [];
   for (const file of files.filter(isWorkflow)) {
-    const text = codeLines(file.text).join("\n");
+    const text = withoutPublishException(file, codeLines(file.text).join("\n"), PUBLISH_PERMISSION);
     const block = /^permissions:[ \t]*\n((?:[ \t]+\S.*\n?)+)/m.exec(text)?.[1] ?? "";
     if (!/^\s+contents:\s*read\s*$/m.test(block)) {
       failures.push({ file: file.path, rule: "NF-CI-01", message: "Top-level permissions must set contents: read" });

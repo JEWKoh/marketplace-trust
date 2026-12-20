@@ -1,7 +1,8 @@
-# Training workflow (NF-CI-03, design.md 2.5). Started by hand. It commits and pushes nothing.
+# Training workflow (NF-CI-03, design.md 2.5). Started by hand. The train job commits and pushes nothing.
+# Only the job publish-models (input publish_models, off by default) may write: it pushes to a new branch models-<run id>, never to main (D-70).
 # Downloads the datasets to the runner temp folder, checks every file against DATA.md section 8, trains with seed 42,
 # and uploads metrics.json and the model files as artifacts. Actions are pinned to full commit SHAs (DECISIONS.md 2.3).
-# The pinned training packages need Python 3.12 (D-15). This workflow has never run.
+# The pinned training packages need Python 3.12 (D-15). The train job has run once; publish-models has never run.
 name: train
 
 on:
@@ -9,6 +10,10 @@ on:
     inputs:
       record_checksums:
         description: "Only download and print the sha256 lines for DATA.md section 8, train nothing"
+        type: boolean
+        default: false
+      publish_models:
+        description: "After training, push the model files and metrics.json to a new branch models-<run id>. Never touches main."
         type: boolean
         default: false
 
@@ -51,3 +56,41 @@ jobs:
           name: models
           path: ${{ runner.temp }}/trust-out/models/*.json
           if-no-files-found: error
+
+  publish-models:
+    needs: train
+    if: ${{ inputs.publish_models && !inputs.record_checksums }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download the models artifact
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: models
+          path: ${{ runner.temp }}/models-in
+      - name: Download the metrics artifact
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: metrics
+          path: ${{ runner.temp }}/metrics-in
+      - name: Copy the files and push them to a new branch
+        run: |
+          set -euo pipefail
+          BRANCH="models-${GITHUB_RUN_ID}"
+          if [ "$BRANCH" = "main" ]; then
+            echo "Refusing to use the branch main" >&2
+            exit 1
+          fi
+          mkdir -p trust/_published_run/models
+          cp "$RUNNER_TEMP"/models-in/*.json trust/_published_run/models/
+          cp "$RUNNER_TEMP/metrics-in/metrics.json" trust/_published_run/metrics.json
+          find trust/_published_run -type f | sort | xargs sha256sum
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add trust/_published_run
+          git commit -m "chore(trust): publish the trained model files and metrics of run ${GITHUB_RUN_ID}"
+          git push origin "$BRANCH"

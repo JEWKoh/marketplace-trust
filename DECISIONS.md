@@ -94,6 +94,7 @@ The trust service at run time needs only fastapi, uvicorn, pydantic and their de
 | actions/setup-node | v7.2.0, `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` | 2026-12-02 | Node 24 |
 | actions/setup-python | v7.1.0, `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` | 2026-10-22 | Python 3.12 |
 | actions/upload-artifact | v7.0.2, `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | 2026-10-07 | Upload metrics.json, models, screenshots |
+| actions/download-artifact | v7.0.0, `37930b1c2abaa49bbe596cd826c3c89aef350131` | 2026-12-21 | Download models and metrics in publish-models. The SHA was read from the repository tags by the owner's assistant, not checked here |
 | postgres container image | `postgres:18.7` | image rebuilt 2026-12-19 | Service container (D-02). Not pinned by digest: Not verified how the image is rebuilt, so a drift check is part of K-1.2. |
 
 Each SHA was read from the GitHub REST API (`releases/latest`, then `git/ref/tags/<tag>`, object type commit) on 2026-12-20. No other action is used: no cache action, no secret-scan action (it needs a token or licence), no deploy action. Playwright browsers are installed inside the job with the Playwright CLI.
@@ -317,8 +318,8 @@ Decided: set `useSecureCookies` to true even though pages are served over http o
 Why: security first; documented Better Auth behaviour is Secure only in production mode.
 
 ### D-38 Models: artifacts first, committed later
-Decided: the training workflow uploads JSON models and metrics.json as artifacts and commits nothing. The owner commits them in a later session to `trust/models/` and `docs/proof/`.
-Why: the workflow needs no write permission (`contents: read`).
+Decided: the training workflow uploads JSON models and metrics.json as artifacts. The train job commits and pushes nothing. The owner commits the files in a later session to `trust/models/` and `docs/proof/`. Changed by D-70: the optional job `publish-models` now pushes copies to a side branch.
+Why: the train job needs no write permission (`contents: read`).
 
 ### D-39 Moderator accounts exist only through the seed
 Decided: no endpoint creates a moderator, and a moderator cannot change role through the API.
@@ -468,6 +469,10 @@ Why: correctness before a smaller change (order in section 6); where a higher pr
 ### D-69 Dataset URLs resolved at run time, shard 0000 only (Part 5, task K-5.2.1)
 Decided: (1) The first `train.yml` run with `record_checksums` failed with HTTP 404 because the hand-built URLs (config `default`, shard `0000`) were guesses (D-64). `trust/training/datasets.py` now asks `https://datasets-server.huggingface.co/parquet?dataset=<id>` (https only, fixed host, a redirect to another host is an error) and takes the URL from the answer with `parquet_url_for`, so the config name is not hard-coded. Two configs for one split, a missing split, or a file URL not on https://huggingface.co is an error. File downloads may follow redirects to a CDN host over https, because the sha256 gate decides on the content. Download errors now give the full URL and the HTTP status; resolved URLs are printed. (2) Only shard 0000 of each split is downloaded. For `deepset/prompt-injections` this is probably the whole split (small), not verified. For amazon_polarity and civil_comments a split may have more shards, so the sample is drawn from the first shard only, not from the whole split. DATA.md says "100,000 train, 20,000 test rows, seed 42" and "stratified by label" without that limit: the seed and the stratification still hold, but "a sample of the whole split" would be false. DATA.md is not edited here. (3) civil_comments has a validation split that is not used, as before.
 Why: correctness before a complete sample. Not verified: the real /parquet answer for our four datasets, the real download, how many shards each split has. The viewer parquet export may also differ from the original file order, so the sample is not the same rows as a sample from the original files.
+
+### D-70 One job may write: publish-models (Part 5, task K-5.2.2)
+Decided: (1) Kiro Web cannot download artifacts, so the model files cannot reach the repository by hand. On 2026-12-21 the owner decided that ONE job gets `contents: write`. `train.yml` has the new input `publish_models` (default false) and the job `publish-models` (`needs: train`, runs only when `publish_models` is true and `record_checksums` is false). It copies the `models` and `metrics` artifacts byte for byte to `trust/_published_run/`, prints their sha256, and pushes ONE commit to the new branch `models-<run id>` with `git push origin "$BRANCH"`. The script exits with an error if the branch is `main`. It never pushes to main, never force pushes, uses no secret except the default `GITHUB_TOKEN` of checkout, and adds only `actions/download-artifact`. The `train` job and the top-level `contents: read` are unchanged. (2) Checkers: `scripts/check-workflows.mjs` accepts, only in `.github/workflows/train.yml` and only inside the job `publish-models`, the line `git push origin "$BRANCH"` and `contents: write` as the job's own `permissions`. Any other push, any force option, merge, or write permission is still refused everywhere, also in that file. `trust/tests/test_workflow.py` applies the old ban to everything outside that job and adds checks for the new job. (3) The branch is not merged by the workflow; the owner (or the next session) reads the branch name from the log.
+Why: the files must reach the repository, and a side branch with one commit is reversible (delete the branch) and leaves main untouched. Not verified: the job has never run; whether the repository setting "Workflow permissions" lets the token push; whether `download-artifact` v7.0.0 matches that SHA.
 
 ## 6. Carry-over rules table (D-29)
 
