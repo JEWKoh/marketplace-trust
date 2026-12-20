@@ -106,4 +106,12 @@ The training workflow checks every downloaded file against a line of this form, 
 
 `- checksum <local file name>: sha256 <64 hex digits>`
 
-Not verified: no checksum is recorded yet, because no file has been seen. To fill this in, start `train.yml` by hand with `record_checksums` set, read the printed lines, check that the files are the ones named in sections 2 to 5, and record the lines here in a separate commit. Until then a normal run of `train.yml` fails at its first step with a message that names the missing files. The source URLs in `trust/training/datasets.py` and the column names are Not verified as well.
+- checksum deepset-prompt-injections-train-0000.parquet: sha256 2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04
+- checksum deepset-prompt-injections-test-0000.parquet: sha256 39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e
+- checksum amazon-polarity-train-0000.parquet: sha256 57c367f8c74210dde3742b17d103af33820df3af39d029f2a5051a6f87810661
+- checksum amazon-polarity-test-0000.parquet: sha256 65613cc6ec1ab30e19c4dcb8d8fa5612159d77bfa493704b4a9a9c167424992e
+- checksum civil-comments-train-0000.parquet: sha256 c20f01c3aecbdd942886cacb0ee67e995df33bc712a622fde75927ed3d6ccefe
+- checksum civil-comments-test-0000.parquet: sha256 410f803ff161e7c4ba005db7de5b444cac413f4861bf056b0fd69d670d75aa08
+- checksum sms-spam-collection.zip: sha256 1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3
+
+Recorded by the owner from a `train.yml` run with `record_checksums` on 2026-12-21 (commit 197ac51). The files are the first shard (0000) of each split. The hashes pin the files as they were on that day: they detect a later change, they do not prove the files are authentic.
