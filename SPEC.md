@@ -326,8 +326,8 @@ Service: repo. Depends on: Part 5 pull request open.
 Service: community. Depends on: 6.1.
 Covers: F-COM-01..F-COM-03, F-COM-10, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
-- [ ] K-6.2.1 test (community): Feature file and failing tests for messages.
-- [ ] K-6.2.2 feat (community): Implement messages so that the tests pass.
+- [x] K-6.2.1 test (community): Feature file and failing tests for messages.
+- [x] K-6.2.2 feat (community): Implement messages so that the tests pass.
 
 #### Batch 6.3: Web inbox and message seller
 
