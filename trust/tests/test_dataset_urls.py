@@ -52,3 +52,19 @@ def test_a_foreign_host_or_a_plain_scheme_is_never_returned(url: str) -> None:
     payload = {"parquet_files": [entry("default", "train", url=url)]}
     with pytest.raises(ValueError, match="huggingface.co"):
         datasets.parquet_url_for(payload, "train")
+
+
+def test_a_failed_download_names_the_full_url_and_the_status(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
+    import urllib.error
+    import urllib.request
+
+    url = "https://huggingface.co/datasets/owner/name/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet"
+
+    def refuse(self, fullurl, *args, **kwargs):  # type: ignore[no-untyped-def]
+        raise urllib.error.HTTPError(fullurl, 404, "Not Found", {}, None)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", refuse)
+    with pytest.raises(RuntimeError) as caught:
+        datasets.download(url, tmp_path / "x.parquet")
+    assert url in str(caught.value)
+    assert "404" in str(caught.value)

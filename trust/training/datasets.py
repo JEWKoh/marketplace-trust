@@ -1,34 +1,51 @@
 """Downloads the four source datasets and writes <model>.csv files (text,label,split). Runs only in GitHub Actions.
 
-Not verified: the source URLs below and the column names. No file was seen in the authoring sandbox (DATA.md).
+Hugging Face file URLs are resolved at run time from the dataset viewer /parquet endpoint. Not verified: that answer for our datasets and the column names (DATA.md).
 Sampling follows DATA.md: seed 42, stratified where DATA.md says so.
 """
 import csv
-import io
+import json
 import random
+import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import Any
 
 SEED = 42
-HF = "https://huggingface.co/datasets/{id}/resolve/refs%2Fconvert%2Fparquet/default/{split}/{shard}.parquet"
+VIEWER = "https://datasets-server.huggingface.co/parquet?dataset={id}"
+VIEWER_HOST = "datasets-server.huggingface.co"
+FILE_HOST = "huggingface.co"
 UCI_ZIP = "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip"
 
+
+def _hf(dataset: str) -> str:
+    return VIEWER.format(id=dataset)
+
+
 # model -> list of (local file name, url). The local file name is the key of the checksum in DATA.md.
+# For a Hugging Face file the url is the dataset viewer address of the dataset; the file url is resolved at run time
+# (see HF_SPLITS and resolve_url). The UCI zip url is the file itself.
 SOURCES: dict[str, list[tuple[str, str]]] = {
     "injection": [
-        ("deepset-prompt-injections-train-0000.parquet", HF.format(id="deepset/prompt-injections", split="train", shard="0000")),
-        ("deepset-prompt-injections-test-0000.parquet", HF.format(id="deepset/prompt-injections", split="test", shard="0000")),
+        ("deepset-prompt-injections-train-0000.parquet", _hf("deepset/prompt-injections")),
+        ("deepset-prompt-injections-test-0000.parquet", _hf("deepset/prompt-injections")),
     ],
     "sentiment": [
-        ("amazon-polarity-train-0000.parquet", HF.format(id="fancyzhx/amazon_polarity", split="train", shard="0000")),
-        ("amazon-polarity-test-0000.parquet", HF.format(id="fancyzhx/amazon_polarity", split="test", shard="0000")),
+        ("amazon-polarity-train-0000.parquet", _hf("fancyzhx/amazon_polarity")),
+        ("amazon-polarity-test-0000.parquet", _hf("fancyzhx/amazon_polarity")),
     ],
     "toxicity": [
-        ("civil-comments-train-0000.parquet", HF.format(id="google/civil_comments", split="train", shard="0000")),
-        ("civil-comments-test-0000.parquet", HF.format(id="google/civil_comments", split="test", shard="0000")),
+        ("civil-comments-train-0000.parquet", _hf("google/civil_comments")),
+        ("civil-comments-test-0000.parquet", _hf("google/civil_comments")),
     ],
     "spam": [("sms-spam-collection.zip", UCI_ZIP)],
+}
+
+# local file name -> split to take from the viewer answer. Only shard 0000 of the split is downloaded (D-69).
+HF_SPLITS: dict[str, str] = {
+    name: "train" if "-train-" in name else "test" for files in SOURCES.values() for name, url in files if url.startswith("https://datasets-server.")
 }
 
 
@@ -36,10 +53,76 @@ def source_names() -> list[str]:
     return [name for files in SOURCES.values() for name, _ in files]
 
 
+def _check_https_host(url: str, host: str) -> None:
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or parts.hostname != host or parts.username is not None or parts.port not in (None, 443):
+        raise ValueError(f"only https://{host} is allowed, got: {url}")
+
+
+def parquet_url_for(payload: dict[str, Any], split: str) -> str:
+    """Returns the url of shard 0000 of `split` from the JSON of the datasets-server /parquet endpoint."""
+    entries = [e for e in payload.get("parquet_files", []) if isinstance(e, dict) and e.get("split") == split]
+    if not entries:
+        raise ValueError(f"the dataset viewer lists no parquet file for split {split!r}")
+    configs = sorted({str(e.get("config")) for e in entries})
+    if len(configs) > 1:
+        raise ValueError(f"split {split!r} appears in more than one config: {', '.join(configs)}")
+    for entry in entries:
+        url = str(entry.get("url"))
+        _check_file_url(url)
+        if url.endswith("/0000.parquet"):
+            return url
+    raise ValueError(f"no shard 0000 for split {split!r} in config {configs[0]!r}")
+
+
+def _check_file_url(url: str) -> None:
+    try:
+        _check_https_host(url, FILE_HOST)
+    except ValueError as error:
+        raise ValueError(f"the dataset viewer gave a url that is not on https://{FILE_HOST}: {url}") from error
+
+
+class _SameHostRedirect(urllib.request.HTTPRedirectHandler):
+    """The viewer call must stay on its own host: a redirect elsewhere is an error."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        _check_https_host(newurl, VIEWER_HOST)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+class _HttpsRedirect(urllib.request.HTTPRedirectHandler):
+    """File downloads may move to a CDN host, but never to a plain http address. The sha256 gate decides on content."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        if urllib.parse.urlsplit(newurl).scheme != "https":
+            raise ValueError(f"redirect to a non-https address refused: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open(url: str, handler: urllib.request.HTTPRedirectHandler):  # type: ignore[no-untyped-def]
+    opener = urllib.request.build_opener(handler)
+    try:
+        return opener.open(url, timeout=120)
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(f"download failed: HTTP {error.code} {error.reason} for {url}") from error
+    except urllib.error.URLError as error:
+        raise RuntimeError(f"download failed: {error.reason} for {url}") from error
+
+
+def resolve_url(viewer_url: str, split: str) -> str:
+    _check_https_host(viewer_url, VIEWER_HOST)
+    with _open(viewer_url, _SameHostRedirect()) as response:
+        payload = json.load(response)
+    try:
+        return parquet_url_for(payload, split)
+    except ValueError as error:
+        raise ValueError(f"{error} (from {viewer_url})") from error
+
+
 def download(url: str, target: Path) -> None:
     if not url.startswith("https://"):
         raise ValueError(f"only https sources are allowed: {url}")
-    with urllib.request.urlopen(url, timeout=120) as response, target.open("wb") as handle:  # noqa: S310
+    with _open(url, _HttpsRedirect()) as response, target.open("wb") as handle:
         while chunk := response.read(1 << 20):
             handle.write(chunk)
 
@@ -48,6 +131,9 @@ def download_all(raw_dir: Path) -> None:
     raw_dir.mkdir(parents=True, exist_ok=True)
     for files in SOURCES.values():
         for name, url in files:
+            if name in HF_SPLITS:
+                url = resolve_url(url, HF_SPLITS[name])
+            print(f"download {name} from {url}", flush=True)
             download(url, raw_dir / name)
 
 
