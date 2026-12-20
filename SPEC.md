@@ -1448,3 +1448,100 @@ The owner may run these two prompts by hand before Part 1 and before any Part wh
 | Junior review (batch 9.4) | A smaller model, in a new session |
 
 Kiro Web autonomous mode forces the model to Auto, so this table is a guide for manual sessions only. Not verified: whether later changes to Kiro Web allow a model choice again.
+
+## 20. Microservice rules
+
+1. One service owns its data. No other service reads its tables, and there are no cross-schema joins or foreign keys (section 7).
+2. Services talk only by HTTP with a bearer token and a contract (sections 5 and 6). They never import each other (D-12). Only `contracts/` and test helpers are shared (D-35).
+3. A contract comes first. Provider first, then consumer, with the same example files passing on both sides (NF-CON-01).
+4. Each service starts, builds, tests and is audited alone, with its own `package.json` and lockfile (or `pyproject` for trust).
+5. Every call has a timeout (section 4), no retry inside a request, and a defined result when the callee is down (section 2, each Part).
+6. Service URLs and tokens come only from configuration read at start, never from a request, a database row or a literal in code (NF-SEC-13).
+7. Every service answers `GET /health` without a token with `{ "status": "ok" }`.
+8. Each service is a layered tree: routes, services, repositories, domain, config (section 15), and the layers depend only downward (NF-COD-01).
+9. A fake of a service client (a fake trust, a fake moderation, a fake owner) passes the same contract suite as the real client (NF-COD-01).
+
+### 20.1 Conflict: who calls the services
+
+The owner's working method says the browser-side web code calls each service directly, with no Next.js API routes and no server actions. This project's web server calls the services (F-WEB-20, section 6.2). The two cannot both hold. Decision by FRAMEWORK.md section 6, security first: the server-side call wins. Service tokens and the session cookie header must never reach the browser, and a direct browser call would need all five tokens in the browser or a weaker service check. Reason: server-side calls keep the five outbound tokens out of every browser bundle. Risk: the web server becomes the single place that holds five outbound tokens (`TOKEN_WEB_TO_*`). Mitigation: the tokens are read only from server environment variables, never from a `NEXT_PUBLIC_` variable, never logged, and a test fails if a token name appears in a client bundle (T-ZT-008 and the web header tests). Higher priority lost: none. The smaller-change rule lost to security.
+
+### 20.2 UI and client interface
+
+UI components never call `fetch`. They use hooks, and the hooks use one `MarketplaceClient` interface (one method per use case, split by feature to keep the interface small, NF-COD-01). There are two implementations: the real client, which makes server-side HTTP calls through the contract schemas, and a `FakeMarketplaceClient` for component and hook tests. Both pass the same contract suite, so one can replace the other without any change in a component (Liskov, NF-COD-01).
+
+## 21. Security
+
+Rules, each tested (IDs in section 17 and in the Part specs):
+
+1. Every request body, query, parameter and header the service reads is validated with a strict schema. Unknown fields are rejected, not ignored (E_VALIDATION).
+2. Maximum body size is written once per endpoint class and reused (below).
+3. SQL uses placeholders only. There is no `eval`, no `new Function`, no string-built shell command, and no `dangerouslySetInnerHTML` in web.
+4. Responses and logs never contain a stack trace, a token, a cookie, a password or message text (NF-OBS, NF-SEC).
+5. No browser-facing CORS headers on services: services listen on 127.0.0.1 and only web calls them. Web checks `Origin` on state-changing requests.
+6. Rate limits are the ones in section 4 (D-23).
+7. At the end of each Part the vulnerability scans run and are reported. A finding is never fixed by upgrading a package automatically. An upgrade is a separate, recorded decision (DECISIONS.md), because the licence and pin checks must run on it.
+8. This project adds no package for security. D-28 stays: headers and rate limiters are written in the repository.
+
+| Concern | What this project uses | Where | Limit or value | Test |
+|---|---|---|---|---|
+| Validation, TypeScript services and web | zod, `strict()` objects | every route, every service response, local storage, URL parameters | unknown fields rejected, field caps from section 4 | NF-SEC-01, NF-ZT-05, NF-ZT-08 |
+| Validation, trust | Pydantic models with `extra="forbid"` | trust routes and response models | same field caps | NF-SEC-01, NF-CON-01 |
+| Body size, all JSON endpoints in all services (one class) | size check before parsing | every service | 16384 bytes, E_TOO_LARGE (cookie header 4096 characters) | NF-SEC-03 |
+| Security headers | a small middleware written in the repository (D-28), no `helmet` | every service (`X-Content-Type-Options: nosniff`, `Cache-Control: no-store` on authenticated responses) and web (adds a Content Security Policy that forbids inline scripts without a nonce and frame embedding, and `Referrer-Policy`) | values fixed in the Part 2 and Part 1 designs | NF-SEC-08 |
+| CORS and origin | no CORS headers on services. Web compares `Origin` with `WEB_ORIGIN`, Better Auth also checks it | web and identity | E_ORIGIN | NF-SEC-06 |
+| Rate limiting | two small in-memory classes written in the repository (D-23), no `express-rate-limit` | every service | 600 per 60 s per address, 120 per 60 s per client IP, plus sign-in, sign-up and message limits from section 4 | NF-SEC-04 |
+| Service authentication | bearer tokens, constant-time compare | every internal endpoint | 21 tokens, at least 32 characters | NF-ZT-01..NF-ZT-06 |
+| Vulnerability scan, JavaScript | `npm audit` per package, run by CI and at the end of each Part | each TypeScript package and web | CI fails on high; a Part report lists the rest | NF-LIC-02 |
+| Vulnerability scan, Python | `pip-audit` on the pinned requirements | trust and training | same | NF-LIC-02 |
+| Secret scan | `scripts/secret-scan.mjs` | CI | fails on a match | NF-SEC-09 |
+
+Scans are reported in the last batch of each Part (section 2). Not verified: the exact advisory counts at build time, because they change over time.
+
+## 22. Out of scope
+
+These are not built and not planned. Anything that is only mentioned in a later Part is not listed here.
+
+- Real payments and card data. Checkout is fake and asks for no card number.
+- Email sending of any kind, including verification and reset mail.
+- Hosting, deployment, domains and TLS. Everything runs on 127.0.0.1 and in GitHub Actions.
+- Message brokers, an API gateway, a service mesh and Kubernetes (D-11).
+- A dedicated mobile app. The web pages are responsive only.
+- Any language model, assistant or API key. The injection guard protects no live assistant.
+- User-uploaded images, real photos and image downloads. Pictures are 12 SVG drawings made in code.
+- Cloud accounts, paid services, analytics and tracking.
+- Real-time features: server-sent events, WebSocket and BroadcastChannel (D-29). The web polls.
+- Down migrations, pickle or joblib model files, and npm workspaces (D-12).
+- Cucumber (D-14), helmet, express-rate-limit and tsx (D-28).
+- A claim of WCAG conformance and manual screen reader testing (section 18).
+
+## 23. Proof script
+
+The Playwright run in GitHub Actions follows these 12 steps in this order against all services running together on a real PostgreSQL, takes a screenshot at each step and uploads them as workflow artifacts with `metrics.json`. The owner commits them to `docs/proof/`. Nothing here is a result: no step has run.
+
+| Step | What happens | Services involved |
+|---|---|---|
+| 1 | A visitor browses the home page and a category and searches with a filter | web, catalog |
+| 2 | Sign in as the seeded buyer | web, identity |
+| 3 | Add two products to the cart and check out with the demo payment | web, orders, catalog, trust |
+| 4 | Write a review with 5 stars and clearly negative text | web, community, orders, trust |
+| 5 | The review stays published and lands in the moderator queue at low priority | community, moderation |
+| 6 | Sign in as the seeded moderator, decide two queue items and open the audit log | web, identity, moderation, community |
+| 7 | Send a message that contains a prompt-injection sentence. It is held and queued by the injection guard | web, community, trust, moderation |
+| 8 | A seller creates a listing with spam text. It is held and the buyer cannot see it | web, catalog, trust, moderation, identity |
+| 9 | Place an order with features that the synthetic fraud model scores high. The buyer sees Under review. Caption: synthetic data | web, orders, trust, moderation |
+| 10 | Stop trust and create a listing. It stays held (fail safe, D-09) | web, catalog, trust |
+| 11 | Call an internal endpoint without a token. The answer is 401 E_SERVICE_AUTH (zero trust) | e2e, catalog |
+| 12 | Run axe on every page of UIUX.md at 320, 768 and 1280 px and report violations | web |
+
+Not verified: that the model flags the order in step 9 and the text in steps 7 and 8. The script uses real model output. If a case is not flagged, the run reports that and the README says so, and no case is written to force a result. This script is the ordered run of the flows in section 11.2: flows 1 to 3 are steps 1 to 3 (step 2 includes the sign-in half of flow 2), flow 6 is step 4, flow 7 is steps 5 and 6, flow 5 (messages) is the first half of step 7, flow 4 (a seller creates a listing) is the start of step 8, flow 8 (fail safe) is step 10 and flow 9 (axe) is step 12. Steps 9 and 11 are additions: the fraud hold and the zero trust check. The README Proof section links here.
+
+## 24. Document formats
+
+IDs follow FRAMEWORK.md section 1.1 (`F-AREA-nn`, `NF-AREA-nn`, `T-AREA-nnn`, `K-part.batch.n`, `D-nn`, `E_NAME`). The FRAMEWORK.md templates 2.1 to 2.4 still apply to requirements, feature files, endpoint and error tables, and tasks files. Each Part's `design.md` has four sections:
+
+1. Overview and flow: what the Part builds, a diagram of the flow, and the state it owns.
+2. Interfaces: endpoint table and error table (FRAMEWORK.md 2.3 and 2.4), with the headers, caps and tokens copied from sections 4 to 6.
+3. Functional test specs: a table with the columns F-ID, scenario, Given, When, Then, K task.
+4. Technical test specs: a table with the columns T-ID, level, component, case, expected, K task.
+
+Each T-ID covers exactly one F-ID or NF-ID. The four section names are defined in this repository because the owner's own section 12 text was not available when this was written (Not verified: it may name the sections differently).
