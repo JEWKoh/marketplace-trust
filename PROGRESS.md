@@ -7,7 +7,7 @@ Branch: `part-1-platform`. Pull request: number unknown, not yet opened by this 
 
 Next step: start the next session with the senior review of the Part 1 pull request (batch 2.1), then Part 2 batch 2.2.
 
-Open problems (unticked because their tests have not run here):
+Open problems:
 - K-1.2.1, K-1.2.2: `tests/integration/db-roles.test.ts` (T-DAT-001, T-DAT-002) needs PostgreSQL and psql. Only GitHub Actions can run it. `db/setup.sql` was parsed, never executed.
 - K-1.3.1, K-1.3.2: 5 Playwright tests (T-WEB-002, T-WEB-003, T-A11Y-003, T-A11Y-004, T-A11Y-007) did not run, the Chromium download fails in the sandbox.
 - Done-when items for CI, schemas and roles, and the web banner on every page stay unticked for the same reason. `ci.yml` has never run.
