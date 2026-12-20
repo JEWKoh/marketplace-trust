@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { checkActionsPinned, checkNoMergeOrPush, checkNoSecretsOrDeploy, checkPermissions } from "../../scripts/check-workflows.mjs";
-import { EXPECTED, compareDataset, describeLicenceKeys, formatTable, parseHfPayloads, parseUciPayload, runComparison } from "../../scripts/check-datasets.mjs";
+import { EXPECTED, compareDataset, describeLicenceKeys, formatTable, parseHfPayloads, parseUciPageLicence, parseUciPayload, runComparison } from "../../scripts/check-datasets.mjs";
 import { readRepoFile } from "../helpers/repo-root.js";
 
 const injections = EXPECTED.find((d: { id: string }) => d.id === "deepset/prompt-injections");
 if (!injections) throw new Error("fixture dataset missing");
+
+const uci = EXPECTED.find((d: { id: string }) => d.id === "uci/228");
+if (!uci) throw new Error("fixture dataset missing");
 
 const good = { license: "apache-2.0", rows: { train: 546, test: 116 }, urlStatus: 200 };
 
@@ -131,5 +134,25 @@ describe("licence shapes of the live responses (K-5.2.1)", () => {
     expect(line).toContain("ccBy");
     expect(line).not.toContain("secret-id");
     expect(line).not.toContain("hidden");
+  });
+
+  it("T-TRU-097 the UCI page sentence gives the licence CC BY 4.0", () => {
+    const html = "<p>This dataset is licensed under a <a href='x'>Creative Commons Attribution 4.0 International (CC BY 4.0)</a> license.</p>";
+    expect(parseUciPageLicence(html)).toBe("CC BY 4.0");
+    expect(compareDataset(uci, { license: parseUciPageLicence(html), rows: { all: 5574 }, urlStatus: 200 }).ok).toBe(true);
+  });
+
+  it("T-TRU-097 a UCI page without a licence sentence gives null, which is a difference", () => {
+    expect(parseUciPageLicence("<html><body>SMS Spam Collection</body></html>")).toBeNull();
+    expect(parseUciPageLicence("")).toBeNull();
+    expect(compareDataset(uci, { license: null, rows: { all: 5574 }, urlStatus: 200 }).ok).toBe(false);
+  });
+
+  it("T-TRU-097 a different UCI page licence is returned as it is and shows as a difference", () => {
+    const html = "This dataset is licensed under a Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) license.";
+    expect(parseUciPageLicence(html)).toBe("CC BY-NC 4.0");
+    const result = compareDataset(uci, { license: parseUciPageLicence(html), rows: { all: 5574 }, urlStatus: 200 });
+    expect(result.ok).toBe(false);
+    expect(result.differences.join(" ")).toMatch(/CC BY-NC 4.0/);
   });
 });
