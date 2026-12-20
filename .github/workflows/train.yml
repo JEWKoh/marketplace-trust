@@ -1,0 +1,53 @@
+# Training workflow (NF-CI-03, design.md 2.5). Started by hand. It commits and pushes nothing.
+# Downloads the datasets to the runner temp folder, checks every file against DATA.md section 8, trains with seed 42,
+# and uploads metrics.json and the model files as artifacts. Actions are pinned to full commit SHAs (DECISIONS.md 2.3).
+# The pinned training packages need Python 3.12 (D-15). This workflow has never run.
+name: train
+
+on:
+  workflow_dispatch:
+    inputs:
+      record_checksums:
+        description: "Only download and print the sha256 lines for DATA.md section 8, train nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned training packages
+        run: python -m pip install -r trust/requirements.txt
+      - name: Run the pipeline tests on fixture data
+        run: python -m pytest trust/tests
+      - name: Download, check, train and write metrics.json
+        working-directory: trust
+        env:
+          RECORD: ${{ inputs.record_checksums }}
+        run: |
+          flag=""
+          if [ "$RECORD" = "true" ]; then flag="--record-checksums"; fi
+          python -m training.run --work-dir "$RUNNER_TEMP/trust-work" --out-dir "$RUNNER_TEMP/trust-out" $flag
+      - name: Upload metrics.json
+        if: ${{ !inputs.record_checksums }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: metrics
+          path: ${{ runner.temp }}/trust-out/metrics.json
+          if-no-files-found: error
+      - name: Upload the model files
+        if: ${{ !inputs.record_checksums }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: models
+          path: ${{ runner.temp }}/trust-out/models/*.json
+          if-no-files-found: error

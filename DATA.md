@@ -99,3 +99,11 @@ Then each order is labelled fraud with that probability, and 2 percent of labels
 - Error rates across groups were not measured.
 - Metrics on the held-out test sets describe these datasets only. They are quoted in the README only from `metrics.json`, which the training workflow produces.
 - A model that does not beat its trivial baseline is reported as a negative result.
+
+## 8. File checksums
+
+The training workflow checks every downloaded file against a line of this form, and stops if a line is missing or the hash differs (it never skips the check):
+
+`- checksum <local file name>: sha256 <64 hex digits>`
+
+Not verified: no checksum is recorded yet, because no file has been seen. To fill this in, start `train.yml` by hand with `record_checksums` set, read the printed lines, check that the files are the ones named in sections 2 to 5, and record the lines here in a separate commit. Until then a normal run of `train.yml` fails at its first step with a message that names the missing files. The source URLs in `trust/training/datasets.py` and the column names are Not verified as well.
