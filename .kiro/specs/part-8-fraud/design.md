@@ -1,10 +1,16 @@
 # Part 8: Fraud scoring added to trust and orders: design
 
-Format: FRAMEWORK.md sections 2.1 to 2.4 and SPEC.md section 24: four sections (1 overview and flow, 2 interfaces, 3 functional test specs, 4 technical test specs), each test row pointing to a K task. Contracts, error codes and shared numbers are in SPEC.md.
+Format: the four sections required by SPEC.md section 24 and FRAMEWORK.md section 2.1 (1 scope, 2 technical design, 3 functional test specs, 4 technical test specs). Every test row points to a K task, and tests reference an ID from this file. Contracts, error codes and shared numbers are in SPEC.md.
 
-## 1. Overview and flow
+## 1. Scope
 
 This Part adds fraud scoring. Trust gets the synthetic order generator, the fraud model with its cost threshold and the order scoring endpoint (F-TRU-07, F-TRU-12, F-TRU-13). Orders replaces its temporary `PublishAllScorer` with a trust client and a moderation client (F-ORD-06). Web shows held orders as Under review and shows order items in the moderator queue (F-WEB-22).
+
+Out of scope: real fraud data, real payment data, storing fraud scores in trust. The model is trained on synthetic orders only and the web page says so.
+
+## 2. Technical design
+
+### Components and data flow
 
 ```
 buyer -> web -> orders: place order
@@ -14,10 +20,6 @@ buyer -> web -> orders: place order
                      |      flag, down, slow or invalid -> order held, shown as Under review
                      |-> moderation: queue item (held orders; resent every 60 s while moderation is down)
 ```
-
-Out of scope: real fraud data, real payment data, storing fraud scores in trust. The model is trained on synthetic orders only and the web page says so.
-
-## 2. Interfaces
 
 ### 2.1 Order scoring endpoint
 
@@ -33,7 +35,7 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 3. Functional test specs
 
-### 3.1 F table
+### 3.1 Requirements covered
 
 | F-ID | Requirement (title) | Scenario file | Part |
 |---|---|---|---|
@@ -66,21 +68,33 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 4. Technical test specs
 
-| T-ID | F-ID | Level | Component | Case | Expected | Task |
-|---|---|---|---|---|---|---|
-| T-TRU-030 | F-TRU-12 | unit | trust module | Same seed same data | the outputs are identical | K-8.2.1 |
-| T-TRU-031 | F-TRU-12 | unit | trust module | Fraud rate is documented | it is within 0.5 points of 3 percent | K-8.2.1 |
-| T-TRU-032 | F-TRU-12 | unit | trust module | Rules are documented | every rule appears in both | K-8.2.1 |
-| T-TRU-033 | F-TRU-13 | unit | trust module | Cost table is complete | it has 19 rows with false positives, false negatives and total cost | K-8.2.1 |
-| T-TRU-034 | F-TRU-13 | unit | trust module | Lowest cost is chosen | it returns the row with the lowest cost | K-8.2.1 |
-| T-TRU-035 | F-TRU-13 | unit | trust module | Baselines are costed | hold-nothing and hold-everything costs are reported | K-8.2.1 |
-| T-TRU-017 | F-TRU-07 | API | trust HTTP API | Risky order is flagged | the decision is flag or block | K-8.3.1 |
-| T-TRU-018 | F-TRU-07 | API | trust HTTP API | Normal order is allowed | the decision is allow | K-8.3.1 |
-| T-TRU-019 | F-TRU-07 | API | trust HTTP API | Missing feature is refused | status is 400 E_VALIDATION | K-8.3.1 |
-| T-ORD-015 | F-ORD-06 | integration | orders with database or fakes | Allow confirms | status is published | K-8.4.1 |
-| T-ORD-016 | F-ORD-06 | integration | orders with database or fakes | Flag holds and queues | status is held and one queue item was sent | K-8.4.1 |
-| T-ORD-017 | F-ORD-06 | integration | orders with database or fakes | Trust down holds | status is held | K-8.4.1 |
-| T-ORD-018 | F-ORD-06 | integration | orders with database or fakes | Slow trust holds | status is held after 2000 ms | K-8.4.1 |
-| T-ORD-019 | F-ORD-06 | integration | orders with database or fakes | Moderation down retries | the item is resent and the order stays held | K-8.4.1 |
-| T-WEB-051 | F-WEB-22 | e2e | Playwright, web | Buyer sees Under review | the status words Under review are shown | K-8.5.1 |
-| T-WEB-052 | F-WEB-22 | e2e | Playwright, web | Moderator sees order summary | total, item count and score are shown and no address | K-8.5.1 |
+| ID | Level | Component | Case | Expected | Task |
+|---|---|---|---|---|---|
+| T-TRU-030 | unit | trust module | Same seed same data | the outputs are identical | K-8.2.1 |
+| T-TRU-031 | unit | trust module | Fraud rate is documented | it is within 0.5 points of 3 percent | K-8.2.1 |
+| T-TRU-032 | unit | trust module | Rules are documented | every rule appears in both | K-8.2.1 |
+| T-TRU-033 | unit | trust module | Cost table is complete | it has 19 rows with false positives, false negatives and total cost | K-8.2.1 |
+| T-TRU-034 | unit | trust module | Lowest cost is chosen | it returns the row with the lowest cost | K-8.2.1 |
+| T-TRU-035 | unit | trust module | Baselines are costed | hold-nothing and hold-everything costs are reported | K-8.2.1 |
+| T-TRU-017 | API | trust HTTP API | Risky order is flagged | the decision is flag or block | K-8.3.1 |
+| T-TRU-018 | API | trust HTTP API | Normal order is allowed | the decision is allow | K-8.3.1 |
+| T-TRU-019 | API | trust HTTP API | Missing feature is refused | status is 400 E_VALIDATION | K-8.3.1 |
+| T-ORD-015 | integration | orders with database or fakes | Allow confirms | status is published | K-8.4.1 |
+| T-ORD-016 | integration | orders with database or fakes | Flag holds and queues | status is held and one queue item was sent | K-8.4.1 |
+| T-ORD-017 | integration | orders with database or fakes | Trust down holds | status is held | K-8.4.1 |
+| T-ORD-018 | integration | orders with database or fakes | Slow trust holds | status is held after 2000 ms | K-8.4.1 |
+| T-ORD-019 | integration | orders with database or fakes | Moderation down retries | the item is resent and the order stays held | K-8.4.1 |
+| T-WEB-051 | e2e | Playwright, web | Buyer sees Under review | the status words Under review are shown | K-8.5.1 |
+| T-WEB-052 | e2e | Playwright, web | Moderator sees order summary | total, item count and score are shown and no address | K-8.5.1 |
+
+### Requirement covered by each test
+
+Each ID above covers exactly one requirement. This table is the coverage map.
+
+| Requirement | IDs |
+|---|---|
+| F-TRU-12 | T-TRU-030, T-TRU-031, T-TRU-032 |
+| F-TRU-13 | T-TRU-033, T-TRU-034, T-TRU-035 |
+| F-TRU-07 | T-TRU-017, T-TRU-018, T-TRU-019 |
+| F-ORD-06 | T-ORD-015, T-ORD-016, T-ORD-017, T-ORD-018, T-ORD-019 |
+| F-WEB-22 | T-WEB-051, T-WEB-052 |

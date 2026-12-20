@@ -1,18 +1,22 @@
 # Part 7: Moderation with queue page: design
 
-Format: FRAMEWORK.md sections 2.1 to 2.4 and SPEC.md section 24: four sections (1 overview and flow, 2 interfaces, 3 functional test specs, 4 technical test specs), each test row pointing to a K task. Contracts, error codes and shared numbers are in SPEC.md.
+Format: the four sections required by SPEC.md section 24 and FRAMEWORK.md section 2.1 (1 scope, 2 technical design, 3 functional test specs, 4 technical test specs). Every test row points to a K task, and tests reference an ID from this file. Contracts, error codes and shared numbers are in SPEC.md.
 
-## 1. Overview and flow
+## 1. Scope
 
-Port 4005. TypeScript, Express 5. Owns the moderator queue, moderator decisions with notes, and the audit log, in the `moderation` schema.
-
-A queue item holds a copy of the text it needs, the check scores and the reason. It holds no foreign key to another service. When a moderator decides, moderation calls the owning service's internal status endpoint and then closes the item and writes the audit entry.
+Owns the moderator queue, moderator decisions with notes, and the audit log, in the `moderation` schema.
 
 It never scores text (trust does), never stores accounts, and never shows items to anyone but moderators.
 
 Out of scope: appeals by users, moderator assignment, statistics.
 
-## 2. Interfaces
+## 2. Technical design
+
+### Components and data flow
+
+Port 4005. TypeScript, Express 5.
+
+A queue item holds a copy of the text it needs, the check scores and the reason. It holds no foreign key to another service. When a moderator decides, moderation calls the owning service's internal status endpoint and then closes the item and writes the audit entry.
 
 ### 2.1 Endpoints
 
@@ -59,7 +63,7 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 3. Functional test specs
 
-### 3.1 F table
+### 3.1 Requirements covered
 
 | F-ID | Requirement (title) | Scenario file | Part |
 |---|---|---|---|
@@ -99,28 +103,43 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 4. Technical test specs
 
-| T-ID | F-ID | Level | Component | Case | Expected | Task |
-|---|---|---|---|---|---|---|
-| T-MOD-001 | F-MOD-01 | API | moderation HTTP API | Item is stored | status is 201 and the item is open | K-7.2.1 |
-| T-MOD-002 | F-MOD-01 | API | moderation HTTP API | Duplicate is idempotent | status is 200 with the same id and one row | K-7.2.1 |
-| T-MOD-003 | F-MOD-01 | API | moderation HTTP API | Token cannot claim another source | status is 403 E_FORBIDDEN | K-7.2.1 |
-| T-MOD-004 | F-MOD-02 | API | moderation HTTP API | Queue order | the normal item comes first | K-7.2.1 |
-| T-MOD-005 | F-MOD-02 | API | moderation HTTP API | Buyer is refused | status is 403 E_FORBIDDEN | K-7.2.1 |
-| T-MOD-006 | F-MOD-02 | API | moderation HTTP API | Anonymous is refused | status is 401 E_UNAUTHENTICATED | K-7.2.1 |
-| T-MOD-007 | F-MOD-03 | integration | moderation with database or fakes | Approve publishes | the owner received published and the item is approved | K-7.2.1 |
-| T-MOD-008 | F-MOD-03 | integration | moderation with database or fakes | Owner down keeps item open | status is 503 E_UPSTREAM and the item is open | K-7.2.1 |
-| T-MOD-009 | F-MOD-03 | API | moderation HTTP API | Closed item is final | status is 409 E_CONFLICT | K-7.2.1 |
-| T-MOD-010 | F-MOD-03 | API | moderation HTTP API | Long note is refused | status is 400 E_VALIDATION | K-7.2.1 |
-| T-MOD-011 | F-MOD-04 | integration | moderation with database or fakes | Entry is written | one entry names the moderator and the decision | K-7.2.1 |
-| T-MOD-012 | F-MOD-04 | integration | moderation with database or fakes | Role cannot rewrite | both fail with a permission error | K-7.2.1 |
-| T-MOD-013 | F-MOD-04 | API | moderation HTTP API | Actor comes from the session | status is 400 E_VALIDATION and the audit actor is the session user | K-7.2.1 |
-| T-MOD-014 | F-MOD-05 | integration | moderation with database or fakes | Resend after recovery | one queue item exists | K-7.2.1 |
-| T-MOD-015 | F-MOD-05 | integration | moderation with database or fakes | Low priority item keeps owner status | the owner status stays published | K-7.2.1 |
-| T-WEB-023 | F-WEB-10 | e2e | Playwright, web | Moderator approves | the item leaves the open list | K-7.4.1 |
-| T-WEB-024 | F-WEB-10 | component | web component | Rejected change rolls back | the row returns and an error is announced | K-7.4.1 |
-| T-WEB-025 | F-WEB-10 | e2e | Playwright, web | Buyer is forbidden | the forbidden page is shown | K-7.4.1 |
-| T-ST-004 | NF-ST-04 | component | web component | Rollback announced | the old value returns and the status region has the error | K-7.4.1 |
-| T-ZT-020 | NF-ZT-11 | integration | web with database or fakes | Direct call is refused | status is 403 E_FORBIDDEN | K-7.4.1 |
+| ID | Level | Component | Case | Expected | Task |
+|---|---|---|---|---|---|
+| T-MOD-001 | API | moderation HTTP API | Item is stored | status is 201 and the item is open | K-7.2.1 |
+| T-MOD-002 | API | moderation HTTP API | Duplicate is idempotent | status is 200 with the same id and one row | K-7.2.1 |
+| T-MOD-003 | API | moderation HTTP API | Token cannot claim another source | status is 403 E_FORBIDDEN | K-7.2.1 |
+| T-MOD-004 | API | moderation HTTP API | Queue order | the normal item comes first | K-7.2.1 |
+| T-MOD-005 | API | moderation HTTP API | Buyer is refused | status is 403 E_FORBIDDEN | K-7.2.1 |
+| T-MOD-006 | API | moderation HTTP API | Anonymous is refused | status is 401 E_UNAUTHENTICATED | K-7.2.1 |
+| T-MOD-007 | integration | moderation with database or fakes | Approve publishes | the owner received published and the item is approved | K-7.2.1 |
+| T-MOD-008 | integration | moderation with database or fakes | Owner down keeps item open | status is 503 E_UPSTREAM and the item is open | K-7.2.1 |
+| T-MOD-009 | API | moderation HTTP API | Closed item is final | status is 409 E_CONFLICT | K-7.2.1 |
+| T-MOD-010 | API | moderation HTTP API | Long note is refused | status is 400 E_VALIDATION | K-7.2.1 |
+| T-MOD-011 | integration | moderation with database or fakes | Entry is written | one entry names the moderator and the decision | K-7.2.1 |
+| T-MOD-012 | integration | moderation with database or fakes | Role cannot rewrite | both fail with a permission error | K-7.2.1 |
+| T-MOD-013 | API | moderation HTTP API | Actor comes from the session | status is 400 E_VALIDATION and the audit actor is the session user | K-7.2.1 |
+| T-MOD-014 | integration | moderation with database or fakes | Resend after recovery | one queue item exists | K-7.2.1 |
+| T-MOD-015 | integration | moderation with database or fakes | Low priority item keeps owner status | the owner status stays published | K-7.2.1 |
+| T-WEB-023 | e2e | Playwright, web | Moderator approves | the item leaves the open list | K-7.4.1 |
+| T-WEB-024 | component | web component | Rejected change rolls back | the row returns and an error is announced | K-7.4.1 |
+| T-WEB-025 | e2e | Playwright, web | Buyer is forbidden | the forbidden page is shown | K-7.4.1 |
+| T-ST-004 | component | web component | Rollback announced | the old value returns and the status region has the error | K-7.4.1 |
+| T-ZT-020 | integration | web with database or fakes | Direct call is refused | status is 403 E_FORBIDDEN | K-7.4.1 |
+
+### Requirement covered by each test
+
+Each ID above covers exactly one requirement. This table is the coverage map.
+
+| Requirement | IDs |
+|---|---|
+| F-MOD-01 | T-MOD-001, T-MOD-002, T-MOD-003 |
+| F-MOD-02 | T-MOD-004, T-MOD-005, T-MOD-006 |
+| F-MOD-03 | T-MOD-007, T-MOD-008, T-MOD-009, T-MOD-010 |
+| F-MOD-04 | T-MOD-011, T-MOD-012, T-MOD-013 |
+| F-MOD-05 | T-MOD-014, T-MOD-015 |
+| F-WEB-10 | T-WEB-023, T-WEB-024, T-WEB-025 |
+| NF-ST-04 | T-ST-004 |
+| NF-ZT-11 | T-ZT-020 |
 
 ### 4.1 Pattern tests run in this service
 
