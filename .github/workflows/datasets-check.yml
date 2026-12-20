@@ -1,0 +1,24 @@
+# Dataset re-check gate (START step 4 of Part 5, DATA.md, NF-CI-01, NF-CI-03).
+# Started by hand. It only reads: the licence, the row counts and the source URL of the 4 datasets are compared with DATA.md.
+# Actions are pinned to full commit SHAs (DECISIONS.md section 2.3). No secrets, no push, read-only token.
+# This workflow has never run. The result is the first thing the next session reads.
+name: datasets-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  datasets:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Compare the datasets with DATA.md
+        run: node scripts/check-datasets.mjs
