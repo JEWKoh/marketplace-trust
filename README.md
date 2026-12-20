@@ -33,6 +33,7 @@ The planned proof script has 12 numbered steps, each naming the services involve
 - Seven small services is more than a project this size needs. It was chosen to show the design.
 - Moderation and spam data come from other domains (online comments and SMS messages) and may transfer poorly to marketplace text.
 - The injection dataset is small and narrow.
+- The injection model misses many injections: on the 116 test rows its recall is 0.5667 (precision 1.0), so about 43 percent of injections are missed, and its F1 0.7234 beats the trivial baseline F1 0.6818 by only about 0.04. The toxicity model has recall 0.2194 (precision 0.8715), so about 78 percent of toxic comments in the 20000 test rows are missed. Numbers come from `docs/proof/metrics.json`. The red-team report `trust/redteam/report.md` lists the missed injection cases.
 - The fraud data is synthetic. Fraud metrics measure how well a model recovers the rules that the generator itself defined, and say nothing about real fraud.
 - Error rates across groups were not measured.
 - Nothing is hosted. There is no public site and no demo link.

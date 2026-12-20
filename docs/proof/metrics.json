@@ -1,0 +1,88 @@
+{
+  "models": [
+    {
+      "baseline": {
+        "f1": 0.6818,
+        "precision": 0.5172,
+        "recall": 1.0
+      },
+      "beats_baseline": true,
+      "dataset_files": [
+        "deepset-prompt-injections-train-0000.parquet",
+        "deepset-prompt-injections-test-0000.parquet"
+      ],
+      "metrics": {
+        "f1": 0.7234,
+        "precision": 1.0,
+        "recall": 0.5667
+      },
+      "name": "injection",
+      "negative": false,
+      "test_size": 116,
+      "train_size": 546
+    },
+    {
+      "baseline": {
+        "f1": 0.1462,
+        "precision": 0.0789,
+        "recall": 1.0
+      },
+      "beats_baseline": true,
+      "dataset_files": [
+        "civil-comments-train-0000.parquet",
+        "civil-comments-test-0000.parquet"
+      ],
+      "metrics": {
+        "f1": 0.3506,
+        "precision": 0.8715,
+        "recall": 0.2194
+      },
+      "name": "toxicity",
+      "negative": false,
+      "test_size": 20000,
+      "train_size": 100000
+    },
+    {
+      "baseline": {
+        "f1": 0.2359,
+        "precision": 0.1338,
+        "recall": 1.0
+      },
+      "beats_baseline": true,
+      "dataset_files": [
+        "sms-spam-collection.zip"
+      ],
+      "metrics": {
+        "f1": 0.9084,
+        "precision": 1.0,
+        "recall": 0.8322
+      },
+      "name": "spam",
+      "negative": false,
+      "test_size": 1114,
+      "train_size": 4460
+    },
+    {
+      "baseline": {
+        "f1": 0.6667,
+        "precision": 0.5,
+        "recall": 1.0
+      },
+      "beats_baseline": true,
+      "dataset_files": [
+        "amazon-polarity-train-0000.parquet",
+        "amazon-polarity-test-0000.parquet"
+      ],
+      "metrics": {
+        "f1": 0.8963,
+        "precision": 0.9007,
+        "recall": 0.892
+      },
+      "name": "sentiment",
+      "negative": false,
+      "test_size": 20000,
+      "train_size": 100000
+    }
+  ],
+  "seed": 42
+}
