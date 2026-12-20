@@ -97,7 +97,7 @@ export function listingStoreSuite(name: string, open: () => Promise<StoreUnderTe
       expect(due.map((r) => r.id)).toEqual([newId(201), newId(202)]);
       expect(await listings.listUnqueued(1)).toHaveLength(1);
       expect(await listings.markQueued(newId(201), "blocked")).toBeNull();
-      expect(await listings.markQueued(newId(203), "published")).toBeNull();
+      expect(await listings.markQueued(newId(203), "held")).toBeNull();
       expect(await listings.markQueued(newId(201), "held")).toMatchObject({ id: newId(201), queued: true, status: "held" });
       expect((await listings.listUnqueued(10)).map((r) => r.id)).toEqual([newId(202)]);
       await listings.transition(newId(201), "held", "published", null);

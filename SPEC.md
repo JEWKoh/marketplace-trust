@@ -279,8 +279,8 @@ Covers: F-TRU-11
 Service: catalog. Depends on: 5.3.
 Covers: F-CAT-09
 
-- [ ] K-5.5.1 test (catalog): Feature file and failing tests for trust scoring, the moderation client with its fake, and the fail-safe path; delete the PublishAllScorer.
-- [ ] K-5.5.2 feat (catalog): Implement trust scoring, the moderation client with its fake, and the fail-safe path; delete the PublishAllScorer so that the tests pass.
+- [x] K-5.5.1 test (catalog): Feature file and failing tests for trust scoring, the moderation client with its fake, and the fail-safe path; delete the PublishAllScorer.
+- [x] K-5.5.2 feat (catalog): Implement trust scoring, the moderation client with its fake, and the fail-safe path; delete the PublishAllScorer so that the tests pass.
 
 #### Batch 5.6: Web status words for held and blocked listings
 
