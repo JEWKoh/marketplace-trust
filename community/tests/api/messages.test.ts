@@ -133,6 +133,55 @@ describe("send a message (F-COM-01)", () => {
   });
 });
 
+describe("a hidden message opens no thread to the seller (NF-FS-01)", () => {
+  const sellerReply = (t: ReturnType<typeof buildTestApp>, seller: { cookie: string }, buyerId: string, listingId: string) => {
+    t.clock.now += 60_000;
+    return call(t, "post", "/v1/messages", { cookie: seller.cookie, body: { listingId, buyerId, body: "Reply" }, ip: "10.1.0.2" });
+  };
+
+  for (const [word, status] of [["HOLD", "held"], ["BLOCK", "blocked"]] as const) {
+    it(`T-FS-003: [community] a thread whose only message is ${status} is refused to the seller like a thread that does not exist`, async () => {
+      const t = buildTestApp({ scorer: byKeyword });
+      const seller = signedIn(t, "seller");
+      const buyer = signedIn(t, "buyer");
+      const mug = listingOf(t, seller);
+      expect((await sendMessage(t, buyer, mug, `${word} me`)).status).toBe(status);
+      const res = await sellerReply(t, seller, buyer.userId, mug.id);
+      expect(res.status).toBe(403);
+      expect(res.body.error.code).toBe("E_FORBIDDEN");
+      expect(t.store.rows).toHaveLength(1);
+    });
+  }
+
+  it("T-FS-003: [community] a thread with one published message still lets the seller reply", async () => {
+    const t = buildTestApp({ scorer: byKeyword });
+    const seller = signedIn(t, "seller");
+    const buyer = signedIn(t, "buyer");
+    const mug = listingOf(t, seller);
+    await sendMessage(t, buyer, mug, "HOLD me");
+    await sendMessage(t, buyer, mug, "Fine");
+    const res = await sellerReply(t, seller, buyer.userId, mug.id);
+    expect(res.status).toBe(201);
+  });
+
+  it("T-FS-003: [community] the refusal for hidden messages has the same status and body as for no thread", async () => {
+    const t = buildTestApp({ scorer: byKeyword });
+    const seller = signedIn(t, "seller");
+    const buyer = signedIn(t, "buyer");
+    const other = signedIn(t, "buyer");
+    const mug = listingOf(t, seller);
+    await sendMessage(t, buyer, mug, "BLOCK me");
+    const hidden = await sellerReply(t, seller, buyer.userId, mug.id);
+    const none = await sellerReply(t, seller, other.userId, mug.id);
+    expect(none.status).toBe(403);
+    expect(hidden.status).toBe(none.status);
+    // only the request id differs, it is new on every request
+    const withoutId = (body: { error: Record<string, unknown> }) => ({ ...body, error: { ...body.error, requestId: undefined } });
+    expect(hidden.body.error.requestId).not.toBe(none.body.error.requestId);
+    expect(withoutId(hidden.body)).toEqual(withoutId(none.body));
+  });
+});
+
 describe("inbox and threads (F-COM-02, NF-FS-01)", () => {
   it("T-COM-006: [community] the recipient reads published messages only, in order", async () => {
     const t = buildTestApp({ scorer: byKeyword });

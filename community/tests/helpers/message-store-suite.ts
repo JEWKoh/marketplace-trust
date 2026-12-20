@@ -44,13 +44,14 @@ export function messageStoreSuite(name: string, open: () => Promise<StoreUnderTe
       expect(await messages.findById(newId(999))).toBeNull();
       expect(await messages.findById(newId(101))).toEqual(first);
       await expect(messages.insertPending(message(1, 1, "buyer-a", "buyer-a"))).rejects.toThrow();
-      expect(await messages.hasThread(listingId(1), "buyer-a")).toBe(true);
-      expect(await messages.hasThread(listingId(1), "buyer-b")).toBe(false);
-      expect(await messages.hasThread(listingId(2), "buyer-a")).toBe(false);
+      expect(await messages.hasThread(listingId(1), "buyer-a")).toBe(false); // pending is not published
       // state changes only from the expected status
       expect(await messages.transition(newId(101), "held", "published", null)).toBeNull();
       expect(await messages.transition(newId(999), "pending", "published", null)).toBeNull();
       expect(await messages.transition(newId(101), "pending", "published", null)).toMatchObject({ status: "published", holdReason: null });
+      expect(await messages.hasThread(listingId(1), "buyer-a")).toBe(true);
+      expect(await messages.hasThread(listingId(1), "buyer-b")).toBe(false);
+      expect(await messages.hasThread(listingId(2), "buyer-a")).toBe(false);
       for (const [n, listing, buyer, sender] of [[2, 1, "buyer-a", "store-seller"], [3, 1, "buyer-a", "buyer-a"], [4, 1, "buyer-a", "buyer-a"], [5, 2, "buyer-a", "buyer-a"], [6, 1, "buyer-b", "buyer-b"]] as const) {
         await messages.insertPending(message(n, listing, buyer, sender));
       }
@@ -95,6 +96,27 @@ export function messageStoreSuite(name: string, open: () => Promise<StoreUnderTe
       // a status change puts the queued flag back
       expect(await messages.transition(newId(103), "held", "blocked", "spam_model")).toMatchObject({ status: "blocked", queued: false });
       await expect(messages.ping()).resolves.toBeUndefined();
+    });
+
+    it(`T-FS-003: [community] ${name} counts only published messages as a thread`, async () => {
+      const { messages } = await store();
+      const at = new Date("2026-12-02T10:00:00.000Z");
+      const put = (n: number, to: "pending" | "held" | "blocked" | "published", buyer: string) => async (): Promise<void> => {
+        await messages.insertPending({ id: newId(500 + n), listingId: listingId(50), sellerId: "hidden-seller", buyerId: buyer, senderId: buyer, body: `Hidden ${n}`, createdAt: new Date(at.getTime() + n) });
+        if (to === "held") await messages.transition(newId(500 + n), "pending", "held", "spam_model");
+        if (to === "blocked") await messages.transition(newId(500 + n), "pending", "blocked", "toxicity_model");
+        if (to === "published") await messages.transition(newId(500 + n), "pending", "published", null);
+      };
+      await put(1, "pending", "hb-pending")();
+      await put(2, "held", "hb-held")();
+      await put(3, "blocked", "hb-blocked")();
+      await put(4, "held", "hb-mixed")();
+      await put(5, "published", "hb-mixed")();
+      await put(6, "published", "hb-open")();
+      for (const buyer of ["hb-pending", "hb-held", "hb-blocked", "hb-none"]) expect(await messages.hasThread(listingId(50), buyer), buyer).toBe(false);
+      for (const buyer of ["hb-mixed", "hb-open"]) expect(await messages.hasThread(listingId(50), buyer), buyer).toBe(true);
+      // the sender still reads the own held message
+      expect((await messages.listThread(listingId(50), "hb-held", "hb-held", 1, 20)).total).toBe(1);
     });
 
     it(`T-SEC-003: [community] ${name} treats injection strings as data`, async () => {
