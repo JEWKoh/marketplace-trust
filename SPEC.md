@@ -122,8 +122,8 @@ Covers: F-IDN-01..F-IDN-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-0
 Service: web. Depends on: 2.2.
 Covers: F-WEB-02
 
-- [ ] K-2.3.1 test (web): Feature file and failing tests for the sign-in, sign-up and become-seller pages.
-- [ ] K-2.3.2 feat (web): Implement the sign-in, sign-up and become-seller pages so that the tests pass.
+- [x] K-2.3.1 test (web): Feature file and failing tests for the sign-in, sign-up and become-seller pages.
+- [x] K-2.3.2 feat (web): Implement the sign-in, sign-up and become-seller pages so that the tests pass.
 
 #### Batch 2.4: Part 2 coverage and scan report
 
