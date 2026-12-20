@@ -2,7 +2,7 @@
 
 Replace lines, never append. 25 lines or fewer (NF-DOC-03, NF-DOC-06).
 
-Last completed Part: planning addendum (documents only). No build Part has started.
+Last completed Part: planning documents (no code). No build Part has started.
 Branch: `docs/planning-documents`. Pull request: #1 (open, owner merges).
 Review log: none yet. There is no review before Part 1. The first senior review is batch 2.1.
 

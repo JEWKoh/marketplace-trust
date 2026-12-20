@@ -4,7 +4,7 @@
 
 ## What this project is
 
-A demo online marketplace (version 4 of this project) that looks and behaves like a real one but is not one. Visitors can browse, search, view products and seller profiles, add to cart, check out with a fake payment step, read and write reviews, message sellers, and sign in as buyer, seller or moderator. It is built as seven small services. Its trust and safety layer uses simple classic machine learning models and a human review queue:
+A demo online marketplace that looks and behaves like a real one but is not one. Visitors can browse, search, view products and seller profiles, add to cart, check out with a fake payment step, read and write reviews, message sellers, and sign in as buyer, seller or moderator. It is built as seven small services. Its trust and safety layer uses simple classic machine learning models and a human review queue:
 
 - an injection guard for listing descriptions and messages,
 - moderation (toxicity) and spam detection,

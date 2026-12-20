@@ -4,7 +4,7 @@ Status: planning stage. Nothing is built yet. This file follows FRAMEWORK.md (wh
 
 ## 1. Purpose and status
 
-marketplace-trust is a demo online marketplace (version 4 of this project) that looks and behaves like a real one but is not one. It is built as small services. Its trust and safety layer uses simple classic machine learning models (prompt-injection detection, moderation and spam detection, review sentiment, fraud scoring) and a human review queue. Everything is built and tested in Kiro and GitHub Actions. Nothing is hosted. There is no cloud account, no paid service, no language model and no API key.
+marketplace-trust is a demo online marketplace that looks and behaves like a real one but is not one. It is built as small services. Its trust and safety layer uses simple classic machine learning models (prompt-injection detection, moderation and spam detection, review sentiment, fraud scoring) and a human review queue. Everything is built and tested in Kiro and GitHub Actions. Nothing is hosted. There is no cloud account, no paid service, no language model and no API key.
 
 Rules that hold for the whole project:
 
