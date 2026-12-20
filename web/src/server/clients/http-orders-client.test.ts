@@ -29,11 +29,11 @@ function recorder(answer: () => Response) {
 describe("http MarketplaceClient, orders calls (F-WEB-14..F-WEB-16)", () => {
   it("F-WEB-14 placing an order posts to orders with the orders token, the cookie and the client IP, and no price", async () => {
     const { fetchImpl, seen } = recorder(() => Response.json(order, { status: 201 }));
-    const input = { lines: [{ listingId: order.lines[0]!.listingId, quantity: 2 }], address, payment: { method: "demo" } } as const;
+    const input = { lines: [{ listingId: order.lines[0]!.listingId, quantity: 2 }], address, payment: { method: "demo" as const } };
     const result = await createHttpMarketplaceClient({ fetchImpl, env }).placeOrder(cookie, input, { clientIp: "203.0.113.9" });
     expect(result).toEqual({ kind: "ok", data: order });
-    expect(seen[0]?.url.origin).toBe("http://orders.invalid:4");
-    expect(`${seen[0]?.method} ${seen[0]?.url.pathname}`).toBe("POST /v1/orders");
+    expect(seen[0]!.url.origin).toBe("http://orders.invalid:4");
+    expect(`${seen[0]!.method} ${seen[0]!.url.pathname}`).toBe("POST /v1/orders");
     expect(seen[0]?.headers.get("authorization")).toBe(`Bearer ${"o".repeat(32)}`);
     expect(seen[0]?.headers.get("x-user-cookie")).toBe(cookie);
     expect(seen[0]?.headers.get("x-client-ip")).toBe("203.0.113.9");
@@ -47,7 +47,7 @@ describe("http MarketplaceClient, orders calls (F-WEB-14..F-WEB-16)", () => {
     expect(seen[0]?.url.pathname).toBe(`/v1/orders/${orderId}`);
     const page = recorder(() => Response.json({ items: [order], page: 2, pageSize: 20, total: 21 }));
     const listed = await createHttpMarketplaceClient({ fetchImpl: page.fetchImpl, env }).getOrders(cookie, 2);
-    expect(page.seen[0]?.url.pathname + page.seen[0]?.url.search).toBe("/v1/orders?page=2");
+    expect(page.seen[0]!.url.pathname + page.seen[0]!.url.search).toBe("/v1/orders?page=2");
     expect(page.seen[0]?.headers.get("x-user-cookie")).toBe(cookie);
     expect(listed.kind === "ok" && orderPageSchema.safeParse(listed.data).success).toBe(true);
   });
@@ -55,7 +55,7 @@ describe("http MarketplaceClient, orders calls (F-WEB-14..F-WEB-16)", () => {
   it("F-WEB-16 the seller list uses the seller path", async () => {
     const { fetchImpl, seen } = recorder(() => Response.json({ items: [], page: 1, pageSize: 20, total: 0 }));
     await createHttpMarketplaceClient({ fetchImpl, env }).getSellerOrders(cookie);
-    expect(seen[0]?.url.pathname + seen[0]?.url.search).toBe("/v1/seller/orders");
+    expect(seen[0]!.url.pathname + seen[0]!.url.search).toBe("/v1/seller/orders");
   });
 
   it("T-WEB-047 an order answer that breaks its schema (an extra field) is unavailable", async () => {

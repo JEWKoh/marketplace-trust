@@ -216,8 +216,8 @@ Covers: F-ORD-01..F-ORD-05, F-ORD-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05
 Service: web. Depends on: 4.2.
 Covers: F-WEB-13..F-WEB-16, NF-ST-03
 
-- [ ] K-4.3.1 test (web): Feature file and failing tests for the cart, checkout, confirmation, history and seller orders pages.
-- [ ] K-4.3.2 feat (web): Implement the cart, checkout, confirmation, history and seller orders pages so that the tests pass.
+- [x] K-4.3.1 test (web): Feature file and failing tests for the cart, checkout, confirmation, history and seller orders pages.
+- [x] K-4.3.2 feat (web): Implement the cart, checkout, confirmation, history and seller orders pages so that the tests pass.
 
 #### Batch 4.4: Part 4 coverage and scan report
 

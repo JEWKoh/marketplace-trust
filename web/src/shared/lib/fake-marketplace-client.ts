@@ -7,7 +7,11 @@ import type {
   ListingDetail,
   ListingPage,
   MarketplaceClient,
+  Order,
+  OrderPage,
   OwnListingPage,
+  PlaceOrderInput,
+  SellerOrderPage,
   Pictures,
   SearchQuery,
   ServiceHealth,
@@ -22,6 +26,7 @@ type FakeOptions = {
 };
 
 const pageSize = 12;
+const orderPageSize = 20;
 const homeSize = 8;
 
 const refuse = (code: "E_NOT_FOUND" | "E_FORBIDDEN" | "E_UNAUTHENTICATED", message: string): ClientResult<never> => ({ kind: "error", error: { code, message } });
@@ -32,6 +37,11 @@ function card(listing: FakeListing): ListingPage["items"][number] {
   return { id, title, priceCents, pictureKey, categorySlug, sellerId, sellerName, createdAt };
 }
 
+/** An order without the fake's private buyer id. */
+function toOrder({ buyerId: _buyerId, ...order }: Order & { buyerId: string }): Order {
+  return order;
+}
+
 const newestFirst = (a: FakeListing, b: FakeListing): number => b.createdAt.localeCompare(a.createdAt);
 
 /** In-memory MarketplaceClient for component and hook tests. It makes no network call. */
@@ -39,6 +49,7 @@ export class FakeMarketplaceClient implements MarketplaceClient {
   readonly calls: string[] = [];
   private readonly unavailable: readonly ServiceName[] | "all";
   private listings: FakeListing[];
+  private orders: (Order & { buyerId: string })[] = [];
 
   constructor(options: FakeOptions = {}) {
     this.unavailable = options.unavailable ?? [];
@@ -150,6 +161,78 @@ export class FakeMarketplaceClient implements MarketplaceClient {
 
   archiveListing(cookie: string, id: string, _context?: CallContext): Promise<ClientResult<ListingDetail>> {
     return this.record("archiveListing", () => this.change(cookie, id, (listing) => ({ ...listing, archived: true, updatedAt: new Date().toISOString() })));
+  }
+
+  private orderCall<T>(name: string, answer: () => ClientResult<T>): Promise<ClientResult<T>> {
+    this.calls.push(name);
+    return Promise.resolve(this.down("orders") ? { kind: "unavailable" } : answer());
+  }
+
+  placeOrder(cookie: string, input: PlaceOrderInput, _context?: CallContext): Promise<ClientResult<Order>> {
+    return this.orderCall("placeOrder", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      const lines: Order["lines"] = [];
+      for (const line of input.lines) {
+        const listing = this.listings.find((candidate) => candidate.id === line.listingId && candidate.status === "published" && !candidate.archived);
+        if (listing === undefined) return { kind: "error", error: { code: "E_VALIDATION", message: "The request is not valid." } };
+        if (listing.sellerId === user) return refuse("E_FORBIDDEN", "You are not allowed to do this.");
+        lines.push({ listingId: listing.id, sellerId: listing.sellerId, title: listing.title, unitPriceCents: listing.priceCents, quantity: line.quantity });
+      }
+      const order = {
+        id: crypto.randomUUID(),
+        orderNumber: 1001 + this.orders.length,
+        status: "published" as const,
+        totalCents: lines.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0),
+        address: input.address,
+        lines,
+        createdAt: new Date().toISOString(),
+        buyerId: user,
+      };
+      this.orders.unshift(order);
+      return { kind: "ok", data: toOrder(order) };
+    });
+  }
+
+  getOrders(cookie: string, page = 1): Promise<ClientResult<OrderPage>> {
+    return this.orderCall("getOrders", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      const own = this.orders.filter((order) => order.buyerId === user);
+      return { kind: "ok", data: { items: own.slice((page - 1) * orderPageSize, page * orderPageSize).map(toOrder), page, pageSize: orderPageSize, total: own.length } };
+    });
+  }
+
+  getOrder(cookie: string, id: string): Promise<ClientResult<Order>> {
+    return this.orderCall("getOrder", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      const found = this.orders.find((order) => order.id === id && order.buyerId === user);
+      return found === undefined ? refuse("E_NOT_FOUND", "Not found.") : { kind: "ok", data: toOrder(found) };
+    });
+  }
+
+  getSellerOrders(cookie: string, page = 1): Promise<ClientResult<SellerOrderPage>> {
+    return this.orderCall("getSellerOrders", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      const mine = this.orders
+        .filter((order) => order.lines.some((line) => line.sellerId === user))
+        .map((order) => ({
+          id: order.id,
+          orderNumber: order.orderNumber,
+          status: order.status,
+          buyerName: order.address.name,
+          lines: order.lines.filter((line) => line.sellerId === user).map(({ listingId, title, unitPriceCents, quantity }) => ({ listingId, title, unitPriceCents, quantity })),
+          createdAt: order.createdAt,
+        }));
+      return { kind: "ok", data: { items: mine.slice((page - 1) * orderPageSize, page * orderPageSize), page, pageSize: orderPageSize, total: mine.length } };
+    });
+  }
+
+  /** Test helper: moderation changes an order status in the real system (Part 8). */
+  setOrderStatus(id: string, status: Order["status"]): void {
+    this.orders = this.orders.map((order) => (order.id === id ? { ...order, status } : order));
   }
 
   private change(cookie: string, id: string, apply: (listing: FakeListing) => FakeListing): ClientResult<ListingDetail> {

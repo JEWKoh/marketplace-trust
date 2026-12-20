@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { getAccountState } from "../server/session";
 import { AccountProvider } from "../shared/ui/AccountContext";
 import { PageShell } from "../shared/ui/PageShell";
+import { QueryProvider } from "../shared/ui/QueryProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,7 +21,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="en">
       <body>
         <AccountProvider account={account}>
-          <PageShell>{children}</PageShell>
+          <QueryProvider>
+            <PageShell>{children}</PageShell>
+          </QueryProvider>
         </AccountProvider>
       </body>
     </html>

@@ -8,6 +8,7 @@ import { ListingStatusChip } from "../../../shared/ui/ListingStatusChip";
 import { Pagination } from "../../../shared/ui/Pagination";
 import { problemView } from "../../../shared/ui/ResultProblem";
 import { ArchiveButton } from "./ArchiveButton";
+import { DashboardNav } from "./DashboardNav";
 import { sellerGate } from "./sell-gate";
 
 type Props = { client: CatalogClient; state: AccountState; cookie: string | undefined; page: number };
@@ -25,15 +26,7 @@ export async function DashboardListingsView({ client, state, cookie, page }: Pro
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Dashboard" }]} />
       <h1>Dashboard</h1>
-      <nav aria-label="Dashboard" className="dashboard-nav">
-        <ul>
-          <li>
-            <Link href="/dashboard" aria-current="page">
-              Listings
-            </Link>
-          </li>
-        </ul>
-      </nav>
+      <DashboardNav current="listings" />
       {items.length === 0 ? (
         <section aria-labelledby="no-listings-title" className="notice">
           <h2 id="no-listings-title">No listings yet</h2>

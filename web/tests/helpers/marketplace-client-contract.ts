@@ -73,8 +73,8 @@ export function runMarketplaceClientContract(name: string, makeClient: (scenario
     const input = {
       lines: [{ listingId: fakeListings[0]!.id, quantity: 2 }],
       address: { name: "Bea Buyer", line1: "12 Demo Street", city: "Sampletown", postcode: "10115", country: "Demo Land" },
-      payment: { method: "demo" },
-    } as const;
+      payment: { method: "demo" as const },
+    };
 
     it("T-CLI-001 orders: a placed order has the catalog total and shows in the history and in the order lookup", async () => {
       const client = makeClient("up");

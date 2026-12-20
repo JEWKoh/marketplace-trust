@@ -55,7 +55,7 @@ describe("cart page (F-WEB-13)", () => {
     expect(screen.queryByText("$0.01")).toBeNull();
     const url = String(spy.mock.calls[0]?.[0]);
     expect(url).toBe(`/api/cart-prices?ids=${mug.id}`);
-    expect(url).not.toMatch(/price/i);
+    expect(new URL(url, "http://web.invalid").search).not.toMatch(/price/i);
   });
 
   it("F-WEB-13 the line total and the cart total are computed from the catalog price and the quantity", async () => {

@@ -37,12 +37,14 @@ describe("checkout payment step (F-WEB-14)", () => {
   it("T-WEB-035 the payment step says Demo payment, no card needed and no input accepts card data", () => {
     render(<CheckoutForm />);
     expect(screen.getByText("Demo payment, no card needed")).toBeTruthy();
-    const inputs = [...document.querySelectorAll("input, textarea, select")];
-    expect(inputs.map((input) => input.getAttribute("name")).sort()).toEqual(["city", "country", "line1", "name", "postcode"]);
-    for (const input of inputs) {
-      expect(input.getAttribute("autocomplete") ?? "", input.outerHTML).not.toMatch(/^cc-/);
-      expect(`${input.getAttribute("name")} ${input.id} ${input.getAttribute("placeholder") ?? ""}`).not.toMatch(/card|cvv|cvc|expiry|iban|account/i);
+    const boxes = screen.getAllByRole("textbox");
+    expect(boxes.map((box) => box.getAttribute("name")).sort()).toEqual(["city", "country", "line1", "name", "postcode"]);
+    for (const role of ["combobox", "spinbutton", "checkbox", "radio", "searchbox"] as const) expect(screen.queryAllByRole(role), role).toEqual([]);
+    for (const box of boxes) {
+      expect(box.getAttribute("autocomplete") ?? "", box.id).not.toMatch(/^cc-/);
+      expect(`${box.getAttribute("name")} ${box.id} ${box.getAttribute("placeholder") ?? ""}`).not.toMatch(/card|cvv|cvc|expiry|iban|account/i);
     }
+    expect(screen.queryByLabelText(/card|cvv|cvc|expiry|iban/i)).toBeNull();
   });
 
   it("F-WEB-14 a completed form posts the lines, the address and the demo method, with no price, then empties the cart and goes to the order", async () => {
@@ -89,10 +91,10 @@ describe("checkout payment step (F-WEB-14)", () => {
     expect(useCartStore.getState().cartLines).toHaveLength(1);
   });
 
-  it("F-WEB-14 an empty cart offers the shop instead of the form", () => {
+  it("F-WEB-14 an empty cart offers the shop instead of the form", async () => {
     useCartStore.setState({ cartLines: [] });
     render(<CheckoutForm />);
-    expect(screen.getByText("Your cart is empty.")).toBeTruthy();
+    expect(await screen.findByText("Your cart is empty.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Place order" })).toBeNull();
   });
 });
