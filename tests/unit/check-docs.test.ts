@@ -11,7 +11,7 @@ import {
   checkTraceability,
   checkTestTitles,
 } from "../../scripts/check-docs.mjs";
-import { readRepoFile, repoRoot } from "../helpers/repo-root";
+import { readRepoFile, repoRoot } from "../helpers/repo-root.js";
 
 const coverageMap = (rows: string[]): string =>
   ["### Requirement covered by each test", "", "| Requirement | IDs |", "|---|---|", ...rows, ""].join("\n");
@@ -131,24 +131,24 @@ describe("autonomy rules (NF-AUT-01)", () => {
 });
 
 describe("feature file tags (D-14)", () => {
-  it("every scenario has exactly one F-ID or NF-ID tag and one T-ID tag", () => {
+  it("D-14 every scenario has exactly one F-ID or NF-ID tag and one T-ID tag", () => {
     const text = "Feature: x\n\n  @NF-A-01 @T-A-001\n  Scenario: ok\n    Given a\n\n  @T-A-002\n  Scenario: no requirement tag\n    Given b\n\n  @NF-A-01 @F-B-01 @T-A-003\n  Scenario: two\n    Given c\n";
     const result = checkFeatureTags(text);
     expect(result.ok).toBe(false);
     expect(result.failures).toHaveLength(2);
   });
 
-  it("tests/features/platform.feature passes the tag check", () => {
+  it("D-14 tests/features/platform.feature passes the tag check", () => {
     const result = checkFeatureTags(readRepoFile("tests/features/platform.feature"));
     expect(result.failures).toEqual([]);
   });
 
-  it("test titles carry a T-ID", () => {
+  it("D-14 test titles carry a T-ID", () => {
     expect(checkTestTitles(["T-DOC-003 something", "NF-DOC-02 other"]).ok).toBe(true);
     expect(checkTestTitles(["something without an id"]).ok).toBe(false);
   });
 
-  it("every test in tests/unit and tests/integration carries an ID in its title", () => {
+  it("D-14 every test in tests/unit and tests/integration carries an ID in its title", () => {
     const titles: string[] = [];
     for (const folder of ["tests/unit", "tests/integration"]) {
       const dir = path.join(repoRoot, folder);

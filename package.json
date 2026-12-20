@@ -17,7 +17,11 @@
     "check:docs": "node scripts/check-docs.mjs",
     "check:contrast": "node scripts/contrast-check.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
-    "check:licences": "node scripts/licence-audit.mjs ."
+    "check:licences": "node scripts/licence-audit.mjs .",
+    "check:readme": "node scripts/check-readme-proof.mjs",
+    "check:workflows": "node scripts/check-workflows.mjs",
+    "check:commits": "node scripts/check-commit-scope.mjs",
+    "check": "npm run check:docs && npm run check:contrast && npm run check:boundaries && npm run check:licences && npm run check:readme && npm run check:workflows"
   },
   "dependencies": {
     "zod": "4.6.7"

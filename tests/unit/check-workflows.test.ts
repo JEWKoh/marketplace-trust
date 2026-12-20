@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkNoMergeOrPush, collectWorkflowFiles } from "../../scripts/check-workflows.mjs";
-import { repoRoot } from "../helpers/repo-root";
+import { repoRoot } from "../helpers/repo-root.js";
 
 describe("only the owner merges (NF-AUT-03)", () => {
   it("T-AUT-005 a merge command, a push to main and a force push are found", () => {
@@ -14,7 +14,7 @@ describe("only the owner merges (NF-AUT-03)", () => {
     for (const [file, text] of cases) {
       const result = checkNoMergeOrPush([{ path: file, text }]);
       expect(result.ok, file).toBe(false);
-      expect(result.failures[0].file).toBe(file);
+      expect(result.failures[0]?.file).toBe(file);
     }
   });
 

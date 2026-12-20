@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkCommitRange, serviceOf } from "../../scripts/check-commit-scope.mjs";
-import { makeTree, removeTrees } from "../helpers/temp-tree";
+import { makeTree, removeTrees } from "../helpers/temp-tree.js";
 
 afterEach(removeTrees);
 
@@ -37,7 +37,7 @@ describe("one service per commit (NF-PRC-01)", () => {
     const result = checkCommitRange(`${base}..HEAD`, { cwd });
     expect(result.ok).toBe(false);
     expect(result.failures).toHaveLength(1);
-    expect(result.failures[0].services).toEqual(["catalog", "identity"]);
+    expect(result.failures[0]?.services).toEqual(["catalog", "identity"]);
   });
 
   it("T-PRC-001 files outside a service folder belong to no service", () => {

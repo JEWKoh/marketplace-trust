@@ -2,7 +2,7 @@
 
 Status: planning stage. Every decision follows FRAMEWORK.md section 6. Priority order, highest first: security, correctness, smaller change, lower credit cost, simplicity. Where a higher priority lost to a lower one, the record says so. Facts were checked on 2026-12-20 (the date of this document) unless another date is given. Anything that could not be checked is marked "Not verified:" with the reason.
 
-Contents: 1 how facts were checked, 2 package decisions (D-15), 3 licence exceptions, 4 package rules, 5 decision records D-01 to D-48, 6 carry-over rules table (D-29) and 6.1 working-method rules table (D-41 to D-48), 7 Not verified list.
+Contents: 1 how facts were checked, 2 package decisions (D-15), 3 licence exceptions, 4 package rules, 5 decision records D-01 to D-51, 6 carry-over rules table (D-29) and 6.1 working-method rules table (D-41 to D-48), 7 Not verified list.
 
 ## 1. How facts were checked
 
@@ -365,6 +365,24 @@ Why: a rule that cannot be enforced must not be written as a requirement. Higher
 Decided: the UCI SMS Spam Collection page (https://archive.ics.uci.edu/dataset/228/sms+spam+collection) is the source and the basis for attribution. It states CC BY 4.0 "provided the appropriate credit is given" (Checked 2026-12-21 by the owner's assistant (web search result of the page, not a download)). The Hugging Face copy (sms_spam) lists the licence as unknown. The Hugging Face copy is not downloaded and not used.
 Options: (a) UCI page as the source; (b) Hugging Face copy; (c) drop the spam model.
 Why: FRAMEWORK.md section 6 puts security first. A copy with an unknown licence cannot be relied on, and the original publisher states a clear licence, so (a). The attribution (Almeida, T. and Hidalgo, J. (2011), DOI 10.24432/C5CC84) is in NOTICE.md and the README. K-5.2.1 re-checks the UCI page from a GitHub Actions runner and stops the work if the licence differs. Higher priority lost: none.
+
+### D-49 Platform tooling layout (Part 1, batch 1.1)
+Decided: the repository root is one npm package (`package.json`, `package-lock.json`) for the platform work: check scripts, contracts and platform tests. Its packages are all from D-15: `vitest` and `@vitest/coverage-v8` 5.1.2, `typescript` 7.0.2, `zod` 4.6.7, `@types/node` 24.19.5. Check scripts are plain Node `.mjs` files under `scripts/`, each with exported functions and a command line entry. Their fixture tests are `tests/unit/*.test.ts` (Vitest project `unit`). Vitest has two projects, `unit` and `integration` (`tests/integration/`), so that tests that need PostgreSQL run by one command (`npm run test:integration`) that fails when the database is missing and never skips. Test helpers are in `tests/helpers/`. Python contract tests run with `python -m pytest tests/unit` (`pytest.ini`). Relative imports between `.ts` files use the `.js` extension because `tsconfig.json` uses `NodeNext`. Test titles start with a T-ID, an NF-ID or F-ID, or `D-14` for the tag check of the feature files itself.
+Options: put the tests next to the scripts; a `platform/` package folder; one root package.
+Why: a root package is the smallest layout and keeps `contracts/`, `scripts/` and `db/` at the paths SPEC.md section 15 gives. Security and simplicity agree. Cost: the root lockfile is audited like any other package.
+Higher priority lost: none.
+
+### D-50 Contracts defined in Part 1 and their layout
+Decided: `contracts/<service>/<endpoint>.schema.ts` exports `requestSchema` and/or `responseSchema`. The example files `examples/<endpoint>.valid.json` and `.invalid.json` hold `{ "request": [...], "response": [...] }`, and every exported schema must have at least one valid and one invalid example. Part 1 defines the contracts that SPEC.md already fixes: `contracts/errors.ts` (codes and statuses, checked against SPEC.md section 5.3 by `scripts/check-docs.mjs`), `contracts/service-wide/health` and `error-body`, and `contracts/trust/` for `POST /v1/text/score`, `POST /v1/orders/score` and `GET /v1/models`. The folder is `service-wide` because `common` is a banned name (NF-ARC-02). Each other service adds its contracts in its own Part, provider first (SPEC.md section 19.4). The pydantic mirror of the trust contracts is `contracts/trust/trust_models.py` (strict, `extra="forbid"`) and trust imports it in Part 5. The Python test packages are pinned in `contracts/requirements.txt` (pydantic 2.14.4 and pytest 9.2.0 from D-15, with their dependencies, each published at least 7 days before 2026-12-20). Bounds that SPEC.md does not state were chosen here and are Not verified against the later Part 5 and Part 8 designs: `order_total_cents` 0 to 100000000 (10 lines times quantity 10 times the 1000000 price cap), `account_age_days` 0 to 36500, `orders_last_24h` 0 to 1000, `country_changed` 0 or 1, check name 1 to 40 characters. Parts 5 and 8 change them in `contracts/` first if their designs differ.
+Options: define only errors now; define every endpoint now; define what SPEC.md fixes.
+Why: NF-CON-01 needs examples that both zod and pydantic parse, and only the trust endpoints are fully described before their Parts. Defining the other services now would invent shapes.
+Higher priority lost: none.
+
+### D-51 Extra check files and heuristics (Part 1, batch 1.1)
+Decided: `scripts/check-workflows.mjs` (workflow rules, first rule NF-AUT-03) and `scripts/install-scripts.json` (install scripts with a reason, NF-LIC-03) were added to the script list of the Part 1 design, because a rule about workflow files needs a script that reads them. `scripts/check-docs.mjs` also holds the feature file tag check (D-14) and the error code comparison (NF-DOC-02). Two heuristics are written as code and are deliberately simple: the conformance claim check reads sentences that name WCAG and say complies, conforms or meets without a negation, and skips `tests/` and sentences that mention a fixture; the autonomy check reads prose sentences (not table rows) that wait for approval. `scripts/check-workflows.mjs` forbids the words `git push`, `git merge`, `gh pr merge`, force options and merge API calls in every workflow and script, not only pushes to main, because no workflow or script needs any of them. The ticked batches in SPEC.md decide which test folders must exist (NF-TST-01).
+Options: a stricter parser for sentences; looser rules; fewer files.
+Why: a false negative on a rule about honesty or merging is worse than a false positive that a reviewer can read and fix. Security first.
+Higher priority lost: none.
 
 ## 6. Carry-over rules table (D-29)
 

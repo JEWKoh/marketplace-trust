@@ -6,7 +6,7 @@ import {
   evaluateLicence,
   parseExceptions,
 } from "../../scripts/licence-audit.mjs";
-import { readRepoFile } from "../helpers/repo-root";
+import { readRepoFile } from "../helpers/repo-root.js";
 
 interface LockEntry {
   version: string;
@@ -67,7 +67,7 @@ describe("licence audit (NF-LIC-01)", () => {
     const ids = exceptions.map((e: { id: string }) => e.id);
     expect(ids).toEqual(["X-01", "X-02", "X-03", "X-04", "X-05", "X-06", "X-07", "X-08"]);
     const lightning = exceptions.find((e: { id: string }) => e.id === "X-02");
-    expect(lightning.patterns).toContain("lightningcss-*");
+    expect(lightning?.patterns).toContain("lightningcss-*");
   });
 });
 

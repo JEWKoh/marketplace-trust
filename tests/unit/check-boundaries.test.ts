@@ -15,8 +15,8 @@ import {
   checkTsconfigStrict,
   doneBatchesFromSpec,
 } from "../../scripts/check-boundaries.mjs";
-import { readRepoFile, repoRoot } from "../helpers/repo-root";
-import { makeTree, removeTrees } from "../helpers/temp-tree";
+import { readRepoFile, repoRoot } from "../helpers/repo-root.js";
+import { makeTree, removeTrees } from "../helpers/temp-tree.js";
 
 afterEach(removeTrees);
 
@@ -181,7 +181,7 @@ describe("configuration and dynamic code (NF-SEC-13, NF-SEC-14)", () => {
 });
 
 describe("repository run", () => {
-  it("the real repository passes every boundary check that applies today", () => {
+  it("NF-ARC-01 the real repository passes every boundary check that applies today", () => {
     const result = checkRepository(repoRoot);
     expect(result.failures).toEqual([]);
   });

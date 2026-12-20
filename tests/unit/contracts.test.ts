@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { ZodType } from "zod";
-import { repoRoot } from "../helpers/repo-root";
+import { repoRoot } from "../helpers/repo-root.js";
 
 // Layout (SPEC.md section 5.1): contracts/<service>/<endpoint>.schema.ts exports requestSchema
 // and/or responseSchema. contracts/<service>/examples/<endpoint>.valid.json and .invalid.json

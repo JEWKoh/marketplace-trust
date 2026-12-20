@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkPairs, checkUiux, contrastRatio } from "../../scripts/contrast-check.mjs";
-import { readRepoFile } from "../helpers/repo-root";
+import { readRepoFile } from "../helpers/repo-root.js";
 
 describe("contrast check (NF-A11Y-01)", () => {
   it("T-A11Y-001 every pair in UIUX.md meets its ratio", () => {

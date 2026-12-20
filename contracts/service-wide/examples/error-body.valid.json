@@ -1,0 +1,18 @@
+{
+  "response": [
+    {
+      "error": {
+        "code": "E_VALIDATION",
+        "message": "The request is not valid.",
+        "requestId": "3f0c1d52-8a4e-4c1b-9d0e-5b7a2c9e1f64"
+      }
+    },
+    {
+      "error": {
+        "code": "E_RATE_LIMIT",
+        "message": "Too many requests. Try again later.",
+        "requestId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+      }
+    }
+  ]
+}

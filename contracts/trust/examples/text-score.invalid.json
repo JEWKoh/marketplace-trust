@@ -1,0 +1,21 @@
+{
+  "request": [
+    {},
+    { "context": "listing" },
+    { "context": "listing", "text": "" },
+    { "context": "listing", "text": "ok", "extra": 1 },
+    { "context": "profile", "text": "ok" },
+    { "context": "review", "text": "ok", "stars": 6 },
+    { "context": "review", "text": "ok", "stars": 0 },
+    { "context": "review", "text": "ok", "stars": 4.5 }
+  ],
+  "response": [
+    {},
+    { "checks": [], "decision": "maybe", "reason": "none", "queuePriority": null },
+    { "checks": [], "decision": "allow", "reason": "E_INTERNAL", "queuePriority": null },
+    { "checks": [{ "name": "spam", "score": 1.5, "decision": "block", "reason": "spam_model" }], "decision": "block", "reason": "spam_model", "queuePriority": null },
+    { "checks": [], "decision": "allow", "reason": "none", "queuePriority": "high" },
+    { "checks": [], "decision": "allow", "reason": "none", "queuePriority": null, "debug": true },
+    { "checks": [], "decision": "allow", "reason": "none" }
+  ]
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkReadmeProof } from "../../scripts/check-readme-proof.mjs";
-import { readRepoFile } from "../helpers/repo-root";
+import { readRepoFile } from "../helpers/repo-root.js";
 
 const withProof = (proof: string): string => `# Title\n\nIntro with 12 services.\n\n## Proof\n\n${proof}\n\n## Next\n\nText.\n`;
 

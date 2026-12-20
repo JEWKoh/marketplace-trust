@@ -58,8 +58,8 @@ Old batch numbers (before the re-plan) map to the new ones as follows, so older 
 Service: platform. Depends on: none.
 Covers: NF-TST-01, NF-TST-02, NF-CON-01, NF-COD-02, NF-A11Y-01, NF-LIC-01, NF-LIC-03, NF-DOC-01..NF-DOC-03, NF-PRC-01, NF-ARC-01, NF-ARC-02, NF-AUT-01..NF-AUT-03, NF-SEC-13, NF-SEC-14, NF-A11Y-08, NF-DOC-06
 
-- [ ] K-1.1.1 test (platform): Feature file and failing tests for the repository skeleton, contracts and check scripts.
-- [ ] K-1.1.2 feat (platform): Implement the repository skeleton, contracts and check scripts so that the tests pass.
+- [x] K-1.1.1 test (platform): Feature file and failing tests for the repository skeleton, contracts and check scripts.
+- [x] K-1.1.2 feat (platform): Implement the repository skeleton, contracts and check scripts so that the tests pass.
 
 #### Batch 1.2: CI workflows, PostgreSQL schemas and roles
 
@@ -1175,10 +1175,11 @@ FRAMEWORK.md SPEC.md UIUX.md DECISIONS.md PROGRESS.md README.md DATA.md NOTICE.m
 .kiro/specs/part-<N>-<service>/ requirements.md, design.md, tasks.md (part-1-platform, part-2-identity, part-3-catalog, part-4-orders, part-5-trust, part-6-community, part-7-moderation, part-8-fraud, part-9-proof)
 .github/workflows/              ci.yml, train.yml, e2e.yml
 contracts/                      zod schemas, examples, errors.ts (shared code, D-35)
-scripts/                        audit, check and contrast scripts (plain Node, with fixture tests)
+scripts/                        audit, check and contrast scripts (plain Node, with fixture tests), check-workflows.mjs, install-scripts.json
 db/                             setup.sql
 docs/proof/                     committed later by the owner
-tests/e2e/ tests/integration/ tests/features/
+tests/e2e/ tests/integration/ tests/features/ tests/unit/ tests/helpers/   (platform fixture tests and shared test helpers)
+package.json, package-lock.json   (root package for scripts, contracts and platform tests, D-49)
 
 web/                            Next.js, organised by feature
   src/app/                      thin: routes, layouts and page files that only compose features
