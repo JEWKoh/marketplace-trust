@@ -21,20 +21,25 @@ THRESHOLDS: dict[str, dict[str, float]] = {
 }
 
 
-def train_text_model(
-    name: str,
-    train_texts: Sequence[str],
-    train_labels: Sequence[int],
-    test_texts: Sequence[str],
-    seed: int,
-    dataset_files: Sequence[str],
-) -> tuple[dict[str, Any], list[int]]:
-    """Returns the model document and the predicted labels of the test texts."""
+def fit_text_model(
+    name: str, train_texts: Sequence[str], train_labels: Sequence[int], seed: int
+) -> tuple[TfidfVectorizer, LogisticRegression]:
     vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, max_features=MAX_FEATURES[name])  # lowercase, default token pattern, L2 norm
     x_train = vectorizer.fit_transform(train_texts)
     classifier = LogisticRegression(C=1.0, random_state=seed).fit(x_train, list(train_labels))
-    predicted = [int(v) for v in classifier.predict(vectorizer.transform(test_texts))]
-    document: dict[str, Any] = {
+    return vectorizer, classifier
+
+
+def build_document(
+    name: str,
+    vectorizer: TfidfVectorizer,
+    classifier: LogisticRegression,
+    train_size: int,
+    test_size: int,
+    seed: int,
+    dataset_files: Sequence[str],
+) -> dict[str, Any]:
+    return {
         "format_version": FORMAT_VERSION,
         "kind": "text",
         "name": name,
@@ -49,11 +54,25 @@ def train_text_model(
         "thresholds": THRESHOLDS[name],
         "training": {
             "dataset_files": list(dataset_files),
-            "train_size": len(train_texts),
-            "test_size": len(test_texts),
+            "train_size": train_size,
+            "test_size": test_size,
             "seed": seed,
         },
     }
+
+
+def train_text_model(
+    name: str,
+    train_texts: Sequence[str],
+    train_labels: Sequence[int],
+    test_texts: Sequence[str],
+    seed: int,
+    dataset_files: Sequence[str],
+) -> tuple[dict[str, Any], list[int]]:
+    """Returns the model document and the predicted labels of the test texts."""
+    vectorizer, classifier = fit_text_model(name, train_texts, train_labels, seed)
+    predicted = [int(v) for v in classifier.predict(vectorizer.transform(test_texts))]
+    document = build_document(name, vectorizer, classifier, len(train_texts), len(test_texts), seed, dataset_files)
     return document, predicted
 
 

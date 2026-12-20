@@ -1,7 +1,8 @@
 # Training workflow (NF-CI-03, design.md 2.5). Started by hand. The train job commits and pushes nothing.
 # Only the job publish-models (input publish_models, off by default) may write: it pushes to a new branch models-<run id>, never to main (D-70).
 # Downloads the datasets to the runner temp folder, checks every file against DATA.md section 8, trains with seed 42,
-# and uploads metrics.json and the model files as artifacts. Actions are pinned to full commit SHAs (DECISIONS.md 2.3).
+# checks that the plain evaluation of every exported model matches scikit-learn on its test rows (parity, fails the run above 0.000001),
+# and uploads metrics.json, parity.json and the model files as artifacts. Actions are pinned to full commit SHAs (DECISIONS.md 2.3).
 # The pinned training packages need Python 3.12 (D-15). The train job has run once; publish-models has never run.
 name: train
 
@@ -34,7 +35,7 @@ jobs:
         run: python -m pip install -r trust/requirements.txt
       - name: Run the pipeline tests on fixture data
         run: python -m pytest trust/tests
-      - name: Download, check, train and write metrics.json
+      - name: Download, check, train, write metrics.json and check parity
         working-directory: trust
         env:
           RECORD: ${{ inputs.record_checksums }}
@@ -42,6 +43,13 @@ jobs:
           flag=""
           if [ "$RECORD" = "true" ]; then flag="--record-checksums"; fi
           python -m training.run --work-dir "$RUNNER_TEMP/trust-work" --out-dir "$RUNNER_TEMP/trust-out" $flag
+      - name: Upload parity.json
+        if: ${{ !cancelled() && !inputs.record_checksums }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity
+          path: ${{ runner.temp }}/trust-out/parity.json
+          if-no-files-found: warn
       - name: Upload metrics.json
         if: ${{ !inputs.record_checksums }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
