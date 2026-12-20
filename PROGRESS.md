@@ -5,7 +5,7 @@ Replace lines, never append. 25 lines or fewer (NF-DOC-03, NF-DOC-06).
 Last completed Part: none fully. Part 1 (platform) is built; K-1.1.x, K-1.4.1 and K-1.4.2 are ticked.
 Branch: `part-1-platform`. Pull request: #2 (https://github.com/JEWKoh/marketplace-trust/pull/2), open into `main`.
 
-Next step: start the next session with the senior review of the Part 1 pull request (batch 2.1), then Part 2 batch 2.2.
+Next step: Part 2 batch 2.2 (identity service tests, K-2.2.1). Batch 2.1 review is done: no Critical or Required findings, so no code changed.
 
 Open problems:
 - K-1.2.1, K-1.2.2: `tests/integration/db-roles.test.ts` (T-DAT-001, T-DAT-002) needs PostgreSQL and psql. Only GitHub Actions can run it. `db/setup.sql` was parsed, never executed.
@@ -17,4 +17,9 @@ Open problems:
 
 Last verified (sandbox): root 86 vitest pass, 4 db-roles tests fail by design without a database; 11 pytest, tsc and `npm run check` pass.
 Web: 86 tests, typecheck, lint and build pass. npm audit root and web: 0 vulnerabilities. pip-audit contracts: none known. No package upgraded.
-No findings from a review yet (the first is batch 2.1).
+Part 1 review (batch 2.1), unfixed, all Optional or Nit:
+- Optional: `web/src/server/clients/service-call.ts:56` forwards the cookie without the 4096 character cap (SPEC.md s4); add it in K-2.3.2, where the cookie is first used.
+- Optional: `service-call.ts:69` reads the whole response body with no size cap.
+- Optional: `web/src/server/http.ts:20-37` checks Origin but not the 16384 byte body size first (SPEC.md check order); add with the first route handler in Part 2 web.
+- Nit: `web/src/server/config/web.ts:6` throws on an invalid WEB_ORIGIN; the error is not an error body.
+- Nit: `web/src/features/account/components/SignInForm.tsx:17` has no 128 character password cap; Part 2 sign-up form owns it.
