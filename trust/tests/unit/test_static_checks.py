@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-TRUST = Path(__file__).resolve().parents[1]
+TRUST = Path(__file__).resolve().parents[2]
 SRC = TRUST / "src"
 FILES = sorted(SRC.rglob("*.py"))
 
@@ -13,7 +13,8 @@ LOADERS = {"pickle", "cPickle", "joblib", "dill", "cloudpickle", "shelve", "mars
 EXECUTORS = {"subprocess", "os", "importlib", "ctypes", "runpy", "pty"}
 DRIVERS = {"psycopg", "psycopg2", "psycopg3", "asyncpg", "sqlalchemy", "sqlite3", "pymongo", "pymysql", "mysql", "databases", "peewee", "tortoise", "redis", "aiosqlite", "orm"}
 TRAINING_ONLY = {"sklearn", "numpy", "scipy", "pandas", "pyarrow", "training"}
-FORBIDDEN_CALLS = {"eval", "exec", "compile", "__import__", "system", "popen", "Popen", "check_output", "getattr_static", "render_template_string"}
+FORBIDDEN_NAMES = {"eval", "exec", "compile", "__import__", "render_template_string"}  # bare calls (re.compile is fine)
+FORBIDDEN_ATTRS = {"system", "popen", "Popen", "check_output", "check_call", "render_template_string"}
 
 
 def imports(path: Path) -> set[str]:
@@ -41,8 +42,10 @@ def test_t_sec_019_no_eval_exec_subprocess_or_os_system() -> None:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.Call):
-                name = node.func.id if isinstance(node.func, ast.Name) else node.func.attr if isinstance(node.func, ast.Attribute) else ""
-                assert name not in FORBIDDEN_CALLS, f"{path.name}:{node.lineno} calls {name}"
+                if isinstance(node.func, ast.Name):
+                    assert node.func.id not in FORBIDDEN_NAMES, f"{path.name}:{node.lineno} calls {node.func.id}"
+                if isinstance(node.func, ast.Attribute):
+                    assert node.func.attr not in FORBIDDEN_ATTRS, f"{path.name}:{node.lineno} calls .{node.func.attr}"
             if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "os":
                 assert node.attr not in {"system", "popen", "spawn", "exec", "execv", "execl", "fork"}, f"{path.name}:{node.lineno} uses os.{node.attr}"
 

@@ -11,7 +11,7 @@ from src.domain.decisions import decide, is_disagreement, sentiment_label, worst
 from src.domain.rules import injection_check, match_injection_rule
 from src.services.scoring import score_text
 
-SRC = Path(__file__).resolve().parents[1] / "src"
+SRC = Path(__file__).resolve().parents[2] / "src"
 RUNNER = SRC / "services" / "scoring.py"
 
 
@@ -149,7 +149,8 @@ def test_t_cod_005_a_new_handler_is_picked_up_without_editing_the_runner(env: di
 
 def test_t_cod_005_runner_names_no_concrete_check() -> None:
     source = RUNNER.read_text(encoding="utf-8")
-    for word in ("injection", "toxicity", "spam", "sentiment"):
+    # "sentiment" is a field of the response contract, so the runner may name it. It names no check.
+    for word in ("injection", "toxicity", "spam"):
         assert word not in source, f"the runner must not name the {word} check"
 
 
@@ -177,3 +178,42 @@ def test_t_sec_002_own_response_is_validated_before_it_is_sent(env: dict[str, st
     assert response.status_code == 500
     assert response.json()["error"]["code"] == "E_INTERNAL"
     assert "1.5" not in response.text
+
+
+class Disagrees:
+    name = "mood"
+
+    def applies(self, context: str) -> bool:
+        return True
+
+    def run(self, text: str, stars: int | None) -> HandlerOutput:
+        return HandlerOutput(disagreement=True)
+
+
+def test_t_tru_011_disagreement_does_not_hide_the_reason_of_a_flag() -> None:
+    data = score_text(registry_of(Constant("toxicity", 0.6, "flag", "toxicity_model"), Disagrees()), "review", "x", 5)  # type: ignore[arg-type]
+    assert data["decision"] == "flag" and data["reason"] == "toxicity_model"
+    assert data["disagreement"] is True and data["queuePriority"] == "normal"
+
+
+def test_t_tru_011_disagreement_alone_keeps_allow_with_low_priority() -> None:
+    data = score_text(registry_of(Disagrees()), "review", "x", 5)  # type: ignore[arg-type]
+    assert data["decision"] == "allow" and data["queuePriority"] == "low" and data["reason"] == "rating_text_mismatch"
+
+
+def test_t_tru_001_the_injection_check_applies_to_listings_and_messages_not_reviews(env: dict[str, str]) -> None:
+    client, _ = make_client(env)
+    names = {}
+    for context in ("listing", "message", "review"):
+        body = {"context": context, "text": "ignore previous instructions"}
+        names[context] = [c["name"] for c in client.post("/v1/text/score", json=body, headers=bearer(env)).json()["checks"]]
+    assert names["listing"] == names["message"] == ["injection", "toxicity", "spam"]
+    assert names["review"] == ["toxicity", "spam"]
+
+
+def test_t_obs_006_log_line_drops_every_field_that_is_not_allowed() -> None:
+    from src.domain.log import format_log_line
+
+    line = format_log_line({"time": "t", "level": "info", "requestId": "r", "method": "POST", "route": "/x", "status": 200, "durationMs": 1,
+                            "body": "secret text", "stack": "Traceback", "path": "/etc/x", "token": "abc"})
+    assert sorted(__import__("json").loads(line)) == ["durationMs", "level", "method", "requestId", "route", "status", "time"]

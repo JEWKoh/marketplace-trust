@@ -263,8 +263,8 @@ Covers: F-TRU-10, NF-CI-03, NF-ML-01
 Service: trust. Depends on: 5.2.
 Covers: F-TRU-01..F-TRU-06, F-TRU-08, F-TRU-09, NF-SEC-01, NF-SEC-03..NF-SEC-05, NF-SEC-10, NF-DAT-04, NF-COD-01, NF-COD-04, NF-OBS-01..NF-OBS-03, NF-ZT-01..NF-ZT-04, NF-ZT-06, NF-SEC-15, NF-SEC-17
 
-- [ ] K-5.3.1 test (trust): Feature file and failing tests for the text scoring API and the plain model evaluation.
-- [ ] K-5.3.2 feat (trust): Implement the text scoring API and the plain model evaluation so that the tests pass.
+- [x] K-5.3.1 test (trust): Feature file and failing tests for the text scoring API and the plain model evaluation.
+- [x] K-5.3.2 feat (trust): Implement the text scoring API and the plain model evaluation so that the tests pass.
 
 #### Batch 5.4: Injection red-team list and report
 
