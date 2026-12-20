@@ -1,0 +1,31 @@
+{
+  "name": "marketplace-trust-platform",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Repository-level checks, contracts and database setup for marketplace-trust",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:python": "python -m pytest tests/unit",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:contrast": "node scripts/contrast-check.mjs",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "check:licences": "node scripts/licence-audit.mjs ."
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
