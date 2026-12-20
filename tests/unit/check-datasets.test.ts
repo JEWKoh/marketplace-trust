@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkActionsPinned, checkNoMergeOrPush, checkNoSecretsOrDeploy, checkPermissions } from "../../scripts/check-workflows.mjs";
-import { EXPECTED, compareDataset, formatTable, parseHfPayloads, parseUciPayload, runComparison } from "../../scripts/check-datasets.mjs";
+import { EXPECTED, compareDataset, describeLicenceKeys, formatTable, parseHfPayloads, parseUciPayload, runComparison } from "../../scripts/check-datasets.mjs";
 import { readRepoFile } from "../helpers/repo-root.js";
 
 const injections = EXPECTED.find((d: { id: string }) => d.id === "deepset/prompt-injections");
@@ -76,5 +76,60 @@ describe("dataset re-check (START step 4, DATA.md)", () => {
     expect(checkPermissions(files).ok).toBe(true);
     expect(checkNoSecretsOrDeploy(files).ok).toBe(true);
     expect(checkNoMergeOrPush(files).ok).toBe(true);
+  });
+});
+
+describe("licence shapes of the live responses (K-5.2.1)", () => {
+  const size = { size: { splits: [{ split: "train", num_rows: 10 }] } };
+
+  it("T-TRU-096 (a) a Hugging Face cardData.license string is the licence", () => {
+    expect(parseHfPayloads({ cardData: { license: "apache-2.0" } }, size).license).toBe("apache-2.0");
+  });
+
+  it("T-TRU-096 (b) a one-entry cardData.license array uses its entry, several entries are all reported", () => {
+    expect(parseHfPayloads({ cardData: { license: ["apache-2.0"] } }, size).license).toBe("apache-2.0");
+    const many = parseHfPayloads({ cardData: { license: ["apache-2.0", "mit"] } }, size).license;
+    expect(many).toContain("apache-2.0");
+    expect(many).toContain("mit");
+    expect(compareDataset(injections, { ...good, license: many }).ok).toBe(false);
+    expect(parseHfPayloads({ cardData: { license: [] } }, size).license).toBeNull();
+  });
+
+  it("T-TRU-096 (c) a missing cardData.license falls back to the license: tag", () => {
+    const card = { cardData: {}, tags: ["task_categories:text-classification", "license:apache-2.0", "size_categories:n<1K"] };
+    expect(parseHfPayloads(card, size).license).toBe("apache-2.0");
+    expect(parseHfPayloads({ tags: ["language:en"] }, size).license).toBeNull();
+  });
+
+  it("T-TRU-096 (d) a UCI data.license string is the licence", () => {
+    expect(parseUciPayload({ data: { num_instances: 5574, license: "CC BY 4.0" } }).license).toBe("CC BY 4.0");
+  });
+
+  it("T-TRU-096 (e) a UCI licence object uses its name or title string", () => {
+    expect(parseUciPayload({ data: { license: { name: "CC BY 4.0" } } }).license).toBe("CC BY 4.0");
+    expect(parseUciPayload({ data: { license: { title: "CC BY 4.0" } } }).license).toBe("CC BY 4.0");
+    expect(parseUciPayload({ data: { license: { url: "x" } } }).license).toBeNull();
+  });
+
+  it("T-TRU-096 (f) a UCI payload with no licence gives null and stays a difference", () => {
+    const parsed = parseUciPayload({ data: { num_instances: 5574 } });
+    expect(parsed.license).toBeNull();
+    expect(compareDataset(EXPECTED[3], { ...parsed, urlStatus: 200 }).ok).toBe(false);
+  });
+
+  it("T-TRU-096 a parsed licence is still compared strictly", () => {
+    const parsed = parseHfPayloads({ cardData: { license: ["mit"] } }, size);
+    expect(compareDataset(injections, { ...good, license: parsed.license }).ok).toBe(false);
+  });
+
+  it("T-TRU-096 the diagnostic lists top-level key names and licence-like keys only", () => {
+    const line = describeLicenceKeys({ id: "secret-id", cardData: { licence_info: "odd", other: "hidden" }, ccBy: 1 });
+    expect(line).toContain("id");
+    expect(line).toContain("cardData");
+    expect(line).toContain("cardData.licence_info");
+    expect(line).toContain("odd");
+    expect(line).toContain("ccBy");
+    expect(line).not.toContain("secret-id");
+    expect(line).not.toContain("hidden");
   });
 });
