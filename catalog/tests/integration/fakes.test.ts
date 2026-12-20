@@ -48,7 +48,7 @@ describe("a bad answer from the scorer keeps the listing held (NF-ZT-05)", () =>
     }
   });
 
-  it("T-ZT-010: [catalog] an edit whose scoring fails is held as well and a later good edit publishes it", async () => {
+  it("T-ZT-010: [catalog] an edit whose scoring fails is held as well and a later edit is refused until moderation or the resend decides", async () => {
     let fail = false;
     const scorer: Scorer = { score: async () => (fail ? Promise.reject(new Error("down")) : { status: "published", holdReason: null }) };
     const t = buildTestApp({ scorer });
@@ -60,6 +60,7 @@ describe("a bad answer from the scorer keeps the listing held (NF-ZT-05)", () =>
     expect((await call(t, "get", "/v1/listings?feed=home")).body.items).toEqual([]);
     fail = false;
     const again = await call(t, "patch", `/v1/listings/${made.id}`, { cookie: seller.cookie, body: { title: "Edited again" } });
-    expect(again.body).toMatchObject({ status: "published", holdReason: null });
+    expect(again.status).toBe(409);
+    expect(t.store.rows[0]).toMatchObject({ status: "held", holdReason: "trust_unavailable", title: "Edited" });
   });
 });

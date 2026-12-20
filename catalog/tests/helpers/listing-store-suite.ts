@@ -69,9 +69,10 @@ export function listingStoreSuite(name: string, open: () => Promise<StoreUnderTe
       expect((await listings.searchPublished({ sort: "newest", page: 1, pageSize: 12, text: "%" })).items.map((r) => r.id)).toEqual([newId(103)]);
       expect((await listings.searchPublished({ sort: "newest", page: 1, pageSize: 12, text: "_" })).items.map((r) => r.id)).toEqual([newId(103)]);
       expect((await listings.searchPublished({ sort: "newest", page: 1, pageSize: 12, text: "\\" })).total).toBe(0);
-      const revised = await listings.revise(newId(101), { title: "Revised", pictureKey: "teapot", categorySlug: "stationery" });
+      const revised = await listings.revise(newId(101), { title: "Revised", pictureKey: "teapot", categorySlug: "stationery" }, "published");
       expect(revised).toMatchObject({ title: "Revised", pictureKey: "teapot", categorySlug: "stationery", categoryName: "Stationery", status: "pending", holdReason: null });
-      expect(await listings.revise(newId(999), { title: "x" })).toBeNull();
+      expect(await listings.revise(newId(999), { title: "x" }, "published")).toBeNull();
+      expect(await listings.revise(newId(102), { title: "x" }, "blocked")).toBeNull();
       const archived = await listings.archive(newId(102));
       expect(archived?.archived).toBe(true);
       expect(await listings.archive(newId(999))).toBeNull();

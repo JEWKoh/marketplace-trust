@@ -276,10 +276,30 @@ describe("edit and archive (F-CAT-05)", () => {
     expect(t.scorerCalls).toHaveLength(2);
     expect(t.scorerCalls[1]).toEqual({ title: "HOLD edited", description: "HOLD" });
     const back = await call(t, "patch", `/v1/listings/${made.id}`, { cookie: seller.cookie, body: { title: "Fine again" } });
-    expect(back.body).toMatchObject({ status: "published", holdReason: null, description: "HOLD" });
+    expect(back.status).toBe(409);
+    expect(t.store.rows[0]).toMatchObject({ status: "held", title: "HOLD edited" });
     const empty = await call(t, "patch", `/v1/listings/${made.id}`, { cookie: seller.cookie, body: {} });
     expect(empty.status).toBe(400);
-    expect(t.scorerCalls).toHaveLength(3);
+    expect(t.scorerCalls).toHaveLength(2);
+  });
+
+  it("T-CAT-019: [catalog] a seller cannot edit a blocked, held or archived listing, so moderation stays in force", async () => {
+    const t = buildTestApp({ scorer: titleScorer });
+    const seller = signedIn(t, "seller");
+    const blocked = await createListing(t, seller, { title: "BLOCK me" });
+    const held = await createListing(t, seller, { title: "HOLD me" });
+    const archived = await createListing(t, seller, { title: "Archive me" });
+    await call(t, "post", `/v1/listings/${archived.id}/archive`, { cookie: seller.cookie });
+    const calls = t.scorerCalls.length;
+    for (const made of [blocked, held, archived]) {
+      const res = await call(t, "patch", `/v1/listings/${made.id}`, { cookie: seller.cookie, body: { title: "Fine now" } });
+      expect(res.status).toBe(409);
+      expect(errorBodySchema.parse(res.body).error.code).toBe("E_CONFLICT");
+    }
+    expect(t.scorerCalls).toHaveLength(calls);
+    expect(t.store.rows.find((r) => r.id === blocked.id)).toMatchObject({ status: "blocked", title: "BLOCK me" });
+    expect(t.store.rows.find((r) => r.id === held.id)).toMatchObject({ status: "held", title: "HOLD me" });
+    expect(t.store.rows.find((r) => r.id === archived.id)).toMatchObject({ status: "published", title: "Archive me" });
   });
 
   it("T-CAT-015: [catalog] an archived listing leaves search, feed and the public seller list", async () => {

@@ -35,9 +35,9 @@ export class MemoryListingRepository implements ListingRepository {
     return row ? { ...row } : null;
   }
 
-  async revise(id: string, patch: ListingPatch): Promise<ListingRecord | null> {
+  async revise(id: string, patch: ListingPatch, from: ItemStatus): Promise<ListingRecord | null> {
     const row = this.rows.find((r) => r.id === id);
-    if (row === undefined) return null;
+    if (row === undefined || row.status !== from) return null;
     Object.assign(row, patch);
     row.categoryName = this.categoryName(row.categorySlug);
     row.status = "pending";
