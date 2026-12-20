@@ -55,7 +55,7 @@ describe("http MarketplaceClient, catalog calls (F-WEB-03..F-WEB-08)", () => {
   it("T-WEB-007 the home feed asks for feed=home with the catalog token and no cookie", async () => {
     const { fetchImpl, seen } = recorder(() => Response.json({ items: [], page: 1, pageSize: 12, total: 0 }));
     expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).getHomeFeed()).toEqual({ kind: "ok", data: { items: [], page: 1, pageSize: 12, total: 0 } });
-    expect(seen[0]?.url.pathname + seen[0]?.url.search).toBe("/v1/listings?feed=home");
+    expect(seen[0]!.url.pathname + seen[0]!.url.search).toBe("/v1/listings?feed=home");
     expect(seen[0]?.headers.get("authorization")).toBe(`Bearer ${"t".repeat(32)}`);
     expect(seen[0]?.headers.has("x-user-cookie")).toBe(false);
   });
@@ -79,7 +79,7 @@ describe("http MarketplaceClient, catalog calls (F-WEB-03..F-WEB-08)", () => {
   it("F-WEB-06 the seller listing call uses the seller path and a page", async () => {
     const { fetchImpl, seen } = recorder(() => Response.json({ items: [], page: 3, pageSize: 12, total: 0 }));
     await createHttpMarketplaceClient({ fetchImpl, env: urls }).getSellerListings("u1Qk3", 3);
-    expect(seen[0]?.url.pathname + seen[0]?.url.search).toBe("/v1/sellers/u1Qk3/listings?page=3");
+    expect(seen[0]!.url.pathname + seen[0]!.url.search).toBe("/v1/sellers/u1Qk3/listings?page=3");
   });
 
   it("F-WEB-08 own listings need the cookie, and create, update and archive send it", async () => {

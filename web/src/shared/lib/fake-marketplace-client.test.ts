@@ -34,7 +34,7 @@ describe("FakeMarketplaceClient", () => {
     expect((await client.getListing(held.id)).kind).toBe("error");
     expect((await client.getListing(held.id, fakeSessionCookie(held.sellerId))).kind).toBe("ok");
     const own = await client.getOwnListings(fakeSessionCookie(held.sellerId), 1);
-    expect(own.kind === "ok" && own.data.items.map((item) => item.status)).toEqual(["held"]);
+    expect(own.kind === "ok" && own.data.items.map((item) => item.status)).toEqual(["published", "held"]);
     expect(await client.getOwnListings("", 1)).toMatchObject({ kind: "error", error: { code: "E_UNAUTHENTICATED" } });
   });
 

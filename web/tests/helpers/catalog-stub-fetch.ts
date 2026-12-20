@@ -12,7 +12,8 @@ export function catalogStubFetch(seen: { url: URL; init?: RequestInit }[] = []):
     if (url.pathname === "/v1/categories") return Response.json({ categories: fakeCategories });
     if (url.pathname === "/v1/pictures") return Response.json({ pictures: fakePictures });
     if (url.pathname === "/v1/listings" && url.searchParams.get("feed") === "home") {
-      return Response.json({ items: fakeListings.slice(0, 8), page: 1, pageSize: 12, total: 8 });
+      const items = fakeListings.slice(0, 8).map(({ id, title, priceCents, pictureKey, categorySlug, sellerId, sellerName, createdAt }) => ({ id, title, priceCents, pictureKey, categorySlug, sellerId, sellerName, createdAt }));
+      return Response.json({ items, page: 1, pageSize: 12, total: 8 });
     }
     const one = /^\/v1\/listings\/([^/]+)$/.exec(url.pathname);
     if (one !== null) {

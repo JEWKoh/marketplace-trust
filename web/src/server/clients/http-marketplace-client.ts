@@ -1,5 +1,11 @@
+import { responseSchema as categoriesSchema } from "../../../../contracts/catalog/categories.schema";
+import { responseSchema as listingByIdSchema } from "../../../../contracts/catalog/listing-by-id.schema";
+import { responseSchema as listingsSearchSchema } from "../../../../contracts/catalog/listings-search.schema";
+import { responseSchema as meListingsSchema } from "../../../../contracts/catalog/me-listings.schema";
+import { responseSchema as picturesSchema } from "../../../../contracts/catalog/pictures.schema";
+import { responseSchema as sellerListingsSchema } from "../../../../contracts/catalog/seller-listings.schema";
 import { responseSchema as healthSchema } from "../../../../contracts/service-wide/health.schema";
-import type { ClientResult, MarketplaceClient, ServiceHealth, ServiceName } from "../../shared/lib/marketplace-client";
+import type { ClientResult, MarketplaceClient, SearchQuery, ServiceHealth, ServiceName } from "../../shared/lib/marketplace-client";
 import type { Env } from "../config/web";
 import { callService } from "./service-call";
 
@@ -7,11 +13,34 @@ export { healthSchema };
 
 type ClientOptions = { fetchImpl?: typeof fetch; env?: Env };
 
+/** A path with a query string. Only fields that are set are sent, and every value is encoded. */
+function withQuery(path: string, fields: Record<string, string | number | undefined>): string {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(fields)) if (value !== undefined) query.set(name, String(value));
+  const text = query.toString();
+  return text === "" ? path : `${path}?${text}`;
+}
+
 /** The real MarketplaceClient. Server code only: it reads tokens from the environment. */
 export function createHttpMarketplaceClient(options: ClientOptions = {}): MarketplaceClient {
+  const base = { service: "catalog", fetchImpl: options.fetchImpl, env: options.env } as const;
   return {
     getServiceHealth(service: ServiceName): Promise<ClientResult<ServiceHealth>> {
       return callService({ service, path: "/health", schema: healthSchema, withToken: false, fetchImpl: options.fetchImpl, env: options.env });
     },
+    getCategories: () => callService({ ...base, path: "/v1/categories", schema: categoriesSchema }),
+    getPictures: () => callService({ ...base, path: "/v1/pictures", schema: picturesSchema }),
+    getHomeFeed: () => callService({ ...base, path: withQuery("/v1/listings", { feed: "home" }), schema: listingsSearchSchema }),
+    searchListings: (query: SearchQuery) => callService({ ...base, path: withQuery("/v1/listings", { ...query }), schema: listingsSearchSchema }),
+    getListing: (id, cookie) => callService({ ...base, path: `/v1/listings/${encodeURIComponent(id)}`, schema: listingByIdSchema, cookie }),
+    getSellerListings: (sellerId, page) =>
+      callService({ ...base, path: withQuery(`/v1/sellers/${encodeURIComponent(sellerId)}/listings`, { page }), schema: sellerListingsSchema }),
+    getOwnListings: (cookie, page) => callService({ ...base, path: withQuery("/v1/me/listings", { page }), schema: meListingsSchema, cookie }),
+    createListing: (cookie, input, context) =>
+      callService({ ...base, method: "POST", path: "/v1/listings", body: input, schema: listingByIdSchema, cookie, clientIp: context?.clientIp }),
+    updateListing: (cookie, id, patch, context) =>
+      callService({ ...base, method: "PATCH", path: `/v1/listings/${encodeURIComponent(id)}`, body: patch, schema: listingByIdSchema, cookie, clientIp: context?.clientIp }),
+    archiveListing: (cookie, id, context) =>
+      callService({ ...base, method: "POST", path: `/v1/listings/${encodeURIComponent(id)}/archive`, body: {}, schema: listingByIdSchema, cookie, clientIp: context?.clientIp }),
   };
 }

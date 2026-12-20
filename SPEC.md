@@ -169,8 +169,8 @@ Covers: F-CAT-01..F-CAT-08, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06,
 Service: web. Depends on: 3.2.
 Covers: F-WEB-03..F-WEB-08, F-WEB-21, NF-ST-05
 
-- [ ] K-3.3.1 test (web): Feature file and failing tests for the home, search, product, seller profile, sell and dashboard pages.
-- [ ] K-3.3.2 feat (web): Implement the home, search, product, seller profile, sell and dashboard pages so that the tests pass.
+- [x] K-3.3.1 test (web): Feature file and failing tests for the home, search, product, seller profile, sell and dashboard pages.
+- [x] K-3.3.2 feat (web): Implement the home, search, product, seller profile, sell and dashboard pages so that the tests pass.
 
 #### Batch 3.4: Part 3 coverage and scan report
 
