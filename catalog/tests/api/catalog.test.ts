@@ -283,7 +283,7 @@ describe("edit and archive (F-CAT-05)", () => {
     expect(t.scorerCalls).toHaveLength(2);
   });
 
-  it("T-CAT-019: [catalog] a seller cannot edit a blocked, held or archived listing, so moderation stays in force", async () => {
+  it("T-CAT-031: [catalog] a seller cannot edit a blocked, held or archived listing, so moderation stays in force", async () => {
     const t = buildTestApp({ scorer: titleScorer });
     const seller = signedIn(t, "seller");
     const blocked = await createListing(t, seller, { title: "BLOCK me" });

@@ -90,7 +90,7 @@ Feature: Catalog service, categories, listings, search and seed data
     When the owner changes the description
     Then the scorer is called and the status is set again
 
-  @F-CAT-05 @T-CAT-019
+  @F-CAT-05 @T-CAT-031
   Scenario: Edit of a blocked, held or archived listing is refused
     Given a blocked, a held and an archived listing
     When the owner edits each of them

@@ -160,6 +160,7 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 | T-CAT-013 | API | catalog HTTP API | Unknown picture is refused | status is 400 E_VALIDATION and no row is written | K-3.2.1 |
 | T-CAT-014 | API | catalog HTTP API | Edit triggers a new score | the scorer is called and the status is set again | K-3.2.1 |
 | T-CAT-015 | API | catalog HTTP API | Archived listing leaves search | search no longer returns it | K-3.2.1 |
+| T-CAT-031 | API | catalog HTTP API | Edit of a blocked, held or archived listing is refused | status is 409 E_CONFLICT and nothing changes | K-3.2.1 |
 | T-CAT-016 | API | catalog HTTP API | Other seller cannot edit | status is 403 E_FORBIDDEN | K-3.2.1 |
 | T-CAT-017 | API | catalog HTTP API | Public seller listing | 3 are returned | K-3.2.1 |
 | T-CAT-018 | API | catalog HTTP API | Own listing list shows every status | 4 are returned with statuses | K-3.2.1 |
@@ -198,7 +199,7 @@ Each ID above covers exactly one requirement. This table is the coverage map.
 | F-CAT-02 | T-CAT-004, T-CAT-005, T-CAT-006, T-CAT-007 |
 | F-CAT-03 | T-CAT-008, T-CAT-009, T-CAT-010 |
 | F-CAT-04 | T-CAT-011, T-CAT-012, T-CAT-013 |
-| F-CAT-05 | T-CAT-014, T-CAT-015, T-CAT-016 |
+| F-CAT-05 | T-CAT-014, T-CAT-015, T-CAT-016, T-CAT-031 |
 | F-CAT-06 | T-CAT-017, T-CAT-018 |
 | F-CAT-07 | T-CAT-019, T-CAT-020, T-CAT-021 |
 | F-CAT-08 | T-CAT-022, T-CAT-023, T-CAT-024 |
