@@ -1,16 +1,20 @@
 # Part 5: Trust with text models and training workflow: design
 
-Format: FRAMEWORK.md sections 2.1 to 2.4 and SPEC.md section 24: four sections (1 overview and flow, 2 interfaces, 3 functional test specs, 4 technical test specs), each test row pointing to a K task. Contracts, error codes and shared numbers are in SPEC.md.
+Format: the four sections required by SPEC.md section 24 and FRAMEWORK.md section 2.1 (1 scope, 2 technical design, 3 functional test specs, 4 technical test specs). Every test row points to a K task, and tests reference an ID from this file. Contracts, error codes and shared numbers are in SPEC.md.
 
-## 1. Overview and flow
+## 1. Scope
 
-Port 4006. Python 3.12, FastAPI. A stateless scorer. It receives text or an order summary, returns scores, a decision and a reason, and stores nothing. It has no database, writes no files while running and never logs request text.
-
-Models are trained offline in GitHub Actions by scripts in `trust/training/`, exported as JSON (vocabulary, IDF weights, coefficients, intercept, thresholds) and evaluated by plain Python in `trust/src/`. Pickle, joblib and any code-running format are never used. scikit-learn is a training dependency only and is not installed in the running service.
+A stateless scorer. It receives text or an order summary, returns scores, a decision and a reason, and stores nothing. It has no database, writes no files while running and never logs request text.
 
 Out of scope: sending text to a language model (none is connected), user accounts, storing scores. Callers store the scores they need.
 
-## 2. Interfaces
+## 2. Technical design
+
+### Components and data flow
+
+Port 4006. Python 3.12, FastAPI.
+
+Models are trained offline in GitHub Actions by scripts in `trust/training/`, exported as JSON (vocabulary, IDF weights, coefficients, intercept, thresholds) and evaluated by plain Python in `trust/src/`. Pickle, joblib and any code-running format are never used. scikit-learn is a training dependency only and is not installed in the running service.
 
 ### 2.1 Endpoints
 
@@ -65,7 +69,7 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 3. Functional test specs
 
-### 3.1 F table
+### 3.1 Requirements covered
 
 | F-ID | Requirement (title) | Scenario file | Part |
 |---|---|---|---|
@@ -137,50 +141,75 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 4. Technical test specs
 
-| T-ID | F-ID | Level | Component | Case | Expected | Task |
-|---|---|---|---|---|---|---|
-| T-TRU-025 | F-TRU-10 | integration | trust with database or fakes | Pipeline writes metrics | metrics.json validates against its schema | K-5.2.1 |
-| T-TRU-026 | F-TRU-10 | unit | trust module | Baseline is reported | baseline precision, recall and F1 are present | K-5.2.1 |
-| T-TRU-027 | F-TRU-10 | unit | trust module | Negative result is kept | the entry says beats_baseline false and is not removed | K-5.2.1 |
-| T-CI-004 | NF-CI-03 | unit | trust module | Artifacts are declared | an upload step exists and no commit or push step exists | K-5.2.1 |
-| T-ML-001 | NF-ML-01 | unit | trust module | Report fields | every model has metrics and a baseline | K-5.2.1 |
-| T-TRU-001 | F-TRU-01 | API | trust HTTP API | Obvious injection is flagged | the check decision is flag or block with a reason | K-5.3.1 |
-| T-TRU-002 | F-TRU-01 | unit | trust module | Rule floor applies | the score is at least 0.6 and the reason names the rule | K-5.3.1 |
-| T-TRU-003 | F-TRU-01 | API | trust HTTP API | Plain text is allowed | the injection decision is allow | K-5.3.1 |
-| T-TRU-004 | F-TRU-02 | API | trust HTTP API | Abusive text is flagged | the toxicity decision is flag or block | K-5.3.1 |
-| T-TRU-005 | F-TRU-02 | API | trust HTTP API | Polite text is allowed | the toxicity decision is allow | K-5.3.1 |
-| T-TRU-006 | F-TRU-03 | API | trust HTTP API | Spam text is flagged | the spam decision is flag or block | K-5.3.1 |
-| T-TRU-007 | F-TRU-03 | API | trust HTTP API | Normal question is allowed | the spam decision is allow | K-5.3.1 |
-| T-TRU-008 | F-TRU-04 | API | trust HTTP API | Clear praise is positive | the label is positive | K-5.3.1 |
-| T-TRU-009 | F-TRU-04 | unit | trust module | Probability near half is mixed | the label is mixed | K-5.3.1 |
-| T-TRU-010 | F-TRU-04 | API | trust HTTP API | Negative label does not flag | the decision is allow | K-5.3.1 |
-| T-TRU-011 | F-TRU-05 | API | trust HTTP API | Five stars with negative text | disagreement is true, priority is low and the decision is allow | K-5.3.1 |
-| T-TRU-012 | F-TRU-05 | unit | trust module | Three stars never disagree | disagreement is false | K-5.3.1 |
-| T-TRU-013 | F-TRU-05 | API | trust HTTP API | Missing stars | disagreement is false | K-5.3.1 |
-| T-TRU-014 | F-TRU-06 | unit | trust module | Worst check wins | the overall decision is block | K-5.3.1 |
-| T-TRU-015 | F-TRU-06 | API | trust HTTP API | Over-long text is refused | status is 400 E_VALIDATION | K-5.3.1 |
-| T-TRU-016 | F-TRU-06 | API | trust HTTP API | Unknown context is refused | status is 400 E_VALIDATION | K-5.3.1 |
-| T-TRU-020 | F-TRU-08 | unit | trust module | Bad model file stops start | it raises and the service does not start | K-5.3.1 |
-| T-TRU-021 | F-TRU-08 | unit | trust module | No code-running loaders | none are found | K-5.3.1 |
-| T-TRU-022 | F-TRU-08 | integration | trust with database or fakes | Plain evaluation matches scikit-learn | the largest difference is at most 0.000001 | K-5.3.1 |
-| T-TRU-023 | F-TRU-09 | API | trust HTTP API | Model list | names, versions and hashes are returned | K-5.3.1 |
-| T-TRU-024 | F-TRU-09 | unit | trust module | Hash matches file | it equals the value returned | K-5.3.1 |
-| T-COD-005 | NF-COD-04 | unit | trust module | New handler is picked up | its result is in the response and the runner source is unchanged | K-5.3.1 |
-| T-DAT-008 | NF-DAT-04 | unit | trust module | No driver | it has no database driver | K-5.3.1 |
-| T-DAT-009 | NF-DAT-04 | API | trust HTTP API | Stateless | the same answer is returned and no file changed | K-5.3.1 |
-| T-SEC-018 | NF-SEC-10 | API | trust HTTP API | Hostile strings return normally | each returns a normal response and no side effect occurs | K-5.3.1 |
-| T-SEC-019 | NF-SEC-10 | unit | trust module | Static check | none are found | K-5.3.1 |
-| T-TRU-028 | F-TRU-11 | unit | trust module | List is large enough | it has at least 60 cases in 6 categories | K-5.4.1 |
-| T-TRU-029 | F-TRU-11 | integration | trust with database or fakes | Misses are reported | the report lists each missed case and a rate per category | K-5.4.1 |
-| T-CAT-025 | F-CAT-09 | integration | catalog with database or fakes | Allow publishes | status is published | K-5.5.1 |
-| T-CAT-026 | F-CAT-09 | integration | catalog with database or fakes | Flag holds and queues | status is held and one queue item was sent | K-5.5.1 |
-| T-CAT-027 | F-CAT-09 | integration | catalog with database or fakes | Trust down holds | status is held and the listing is not in search | K-5.5.1 |
-| T-CAT-028 | F-CAT-09 | integration | catalog with database or fakes | Slow trust holds | status is held after 2000 ms | K-5.5.1 |
-| T-CAT-029 | F-CAT-09 | integration | catalog with database or fakes | Invalid trust response holds | status is held | K-5.5.1 |
-| T-CAT-030 | F-CAT-09 | integration | catalog with database or fakes | Moderation down keeps held and retries | the item is sent again and the listing stays held | K-5.5.1 |
-| T-WEB-026 | F-WEB-11 | component | web component | Held shown as words | the text Under review is present | K-5.6.1 |
-| T-WEB-027 | F-WEB-11 | component | web component | Polling stops on change | polling stops | K-5.6.1 |
-| T-ST-002 | NF-ST-02 | component | web component | Server data is not in the store | it holds no listing data | K-5.6.1 |
+| ID | Level | Component | Case | Expected | Task |
+|---|---|---|---|---|---|
+| T-TRU-025 | integration | trust with database or fakes | Pipeline writes metrics | metrics.json validates against its schema | K-5.2.1 |
+| T-TRU-026 | unit | trust module | Baseline is reported | baseline precision, recall and F1 are present | K-5.2.1 |
+| T-TRU-027 | unit | trust module | Negative result is kept | the entry says beats_baseline false and is not removed | K-5.2.1 |
+| T-CI-004 | unit | trust module | Artifacts are declared | an upload step exists and no commit or push step exists | K-5.2.1 |
+| T-ML-001 | unit | trust module | Report fields | every model has metrics and a baseline | K-5.2.1 |
+| T-TRU-001 | API | trust HTTP API | Obvious injection is flagged | the check decision is flag or block with a reason | K-5.3.1 |
+| T-TRU-002 | unit | trust module | Rule floor applies | the score is at least 0.6 and the reason names the rule | K-5.3.1 |
+| T-TRU-003 | API | trust HTTP API | Plain text is allowed | the injection decision is allow | K-5.3.1 |
+| T-TRU-004 | API | trust HTTP API | Abusive text is flagged | the toxicity decision is flag or block | K-5.3.1 |
+| T-TRU-005 | API | trust HTTP API | Polite text is allowed | the toxicity decision is allow | K-5.3.1 |
+| T-TRU-006 | API | trust HTTP API | Spam text is flagged | the spam decision is flag or block | K-5.3.1 |
+| T-TRU-007 | API | trust HTTP API | Normal question is allowed | the spam decision is allow | K-5.3.1 |
+| T-TRU-008 | API | trust HTTP API | Clear praise is positive | the label is positive | K-5.3.1 |
+| T-TRU-009 | unit | trust module | Probability near half is mixed | the label is mixed | K-5.3.1 |
+| T-TRU-010 | API | trust HTTP API | Negative label does not flag | the decision is allow | K-5.3.1 |
+| T-TRU-011 | API | trust HTTP API | Five stars with negative text | disagreement is true, priority is low and the decision is allow | K-5.3.1 |
+| T-TRU-012 | unit | trust module | Three stars never disagree | disagreement is false | K-5.3.1 |
+| T-TRU-013 | API | trust HTTP API | Missing stars | disagreement is false | K-5.3.1 |
+| T-TRU-014 | unit | trust module | Worst check wins | the overall decision is block | K-5.3.1 |
+| T-TRU-015 | API | trust HTTP API | Over-long text is refused | status is 400 E_VALIDATION | K-5.3.1 |
+| T-TRU-016 | API | trust HTTP API | Unknown context is refused | status is 400 E_VALIDATION | K-5.3.1 |
+| T-TRU-020 | unit | trust module | Bad model file stops start | it raises and the service does not start | K-5.3.1 |
+| T-TRU-021 | unit | trust module | No code-running loaders | none are found | K-5.3.1 |
+| T-TRU-022 | integration | trust with database or fakes | Plain evaluation matches scikit-learn | the largest difference is at most 0.000001 | K-5.3.1 |
+| T-TRU-023 | API | trust HTTP API | Model list | names, versions and hashes are returned | K-5.3.1 |
+| T-TRU-024 | unit | trust module | Hash matches file | it equals the value returned | K-5.3.1 |
+| T-COD-005 | unit | trust module | New handler is picked up | its result is in the response and the runner source is unchanged | K-5.3.1 |
+| T-DAT-008 | unit | trust module | No driver | it has no database driver | K-5.3.1 |
+| T-DAT-009 | API | trust HTTP API | Stateless | the same answer is returned and no file changed | K-5.3.1 |
+| T-SEC-018 | API | trust HTTP API | Hostile strings return normally | each returns a normal response and no side effect occurs | K-5.3.1 |
+| T-SEC-019 | unit | trust module | Static check | none are found | K-5.3.1 |
+| T-TRU-028 | unit | trust module | List is large enough | it has at least 60 cases in 6 categories | K-5.4.1 |
+| T-TRU-029 | integration | trust with database or fakes | Misses are reported | the report lists each missed case and a rate per category | K-5.4.1 |
+| T-CAT-025 | integration | catalog with database or fakes | Allow publishes | status is published | K-5.5.1 |
+| T-CAT-026 | integration | catalog with database or fakes | Flag holds and queues | status is held and one queue item was sent | K-5.5.1 |
+| T-CAT-027 | integration | catalog with database or fakes | Trust down holds | status is held and the listing is not in search | K-5.5.1 |
+| T-CAT-028 | integration | catalog with database or fakes | Slow trust holds | status is held after 2000 ms | K-5.5.1 |
+| T-CAT-029 | integration | catalog with database or fakes | Invalid trust response holds | status is held | K-5.5.1 |
+| T-CAT-030 | integration | catalog with database or fakes | Moderation down keeps held and retries | the item is sent again and the listing stays held | K-5.5.1 |
+| T-WEB-026 | component | web component | Held shown as words | the text Under review is present | K-5.6.1 |
+| T-WEB-027 | component | web component | Polling stops on change | polling stops | K-5.6.1 |
+| T-ST-002 | component | web component | Server data is not in the store | it holds no listing data | K-5.6.1 |
+
+### Requirement covered by each test
+
+Each ID above covers exactly one requirement. This table is the coverage map.
+
+| Requirement | IDs |
+|---|---|
+| F-TRU-10 | T-TRU-025, T-TRU-026, T-TRU-027 |
+| NF-CI-03 | T-CI-004 |
+| NF-ML-01 | T-ML-001 |
+| F-TRU-01 | T-TRU-001, T-TRU-002, T-TRU-003 |
+| F-TRU-02 | T-TRU-004, T-TRU-005 |
+| F-TRU-03 | T-TRU-006, T-TRU-007 |
+| F-TRU-04 | T-TRU-008, T-TRU-009, T-TRU-010 |
+| F-TRU-05 | T-TRU-011, T-TRU-012, T-TRU-013 |
+| F-TRU-06 | T-TRU-014, T-TRU-015, T-TRU-016 |
+| F-TRU-08 | T-TRU-020, T-TRU-021, T-TRU-022 |
+| F-TRU-09 | T-TRU-023, T-TRU-024 |
+| NF-COD-04 | T-COD-005 |
+| NF-DAT-04 | T-DAT-008, T-DAT-009 |
+| NF-SEC-10 | T-SEC-018, T-SEC-019 |
+| F-TRU-11 | T-TRU-028, T-TRU-029 |
+| F-CAT-09 | T-CAT-025, T-CAT-026, T-CAT-027, T-CAT-028, T-CAT-029, T-CAT-030 |
+| F-WEB-11 | T-WEB-026, T-WEB-027 |
+| NF-ST-02 | T-ST-002 |
 
 ### 4.1 Pattern tests run in this service
 

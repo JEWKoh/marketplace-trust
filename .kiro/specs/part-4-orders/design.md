@@ -1,10 +1,10 @@
 # Part 4: Orders with cart and fake checkout: design
 
-Format: FRAMEWORK.md sections 2.1 to 2.4 and SPEC.md section 24: four sections (1 overview and flow, 2 interfaces, 3 functional test specs, 4 technical test specs), each test row pointing to a K task. Contracts, error codes and shared numbers are in SPEC.md.
+Format: the four sections required by SPEC.md section 24 and FRAMEWORK.md section 2.1 (1 scope, 2 technical design, 3 functional test specs, 4 technical test specs). Every test row points to a K task, and tests reference an ID from this file. Contracts, error codes and shared numbers are in SPEC.md.
 
-## 1. Overview and flow
+## 1. Scope
 
-Port 4004. TypeScript, Express 5. Owns fake orders and their status in the `orders` schema.
+Owns fake orders and their status in the `orders` schema.
 
 No payment is taken. The payment step accepts only the method `demo`. Prices are read from catalog at order time and the total is computed here. Orders store a snapshot of title and unit price per line (no cross-schema join).
 
@@ -12,7 +12,11 @@ In Part 4 there is no fraud scoring and the scorer returns allow (`PublishAllSco
 
 Out of scope: shipping, stock, refunds, invoices, email, real payment data.
 
-## 2. Interfaces
+## 2. Technical design
+
+### Components and data flow
+
+Port 4004. TypeScript, Express 5.
 
 ### 2.1 Endpoints
 
@@ -59,7 +63,7 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 3. Functional test specs
 
-### 3.1 F table
+### 3.1 Requirements covered
 
 | F-ID | Requirement (title) | Scenario file | Part |
 |---|---|---|---|
@@ -107,33 +111,51 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 4. Technical test specs
 
-| T-ID | F-ID | Level | Component | Case | Expected | Task |
-|---|---|---|---|---|---|---|
-| T-ORD-001 | F-ORD-01 | API | orders HTTP API | Order is placed | status is 201 and the total equals the catalog prices | K-4.2.1 |
-| T-ORD-002 | F-ORD-01 | API | orders HTTP API | Client price is refused | status is 400 E_VALIDATION | K-4.2.1 |
-| T-ORD-003 | F-ORD-01 | API | orders HTTP API | Own listing is refused | status is 403 E_FORBIDDEN | K-4.2.1 |
-| T-ORD-004 | F-ORD-01 | integration | orders with database or fakes | Catalog down refuses | status is 503 E_UPSTREAM and nothing is saved | K-4.2.1 |
-| T-ORD-005 | F-ORD-02 | API | orders HTTP API | Demo method is accepted | the order is created | K-4.2.1 |
-| T-ORD-006 | F-ORD-02 | API | orders HTTP API | Card-like field is refused | status is 400 E_VALIDATION | K-4.2.1 |
-| T-ORD-007 | F-ORD-02 | API | orders HTTP API | Digit run is refused | status is 400 E_VALIDATION | K-4.2.1 |
-| T-ORD-008 | F-ORD-03 | API | orders HTTP API | Own history | 3 orders are returned newest first | K-4.2.1 |
-| T-ORD-009 | F-ORD-03 | API | orders HTTP API | Other buyer's order | status is 404 E_NOT_FOUND | K-4.2.1 |
-| T-ORD-010 | F-ORD-04 | API | orders HTTP API | Seller sees own lines | only seller A's lines are returned | K-4.2.1 |
-| T-ORD-011 | F-ORD-04 | API | orders HTTP API | Address is never exposed | the response has no address field | K-4.2.1 |
-| T-ORD-012 | F-ORD-05 | API | orders HTTP API | Confirmed order is eligible | eligible is true | K-4.2.1 |
-| T-ORD-013 | F-ORD-05 | API | orders HTTP API | Held order is not eligible | eligible is false | K-4.2.1 |
-| T-ORD-014 | F-ORD-05 | API | orders HTTP API | Other token refused | status is 403 E_FORBIDDEN | K-4.2.1 |
-| T-ORD-020 | F-ORD-07 | API | orders HTTP API | Moderation confirms an order | status is published | K-4.2.1 |
-| T-ORD-021 | F-ORD-07 | integration | orders with database or fakes | Seed is idempotent | there are still 6 orders | K-4.2.1 |
-| T-WEB-031 | F-WEB-13 | e2e | Playwright, web | Add to cart | the header count shows 1 | K-4.3.1 |
-| T-WEB-032 | F-WEB-13 | component | web component | Corrupt storage is discarded | the cart is empty and no error page is shown | K-4.3.1 |
-| T-WEB-033 | F-WEB-13 | component | web component | Prices come from catalog | the price field is ignored and the catalog price is shown | K-4.3.1 |
-| T-WEB-034 | F-WEB-14 | e2e | Playwright, web | Checkout completes | the confirmation shows the number and status | K-4.3.1 |
-| T-WEB-035 | F-WEB-14 | component | web component | No card field exists | no input accepts card data | K-4.3.1 |
-| T-WEB-036 | F-WEB-15 | e2e | Playwright, web | History lists orders | the order is shown | K-4.3.1 |
-| T-WEB-037 | F-WEB-15 | component | web component | Empty history | the empty state is shown | K-4.3.1 |
-| T-WEB-038 | F-WEB-16 | e2e | Playwright, web | Seller order lines | the line is shown | K-4.3.1 |
-| T-ST-003 | NF-ST-03 | component | web component | Count is derived | no count field exists and the header shows 2 | K-4.3.1 |
+| ID | Level | Component | Case | Expected | Task |
+|---|---|---|---|---|---|
+| T-ORD-001 | API | orders HTTP API | Order is placed | status is 201 and the total equals the catalog prices | K-4.2.1 |
+| T-ORD-002 | API | orders HTTP API | Client price is refused | status is 400 E_VALIDATION | K-4.2.1 |
+| T-ORD-003 | API | orders HTTP API | Own listing is refused | status is 403 E_FORBIDDEN | K-4.2.1 |
+| T-ORD-004 | integration | orders with database or fakes | Catalog down refuses | status is 503 E_UPSTREAM and nothing is saved | K-4.2.1 |
+| T-ORD-005 | API | orders HTTP API | Demo method is accepted | the order is created | K-4.2.1 |
+| T-ORD-006 | API | orders HTTP API | Card-like field is refused | status is 400 E_VALIDATION | K-4.2.1 |
+| T-ORD-007 | API | orders HTTP API | Digit run is refused | status is 400 E_VALIDATION | K-4.2.1 |
+| T-ORD-008 | API | orders HTTP API | Own history | 3 orders are returned newest first | K-4.2.1 |
+| T-ORD-009 | API | orders HTTP API | Other buyer's order | status is 404 E_NOT_FOUND | K-4.2.1 |
+| T-ORD-010 | API | orders HTTP API | Seller sees own lines | only seller A's lines are returned | K-4.2.1 |
+| T-ORD-011 | API | orders HTTP API | Address is never exposed | the response has no address field | K-4.2.1 |
+| T-ORD-012 | API | orders HTTP API | Confirmed order is eligible | eligible is true | K-4.2.1 |
+| T-ORD-013 | API | orders HTTP API | Held order is not eligible | eligible is false | K-4.2.1 |
+| T-ORD-014 | API | orders HTTP API | Other token refused | status is 403 E_FORBIDDEN | K-4.2.1 |
+| T-ORD-020 | API | orders HTTP API | Moderation confirms an order | status is published | K-4.2.1 |
+| T-ORD-021 | integration | orders with database or fakes | Seed is idempotent | there are still 6 orders | K-4.2.1 |
+| T-WEB-031 | e2e | Playwright, web | Add to cart | the header count shows 1 | K-4.3.1 |
+| T-WEB-032 | component | web component | Corrupt storage is discarded | the cart is empty and no error page is shown | K-4.3.1 |
+| T-WEB-033 | component | web component | Prices come from catalog | the price field is ignored and the catalog price is shown | K-4.3.1 |
+| T-WEB-034 | e2e | Playwright, web | Checkout completes | the confirmation shows the number and status | K-4.3.1 |
+| T-WEB-035 | component | web component | No card field exists | no input accepts card data | K-4.3.1 |
+| T-WEB-036 | e2e | Playwright, web | History lists orders | the order is shown | K-4.3.1 |
+| T-WEB-037 | component | web component | Empty history | the empty state is shown | K-4.3.1 |
+| T-WEB-038 | e2e | Playwright, web | Seller order lines | the line is shown | K-4.3.1 |
+| T-ST-003 | component | web component | Count is derived | no count field exists and the header shows 2 | K-4.3.1 |
+
+### Requirement covered by each test
+
+Each ID above covers exactly one requirement. This table is the coverage map.
+
+| Requirement | IDs |
+|---|---|
+| F-ORD-01 | T-ORD-001, T-ORD-002, T-ORD-003, T-ORD-004 |
+| F-ORD-02 | T-ORD-005, T-ORD-006, T-ORD-007 |
+| F-ORD-03 | T-ORD-008, T-ORD-009 |
+| F-ORD-04 | T-ORD-010, T-ORD-011 |
+| F-ORD-05 | T-ORD-012, T-ORD-013, T-ORD-014 |
+| F-ORD-07 | T-ORD-020, T-ORD-021 |
+| F-WEB-13 | T-WEB-031, T-WEB-032, T-WEB-033 |
+| F-WEB-14 | T-WEB-034, T-WEB-035 |
+| F-WEB-15 | T-WEB-036, T-WEB-037 |
+| F-WEB-16 | T-WEB-038 |
+| NF-ST-03 | T-ST-003 |
 
 ### 4.1 Pattern tests run in this service
 

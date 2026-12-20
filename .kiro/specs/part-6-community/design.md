@@ -1,18 +1,22 @@
 # Part 6: Community with messages, reviews and sentiment: design
 
-Format: FRAMEWORK.md sections 2.1 to 2.4 and SPEC.md section 24: four sections (1 overview and flow, 2 interfaces, 3 functional test specs, 4 technical test specs), each test row pointing to a K task. Contracts, error codes and shared numbers are in SPEC.md.
+Format: the four sections required by SPEC.md section 24 and FRAMEWORK.md section 2.1 (1 scope, 2 technical design, 3 functional test specs, 4 technical test specs). Every test row points to a K task, and tests reference an ID from this file. Contracts, error codes and shared numbers are in SPEC.md.
 
-## 1. Overview and flow
+## 1. Scope
 
-Port 4003. TypeScript, Express 5. Owns buyer-to-seller messages about a listing and product reviews with star ratings and their sentiment, in the `community` schema.
+Owns buyer-to-seller messages about a listing and product reviews with star ratings and their sentiment, in the `community` schema.
 
 It does not own listings (it asks catalog), orders (it asks orders whether a buyer may review) or accounts (it asks identity). It does not run any model: it asks trust for scores.
 
 Out of scope: attachments, read receipts, editing a message or review after sending, seller replies to reviews, notifications.
 
-A thread is the pair (listing id, buyer id), computed from the messages. There is no thread table (D-36).
+## 2. Technical design
 
-## 2. Interfaces
+### Components and data flow
+
+Port 4003. TypeScript, Express 5.
+
+A thread is the pair (listing id, buyer id), computed from the messages. There is no thread table (D-36).
 
 ### 2.1 Endpoints
 
@@ -67,7 +71,7 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 3. Functional test specs
 
-### 3.1 F table
+### 3.1 Requirements covered
 
 | F-ID | Requirement (title) | Scenario file | Part |
 |---|---|---|---|
@@ -139,53 +143,75 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 
 ## 4. Technical test specs
 
-| T-ID | F-ID | Level | Component | Case | Expected | Task |
-|---|---|---|---|---|---|---|
-| T-COM-001 | F-COM-01 | API | community HTTP API | Buyer sends a message | status is 201 and the message has a status | K-6.2.1 |
-| T-COM-002 | F-COM-01 | API | community HTTP API | Seller cannot start a thread | status is 403 E_FORBIDDEN | K-6.2.1 |
-| T-COM-003 | F-COM-01 | API | community HTTP API | Eleventh message is limited | status is 429 E_RATE_LIMIT | K-6.2.1 |
-| T-COM-004 | F-COM-01 | API | community HTTP API | Unknown listing | status is 404 E_NOT_FOUND | K-6.2.1 |
-| T-COM-005 | F-COM-01 | API | community HTTP API | Over-long message | status is 400 E_VALIDATION | K-6.2.1 |
-| T-COM-006 | F-COM-02 | API | community HTTP API | Recipient sees published only | only the published one is returned | K-6.2.1 |
-| T-COM-007 | F-COM-02 | API | community HTTP API | Sender sees own held message | the message is shown with status held | K-6.2.1 |
-| T-COM-008 | F-COM-02 | API | community HTTP API | Stranger gets not found | status is 404 E_NOT_FOUND | K-6.2.1 |
-| T-COM-009 | F-COM-03 | integration | community with database or fakes | Allow publishes a message | status is published | K-6.2.1 |
-| T-COM-010 | F-COM-03 | integration | community with database or fakes | Flag holds a message | status is held and one queue item was sent | K-6.2.1 |
-| T-COM-011 | F-COM-03 | integration | community with database or fakes | Trust down holds a message | status is held and the recipient sees nothing | K-6.2.1 |
-| T-COM-012 | F-COM-03 | integration | community with database or fakes | Slow trust holds a message | status is held after 2000 ms | K-6.2.1 |
-| T-COM-013 | F-COM-03 | integration | community with database or fakes | Moderation down retries | the item is resent and the message stays held | K-6.2.1 |
-| T-COM-032 | F-COM-10 | API | community HTTP API | Moderation sets a message | the recipient sees it | K-6.2.1 |
-| T-COM-033 | F-COM-10 | API | community HTTP API | Other token refused | status is 403 E_FORBIDDEN | K-6.2.1 |
-| T-COM-014 | F-COM-04 | API | community HTTP API | Eligible buyer reviews | status is 201 with a status | K-6.4.1 |
-| T-COM-015 | F-COM-04 | API | community HTTP API | No order no review | status is 403 E_FORBIDDEN | K-6.4.1 |
-| T-COM-016 | F-COM-04 | API | community HTTP API | One review per listing | status is 409 E_CONFLICT | K-6.4.1 |
-| T-COM-017 | F-COM-04 | integration | community with database or fakes | Orders unavailable refuses | status is 503 E_UPSTREAM and nothing is saved | K-6.4.1 |
-| T-COM-018 | F-COM-05 | API | community HTTP API | Only published reviews | only the published one is returned | K-6.4.1 |
-| T-COM-019 | F-COM-05 | API | community HTTP API | Negative label stays visible | the review is returned with label negative | K-6.4.1 |
-| T-COM-020 | F-COM-06 | API | community HTTP API | Summary numbers | count is 6 and positive share is 5 of 6 | K-6.4.1 |
-| T-COM-021 | F-COM-06 | API | community HTTP API | Few reviews note | fewReviews is true | K-6.4.1 |
-| T-COM-022 | F-COM-06 | API | community HTTP API | Empty summary | counts are 0 and the share is absent | K-6.4.1 |
-| T-COM-023 | F-COM-07 | API | community HTTP API | Seller summary | the counts cover both listings | K-6.4.1 |
-| T-COM-024 | F-COM-07 | API | community HTTP API | Trend has 8 weeks | 8 entries are returned and empty weeks have count 0 | K-6.4.1 |
-| T-COM-025 | F-COM-07 | API | community HTTP API | Trend is private | status is 403 E_FORBIDDEN | K-6.4.1 |
-| T-COM-026 | F-COM-08 | integration | community with database or fakes | Disagreement queues at low priority | the review is published and a low-priority item was sent | K-6.4.1 |
-| T-COM-027 | F-COM-08 | API | community HTTP API | Rejection blocks the review | the review disappears from the list | K-6.4.1 |
-| T-COM-028 | F-COM-09 | integration | community with database or fakes | Flag holds a review | status is held and one queue item was sent | K-6.4.1 |
-| T-COM-029 | F-COM-09 | integration | community with database or fakes | Trust down holds a review | status is held and the list does not show it | K-6.4.1 |
-| T-COM-030 | F-COM-09 | integration | community with database or fakes | Slow trust holds a review | status is held after 2000 ms | K-6.4.1 |
-| T-COM-031 | F-COM-09 | integration | community with database or fakes | Invalid trust body holds a review | status is held | K-6.4.1 |
-| T-COM-034 | F-COM-11 | integration | community with database or fakes | Seed creates 8 reviews | 8 reviews exist and one has a low-priority queue item | K-6.4.1 |
-| T-COM-035 | F-COM-11 | integration | community with database or fakes | Seed twice | the count is still 8 | K-6.4.1 |
-| T-WEB-028 | F-WEB-12 | e2e | Playwright, web | Buyer messages a seller | the thread appears with a status | K-6.3.1 |
-| T-WEB-029 | F-WEB-12 | e2e | Playwright, web | Seller reads the inbox | the thread and message are shown as text | K-6.3.1 |
-| T-WEB-030 | F-WEB-12 | component | web component | Injection-like text is plain | the text is shown unchanged and nothing is executed | K-6.3.1 |
-| T-WEB-039 | F-WEB-17 | e2e | Playwright, web | Summary with count | the page shows the share and the text of 6 reviews | K-6.5.1 |
-| T-WEB-040 | F-WEB-17 | component | web component | Few reviews note | the few-reviews note is shown | K-6.5.1 |
-| T-WEB-041 | F-WEB-17 | component | web component | Model note is present | the note about the model and no neutral class is present | K-6.5.1 |
-| T-WEB-042 | F-WEB-18 | e2e | Playwright, web | Eligible buyer sees the form | the review form is shown | K-6.5.1 |
-| T-WEB-043 | F-WEB-18 | e2e | Playwright, web | Others see no form | a short reason is shown instead of the form | K-6.5.1 |
-| T-WEB-044 | F-WEB-18 | component | web component | Stars by keyboard | the rating changes and is announced | K-6.5.1 |
-| T-WEB-045 | F-WEB-19 | e2e | Playwright, web | Trend table | a table of 8 weeks is shown | K-6.5.1 |
+| ID | Level | Component | Case | Expected | Task |
+|---|---|---|---|---|---|
+| T-COM-001 | API | community HTTP API | Buyer sends a message | status is 201 and the message has a status | K-6.2.1 |
+| T-COM-002 | API | community HTTP API | Seller cannot start a thread | status is 403 E_FORBIDDEN | K-6.2.1 |
+| T-COM-003 | API | community HTTP API | Eleventh message is limited | status is 429 E_RATE_LIMIT | K-6.2.1 |
+| T-COM-004 | API | community HTTP API | Unknown listing | status is 404 E_NOT_FOUND | K-6.2.1 |
+| T-COM-005 | API | community HTTP API | Over-long message | status is 400 E_VALIDATION | K-6.2.1 |
+| T-COM-006 | API | community HTTP API | Recipient sees published only | only the published one is returned | K-6.2.1 |
+| T-COM-007 | API | community HTTP API | Sender sees own held message | the message is shown with status held | K-6.2.1 |
+| T-COM-008 | API | community HTTP API | Stranger gets not found | status is 404 E_NOT_FOUND | K-6.2.1 |
+| T-COM-009 | integration | community with database or fakes | Allow publishes a message | status is published | K-6.2.1 |
+| T-COM-010 | integration | community with database or fakes | Flag holds a message | status is held and one queue item was sent | K-6.2.1 |
+| T-COM-011 | integration | community with database or fakes | Trust down holds a message | status is held and the recipient sees nothing | K-6.2.1 |
+| T-COM-012 | integration | community with database or fakes | Slow trust holds a message | status is held after 2000 ms | K-6.2.1 |
+| T-COM-013 | integration | community with database or fakes | Moderation down retries | the item is resent and the message stays held | K-6.2.1 |
+| T-COM-032 | API | community HTTP API | Moderation sets a message | the recipient sees it | K-6.2.1 |
+| T-COM-033 | API | community HTTP API | Other token refused | status is 403 E_FORBIDDEN | K-6.2.1 |
+| T-COM-014 | API | community HTTP API | Eligible buyer reviews | status is 201 with a status | K-6.4.1 |
+| T-COM-015 | API | community HTTP API | No order no review | status is 403 E_FORBIDDEN | K-6.4.1 |
+| T-COM-016 | API | community HTTP API | One review per listing | status is 409 E_CONFLICT | K-6.4.1 |
+| T-COM-017 | integration | community with database or fakes | Orders unavailable refuses | status is 503 E_UPSTREAM and nothing is saved | K-6.4.1 |
+| T-COM-018 | API | community HTTP API | Only published reviews | only the published one is returned | K-6.4.1 |
+| T-COM-019 | API | community HTTP API | Negative label stays visible | the review is returned with label negative | K-6.4.1 |
+| T-COM-020 | API | community HTTP API | Summary numbers | count is 6 and positive share is 5 of 6 | K-6.4.1 |
+| T-COM-021 | API | community HTTP API | Few reviews note | fewReviews is true | K-6.4.1 |
+| T-COM-022 | API | community HTTP API | Empty summary | counts are 0 and the share is absent | K-6.4.1 |
+| T-COM-023 | API | community HTTP API | Seller summary | the counts cover both listings | K-6.4.1 |
+| T-COM-024 | API | community HTTP API | Trend has 8 weeks | 8 entries are returned and empty weeks have count 0 | K-6.4.1 |
+| T-COM-025 | API | community HTTP API | Trend is private | status is 403 E_FORBIDDEN | K-6.4.1 |
+| T-COM-026 | integration | community with database or fakes | Disagreement queues at low priority | the review is published and a low-priority item was sent | K-6.4.1 |
+| T-COM-027 | API | community HTTP API | Rejection blocks the review | the review disappears from the list | K-6.4.1 |
+| T-COM-028 | integration | community with database or fakes | Flag holds a review | status is held and one queue item was sent | K-6.4.1 |
+| T-COM-029 | integration | community with database or fakes | Trust down holds a review | status is held and the list does not show it | K-6.4.1 |
+| T-COM-030 | integration | community with database or fakes | Slow trust holds a review | status is held after 2000 ms | K-6.4.1 |
+| T-COM-031 | integration | community with database or fakes | Invalid trust body holds a review | status is held | K-6.4.1 |
+| T-COM-034 | integration | community with database or fakes | Seed creates 8 reviews | 8 reviews exist and one has a low-priority queue item | K-6.4.1 |
+| T-COM-035 | integration | community with database or fakes | Seed twice | the count is still 8 | K-6.4.1 |
+| T-WEB-028 | e2e | Playwright, web | Buyer messages a seller | the thread appears with a status | K-6.3.1 |
+| T-WEB-029 | e2e | Playwright, web | Seller reads the inbox | the thread and message are shown as text | K-6.3.1 |
+| T-WEB-030 | component | web component | Injection-like text is plain | the text is shown unchanged and nothing is executed | K-6.3.1 |
+| T-WEB-039 | e2e | Playwright, web | Summary with count | the page shows the share and the text of 6 reviews | K-6.5.1 |
+| T-WEB-040 | component | web component | Few reviews note | the few-reviews note is shown | K-6.5.1 |
+| T-WEB-041 | component | web component | Model note is present | the note about the model and no neutral class is present | K-6.5.1 |
+| T-WEB-042 | e2e | Playwright, web | Eligible buyer sees the form | the review form is shown | K-6.5.1 |
+| T-WEB-043 | e2e | Playwright, web | Others see no form | a short reason is shown instead of the form | K-6.5.1 |
+| T-WEB-044 | component | web component | Stars by keyboard | the rating changes and is announced | K-6.5.1 |
+| T-WEB-045 | e2e | Playwright, web | Trend table | a table of 8 weeks is shown | K-6.5.1 |
+
+### Requirement covered by each test
+
+Each ID above covers exactly one requirement. This table is the coverage map.
+
+| Requirement | IDs |
+|---|---|
+| F-COM-01 | T-COM-001, T-COM-002, T-COM-003, T-COM-004, T-COM-005 |
+| F-COM-02 | T-COM-006, T-COM-007, T-COM-008 |
+| F-COM-03 | T-COM-009, T-COM-010, T-COM-011, T-COM-012, T-COM-013 |
+| F-COM-10 | T-COM-032, T-COM-033 |
+| F-COM-04 | T-COM-014, T-COM-015, T-COM-016, T-COM-017 |
+| F-COM-05 | T-COM-018, T-COM-019 |
+| F-COM-06 | T-COM-020, T-COM-021, T-COM-022 |
+| F-COM-07 | T-COM-023, T-COM-024, T-COM-025 |
+| F-COM-08 | T-COM-026, T-COM-027 |
+| F-COM-09 | T-COM-028, T-COM-029, T-COM-030, T-COM-031 |
+| F-COM-11 | T-COM-034, T-COM-035 |
+| F-WEB-12 | T-WEB-028, T-WEB-029, T-WEB-030 |
+| F-WEB-17 | T-WEB-039, T-WEB-040, T-WEB-041 |
+| F-WEB-18 | T-WEB-042, T-WEB-043, T-WEB-044 |
+| F-WEB-19 | T-WEB-045 |
 
 ### 4.1 Pattern tests run in this service
 
