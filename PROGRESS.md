@@ -2,9 +2,10 @@
 
 Replace lines, never append. 25 lines or fewer (NF-DOC-03, NF-DOC-06).
 
-Last completed Part: Part 2 (identity), built and measured, pull request not opened yet. Part 1 (platform) is built.
-Branch: `part-2-identity`. Pull request: none yet (Part 1 is #2, open into `main`).
-Next step: open the Part 2 pull request (K-2.4.3), then Part 3.
+Last completed Part: Part 2 (identity), built, pull request #3 open into `main` (https://github.com/JEWKoh/marketplace-trust/pull/3). Part 1 is pull request #2, merged into `main`.
+Branch: `part-2-identity`. Pull request: #3 (open into `main`).
+Part 1 senior review (batch 2.1): done in this branch, no Critical or Required findings, two Optional findings fixed, one Optional and one Nit left unfixed.
+Next step: check that pull request #3 is merged into `main` (if not, hard stop, rule 3). Then run the senior review of pull request #3 (batch 3.1, not yet done). Then build Part 3 (catalog) from batch 3.2.
 
 Open problems: tests that cannot run here (only GitHub Actions can run them; `ci.yml` has never run):
 - PostgreSQL only: `tests/integration/db-roles.test.ts` (T-DAT-001, T-DAT-002), `identity/tests/integration/database.test.ts` (T-DAT-005, T-DAT-006, user store suite). `db/setup.sql` and `identity/migrations/001_better_auth.sql` were never executed (D-54).
