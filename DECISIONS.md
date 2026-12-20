@@ -2,7 +2,7 @@
 
 Status: planning stage. Every decision follows FRAMEWORK.md section 6. Priority order, highest first: security, correctness, smaller change, lower credit cost, simplicity. Where a higher priority lost to a lower one, the record says so. Facts were checked on 2026-12-20 (the date of this document) unless another date is given. Anything that could not be checked is marked "Not verified:" with the reason.
 
-Contents: 1 how facts were checked, 2 package decisions (D-15), 3 licence exceptions, 4 package rules, 5 decision records D-01 to D-47, 6 carry-over rules table (D-29) and 6.1 working-method rules table (D-41 to D-47), 7 Not verified list.
+Contents: 1 how facts were checked, 2 package decisions (D-15), 3 licence exceptions, 4 package rules, 5 decision records D-01 to D-48, 6 carry-over rules table (D-29) and 6.1 working-method rules table (D-41 to D-48), 7 Not verified list.
 
 ## 1. How facts were checked
 
@@ -30,7 +30,7 @@ The authoring sandbox reached these sources: the npm registry (`npm view`, lockf
 | Install scripts | fsevents only | fsevents (macOS optional) in web, services and identity. None in e2e. `esbuild` appears only if `tsx` is added, so `tsx` is not used (D-28). | lockfile field `hasInstallScript` | confirmed |
 | Sharp and LGPL under `images.unoptimized` | Not verified | Still resolved. Next 16.5.1 lists `sharp` ^0.35.6 as an optional dependency, and the lockfile has 27 `sharp` and `libvips` entries, 14 with LGPL-3.0-or-later in their licence expression. Turning optimisation off does not stop npm resolving them. Outcome: named exception X-01 (D-05). | lockfile resolution of next@16.5.1 | answered |
 | Python advisories | Not verified | `pip-audit` (resolved with a Python 3.12 dry run) reported "No known vulnerabilities found" for the 22 packages of the trust service and tests, and for the 8 training packages. | `pip-audit` on pinned lists, 2026-12-20 | answered |
-| Datasets (Hugging Face and UCI pages) | starting facts from the owner's notes | Not verified: the sites are unreachable from the sandbox. The starting facts are copied into DATA.md and marked Not verified. A first task of batch 3.1 re-checks each page and stops if a licence differs. | n/a | Not verified |
+| Datasets (Hugging Face and UCI pages) | starting facts from the owner's notes | The four dataset pages were not reachable from the sandbox on 2026-12-20. On 2026-12-21 the owner's assistant checked them by web search (not a download). Licences, row counts and sizes from those results are in DATA.md, each marked "Checked 2026-12-21 by the owner's assistant (web search result of the page, not a download)". Languages, label meaning, file names and checksums stay Not verified. The first task of batch 5.2 (K-5.2.1) re-checks each page from a GitHub Actions runner and stops if a licence differs. | https://huggingface.co/datasets/deepset/prompt-injections, https://huggingface.co/datasets/google/civil_comments, https://archive.ics.uci.edu/dataset/228/sms+spam+collection, https://huggingface.co/datasets/fancyzhx/amazon_polarity | confirmed by search; SMS spam licence conflict in D-48
 | Action SHAs | look up | See D-10. All four resolve to commits. | GitHub REST API `releases/latest` and `git/ref/tags/<tag>` | answered |
 
 ## 2. Package decisions (D-15)
@@ -209,14 +209,14 @@ Why: the requirement-scenario-test-task chain of FRAMEWORK.md is kept without st
 Decided: the tables in section 2, each with purpose and licence. Anything else needs a new record before adding. The 7-day rule replaced six starting versions.
 
 ### D-16 Datasets
-Decided (starting values, to be re-checked by the first task of batch 5.2, because the dataset sites were unreachable):
-- Injection: deepset/prompt-injections, Apache-2.0 per the dataset page, 546 train and 116 test rows (Not verified). Small and narrow in style. Languages and label meaning are Not verified.
-- Sentiment: fancyzhx/amazon_polarity, Apache-2.0 per its card (the uploader's claim), 1,800,000 train and 200,000 test rows. Binary only, no neutral class, reviews from 2013 and earlier. A fixed-seed sample of 100,000 train and 20,000 test rows is used. Risk: Amazon's own terms for the underlying reviews are Not verified. Gate: task K-3.1.1 re-checks the card. If the licence is not Apache-2.0, or the risk is judged too high, the fallback is a small self-written review set that I label myself and describe honestly. SST-2 and IMDB are not used (conflicting or no specific licence).
-- Moderation: google/civil_comments, CC0-1.0 per its card, about 1.8 million train rows (Not verified). Labels are fractions from 0 to 1. Threshold 0.5: a comment is toxic when its toxicity fraction is 0.5 or more, because a majority of raters marked it. A fixed-seed sample of 100,000 train and 20,000 test rows is used. The class is imbalanced, so F1 and recall are reported, not accuracy.
-- Spam: UCI SMS Spam Collection, CC BY 4.0, 5,574 messages (Not verified). Attribution is in NOTICE.md and the README. An approximation of marketplace message spam.
+Decided (values checked by web search on 2026-12-21, not downloaded; re-checked from a GitHub Actions runner by K-5.2.1, the first task of batch 5.2):
+- Injection: deepset/prompt-injections, apache-2.0 in the page metadata, 546 train and 116 test rows in the card metadata (checked 2026-12-21). Small and narrow in style. Languages and label meaning are Not verified.
+- Sentiment: fancyzhx/amazon_polarity, Apache License 2.0 per its card (the uploader's claim, checked 2026-12-21), 1,800,000 training and 200,000 test samples per class. Binary only, no neutral class, reviews from 2013 and earlier. A fixed-seed sample of 100,000 train and 20,000 test rows is used. Risk: Amazon's own terms for the underlying reviews are Not verified. Gate: task K-5.2.1 re-checks the card. If the licence is not Apache-2.0, or the risk is judged too high, the fallback is a small self-written review set that I label myself and describe honestly. SST-2 and IMDB are not used (conflicting or no specific licence).
+- Moderation: google/civil_comments, cc0-1.0 per its card, 1,804,874 train, 97,320 validation and 97,320 test rows (checked 2026-12-21). Labels are fractions from 0 to 1. Threshold 0.5 (decision already made): a comment is toxic when its toxicity fraction is 0.5 or more, because a majority of raters marked it. A fixed-seed sample of 100,000 train and 20,000 test rows is used. The class is imbalanced, so F1 and recall are reported, not accuracy.
+- Spam: UCI SMS Spam Collection, CC BY 4.0 per UCI, 5,574 English messages (checked 2026-12-21; the Hugging Face copy says licence unknown, see D-48). Attribution is in NOTICE.md and the README. An approximation of marketplace message spam.
 - Fraud: synthetic (D-07).
 Options for sentiment: use amazon_polarity with a gate; write a small self-labelled set now; skip sentiment.
-Why: a large documented set gives a better model than a hand-labelled few hundred rows. Security-neutral. The gate makes a licence problem stop the work instead of passing silently. Higher priority lost: correctness of provenance (Not verified) lost to credit cost, stated openly.
+Why: a large documented set gives a better model than a hand-labelled few hundred rows. Security-neutral. The gate makes a licence problem stop the work instead of passing silently. Higher priority lost: correctness of provenance (Amazon's terms Not verified) lost to credit cost, stated openly.
 
 ### D-17 Fraud threshold and class imbalance
 Decided: costs of 50 units for a missed fraud and 5 units for a wrongly held order, thresholds from 0.05 to 0.95 in steps of 0.05, flag threshold chosen by lowest validation cost, block at 0.9. Imbalance (3 percent fraud): stratified 60, 20, 20 split, no resampling, threshold chosen by cost rather than by 0.5. A balanced-class-weight variant is trained and reported for comparison only.
@@ -339,7 +339,7 @@ Options: (a) keep horizontal stages; (b) one Part per service in the default ord
 Why: (b) gives a demoable slice per pull request and keeps each pull request reviewable (lower credit cost per session). (c) was rejected because it mixes the security-critical identity service with a larger one. Higher priority lost: security (no scoring of orders in Parts 4 to 7) lost to the dependency order, as in D-25. Nothing is shown to buyers as scored.
 
 ### D-43 ID and table format
-Decided: IDs follow FRAMEWORK.md section 1.1 (F-AREA-nn, NF-AREA-nn, T-AREA-nnn, K-part.batch.n, D-nn, E_NAME). Each Part's design is the design.md in its Kiro spec folder, with the owner's four sections: 1. Scope (what this Part does and does not do); 2. Technical design (components, data flow, API calls, trust boundaries, error handling); 3. Functional test specs (what the user should experience, table `| ID | Scenario | Given | When | Then | Task |`); 4. Technical test specs (what the code should do, table `| ID | Level | Component | Case | Expected | Task |`). Tests reference an ID from design.md. The endpoint table, error table, headers, caps, tokens, data, pages and training pipeline are sub-sections of section 2. The ID column holds the F-ID, NF-ID or T-ID and the Task column holds the K task. FRAMEWORK.md templates 2.1 to 2.4 still apply to requirements, the feature file, the endpoint and error tables and the tasks file. The requirement that each T-ID covers (exactly one) is kept in a coverage sub-section at the end of section 4, because the owner's technical table has no column for it.
+Decided: IDs follow FRAMEWORK.md section 1.1 (F-AREA-nn, NF-AREA-nn, T-AREA-nnn, K-part.batch.n, D-nn, E_NAME). Each Part's design is the design.md in its Kiro spec folder, with the owner's four sections: 1. Scope (what this Part does and does not do); 2. Technical design (components, data flow, API calls, trust boundaries, error handling); 3. Functional test specs (what the user should experience, table `| ID | Scenario | Given | When | Then | Task |`); 4. Technical test specs (what the code should do, table `| ID | Level | Component | Case | Expected | Task |`). Tests reference an ID from design.md. The endpoint table, error table, headers, caps, tokens, data, pages and training pipeline are sub-sections of section 2. The ID column holds the F-ID, NF-ID or T-ID and the Task column holds the K task. FRAMEWORK.md templates 2.1 to 2.4 still apply to requirements, the feature file, the endpoint and error tables and the tasks file. The requirement that each T-ID covers (exactly one) is kept in a coverage sub-section at the end of section 4, because the owner's technical table has no column for it. Each design.md therefore has an extra sub-table `### Requirement covered by each test` at the end of section 4. It is kept so that the 54 pattern tests keep their requirement mapping (correctness over strict format).
 Options: (a) the owner's own column names only; (b) FRAMEWORK.md ids with the owner's tables; (c) both formats side by side.
 Why: (b) is one format, keeps every existing id and avoids a second numbering. The owner's text for the four sections is now applied as written. Higher priority lost: none.
 
@@ -360,6 +360,11 @@ Why: correctness and honesty: a script of the real flows is checkable, and a tim
 ### D-47 Model table and Kiro Web mode
 Decided: the "which model for which step" table in SPEC.md section 19.7 is a guide for manual sessions only. Kiro Web autonomous mode forces the model to Auto. Not verified: whether later changes to Kiro Web allow a model choice again (section 7).
 Why: a rule that cannot be enforced must not be written as a requirement. Higher priority lost: none.
+
+### D-48 SMS spam licence conflict
+Decided: the UCI SMS Spam Collection page (https://archive.ics.uci.edu/dataset/228/sms+spam+collection) is the source and the basis for attribution. It states CC BY 4.0 "provided the appropriate credit is given" (Checked 2026-12-21 by the owner's assistant (web search result of the page, not a download)). The Hugging Face copy (sms_spam) lists the licence as unknown. The Hugging Face copy is not downloaded and not used.
+Options: (a) UCI page as the source; (b) Hugging Face copy; (c) drop the spam model.
+Why: FRAMEWORK.md section 6 puts security first. A copy with an unknown licence cannot be relied on, and the original publisher states a clear licence, so (a). The attribution (Almeida, T. and Hidalgo, J. (2011), DOI 10.24432/C5CC84) is in NOTICE.md and the README. K-5.2.1 re-checks the UCI page from a GitHub Actions runner and stops the work if the licence differs. Higher priority lost: none.
 
 ## 6. Carry-over rules table (D-29)
 
@@ -461,7 +466,7 @@ Every rule of the owner's later working-method block (how to work, layout of the
 
 ## 7. Not verified (collected)
 
-- Hugging Face and UCI pages: licences, row counts, languages, label meaning and exact file names of all four datasets (sites unreachable).
+- Hugging Face and UCI pages: languages and label meaning of deepset/prompt-injections, exact file names and checksums of all four datasets, and anything on the pages not listed in DATA.md. Licences and row counts were checked by search on 2026-12-21 (not a download) and are re-checked by K-5.2.1.
 - Amazon's own terms for the underlying reviews in amazon_polarity.
 - Whether Vercel acquired Better Auth in 2026 (no primary source found).
 - Next.js 16 `proxy.ts` rename and the Origin check of Next.js server actions (nextjs.org unreachable); the installed version is read first.
