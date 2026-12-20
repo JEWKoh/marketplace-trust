@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkActionsPinned, checkNoMergeOrPush, checkNoSecretsOrDeploy, checkPermissions } from "../../scripts/check-workflows.mjs";
-import { EXPECTED, compareDataset, describeLicenceKeys, formatTable, parseHfPayloads, parseUciPageLicence, parseUciPayload, runComparison } from "../../scripts/check-datasets.mjs";
+import { EXPECTED, compareDataset, describeLicenceKeys, describePageLicenceMissing, formatTable, parseHfPayloads, parseUciPageLicence, parseUciPayload, runComparison } from "../../scripts/check-datasets.mjs";
 import { readRepoFile } from "../helpers/repo-root.js";
 
 const injections = EXPECTED.find((d: { id: string }) => d.id === "deepset/prompt-injections");
@@ -154,5 +154,10 @@ describe("licence shapes of the live responses (K-5.2.1)", () => {
     const result = compareDataset(uci, { license: parseUciPageLicence(html), rows: { all: 5574 }, urlStatus: 200 });
     expect(result.ok).toBe(false);
     expect(result.differences.join(" ")).toMatch(/CC BY-NC 4.0/);
+  });
+
+  it("T-TRU-097 the page diagnostic says a manual check is needed and prints the HTML length and the CC BY flag", () => {
+    expect(describePageLicenceMissing("<p>abc</p>")).toBe('licence not found in the page HTML: needs a manual check (HTML length 10, contains "CC BY": false)');
+    expect(describePageLicenceMissing("x CC BY y")).toContain('contains "CC BY": true');
   });
 });
