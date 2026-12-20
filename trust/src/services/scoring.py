@@ -12,7 +12,6 @@ MISMATCH_REASON = "rating_text_mismatch"
 def score_text(registry: CheckRegistry, context: str, text: str, stars: int | None) -> dict[str, Any]:
     outputs = [handler.run(text, stars) for handler in registry.handlers_for(context)]
     checks = [out.check for out in outputs if out.check is not None]
-    sentiment = next((out.sentiment for out in outputs if out.sentiment is not None), None)
     flags = [out.disagreement for out in outputs if out.disagreement is not None]
     disagreement = any(flags) if flags else None
 
@@ -28,8 +27,8 @@ def score_text(registry: CheckRegistry, context: str, text: str, stars: int | No
         "reason": reason,
         "queuePriority": queue_priority,
     }
-    if sentiment is not None:
-        body["sentiment"] = {"label": sentiment.label, "pPositive": sentiment.p_positive}
+    for out in outputs:
+        body.update(out.response_fields())
     if disagreement is not None:
         body["disagreement"] = disagreement
     # The response is checked against the contract before it leaves (NF-SEC-01).

@@ -25,6 +25,13 @@ class HandlerOutput:
     sentiment: SentimentResult | None = None
     disagreement: bool | None = None
 
+    def response_fields(self) -> dict[str, object]:
+        """The extra response fields this output owns, so the runner does not name them."""
+        fields: dict[str, object] = {}
+        if self.sentiment is not None:
+            fields["sentiment"] = {"label": self.sentiment.label, "pPositive": self.sentiment.p_positive}
+        return fields
+
 
 class CheckHandler(Protocol):
     name: str
