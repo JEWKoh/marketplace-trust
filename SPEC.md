@@ -153,8 +153,8 @@ Done when:
 
 Service: repo. Depends on: Part 2 pull request open.
 
-- [ ] K-3.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 2 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
-- [ ] K-3.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+- [x] K-3.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 2 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [x] K-3.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
 
 #### Batch 3.2: Catalog service
 
