@@ -164,7 +164,18 @@ Each page has a main landmark, one H1, breadcrumbs where listed, and uses the st
 
 ## 6. Accessibility rules
 
-Target WCAG 2.2 AA, no compliance claim (NF-A11Y-01 to NF-A11Y-05).
+WCAG 2.2 AA is a target and not a compliance claim. No page, document or message in this repository says the site complies or conforms (NF-A11Y-08). Requirements: NF-A11Y-01 to NF-A11Y-08.
+
+Basic rules, each with a test:
+
+- Semantic HTML: a button for every action, a link for every navigation, and no clickable `div` or `span` (NF-A11Y-06). A lint check fails on a click handler on a non-interactive element.
+- Labels: every input has a visible label, and its error message is linked to it with `aria-describedby` (NF-A11Y-03).
+- Keyboard: everything works by keyboard and every focusable element shows a visible focus state (NF-A11Y-02).
+- Colour: meaning is never given by colour alone. Statuses and decisions are words, with an icon as a second signal (NF-A11Y-03).
+- Contrast: at least 4.5 to 1 for normal text and at least 3 to 1 for large text (18 pt, or 14 pt bold, and larger) and for component borders. `scripts/contrast-check.mjs` checks every colour pair in section 2 and fails the build below the ratio (NF-A11Y-01).
+- Tests: component tests find elements by role or label and never by test id or CSS selector (NF-A11Y-07).
+
+More detail:
 
 - Keyboard: every control is reachable and operable by keyboard. The focus order follows the visual order. There are no keyboard traps. The menu disclosure closes with Escape and returns focus to its button.
 - Focus: a 3 px `--primary` ring with a 2 px offset on every focusable element, never removed. Sticky headers do not cover the focused element (scroll padding is set).
