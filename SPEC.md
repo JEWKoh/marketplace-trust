@@ -15,51 +15,521 @@ Rules that hold for the whole project:
 
 ## 2. Parts and batches
 
-Smallest end-to-end product first. Each batch is one session and one pull request. Each service batch makes one commit series in one service folder. The order differs from the brief in one place: basic orders move to Part 5 because product reviews need an order to exist (D-20).
+The build is organised by feature microservice: one Part per service, each a vertical slice made of the service, its schema, its contract and contract tests, and the matching web feature folder and pages. A Part is demoable when its pull request is open. The default order below changes only with a written reason in DECISIONS.md. Each Part names the earlier Parts it needs and what it does when a service it calls is down.
 
-- Part 1: Repository skeleton, contracts folder, CI, PostgreSQL schemas, identity and web sign-in.
-- Part 2: Catalog and web listings, with status handling but no ML (everything is published).
-- Part 3: Trust service with the text models, the training workflow and metrics.json.
-- Part 4: Moderation service, moderator queue page and the fail-safe path in catalog.
-- Part 5: Community messages, basic orders, product reviews with sentiment (orders moved here from Part 6, D-20).
-- Part 6: Fraud: synthetic orders, fraud model, cost-based threshold, orders wired to trust and moderation.
-- Part 7: Proof: end-to-end flows and accessibility checks in GitHub Actions, README proof.
+Work rules for Parts (the full text is in section 19 and section 14):
 
-| Batch | Title | Service (one commit each) | Depends on | Covers |
-|---|---|---|---|---|
-| 1.1 | Repository skeleton, contracts and check scripts | platform | none | NF-TST-01, NF-TST-02, NF-CON-01, NF-COD-02, NF-A11Y-01, NF-LIC-01, NF-LIC-03, NF-DOC-01..NF-DOC-03, NF-PRC-01 |
-| 1.2 | CI workflows, PostgreSQL schemas and roles | platform | 1.1 | NF-SEC-09, NF-ZT-07, NF-DAT-01, NF-DAT-02, NF-LIC-02, NF-CI-01, NF-CI-02 |
-| 1.3 | Identity service | identity | 1.2 | F-IDN-01..F-IDN-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-07, NF-SEC-12, NF-ZT-01..NF-ZT-04, NF-ZT-06, NF-DAT-03, NF-COD-01, NF-COD-03 |
-| 1.4 | Web shell, sign in and sign up | web | 1.3 | F-WEB-01, F-WEB-02, F-WEB-09, F-WEB-20, NF-SEC-06, NF-SEC-08, NF-ZT-08..NF-ZT-10, NF-ST-01, NF-A11Y-02..NF-A11Y-04 |
-| 1.5 | Part 1 coverage report and senior review | process | 1.4 | NF-TST-03, NF-PRC-02 |
-| 2.1 | Catalog service | catalog | 1.5 | F-CAT-01..F-CAT-08, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-FS-01, NF-FS-02, NF-OBS-01..NF-OBS-03, NF-DAT-03, NF-COD-01, NF-COD-03 |
-| 2.2 | Web listing pages, sell page and dashboard listings | web | 2.1 | F-WEB-03..F-WEB-08, F-WEB-21, NF-ST-05 |
-| 2.3 | Part 2 coverage report and senior review | process | 2.2 | none (documents and process) |
-| 3.1 | Training pipeline, datasets and metrics.json | trust | 2.3 | F-TRU-10, NF-CI-03, NF-ML-01 |
-| 3.2 | Trust text scoring API and plain model evaluation | trust | 3.1 | F-TRU-01..F-TRU-06, F-TRU-08, F-TRU-09, NF-SEC-01, NF-SEC-03..NF-SEC-05, NF-SEC-10, NF-DAT-04, NF-COD-01, NF-COD-04, NF-OBS-01..NF-OBS-03, NF-ZT-01..NF-ZT-04, NF-ZT-06 |
-| 3.3 | Injection red-team list and report | trust | 3.2 | F-TRU-11 |
-| 3.4 | Part 3 coverage report and senior review | process | 3.3 | none (documents and process) |
-| 4.1 | Moderation service | moderation | 3.4 | F-MOD-01..F-MOD-05, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03 |
-| 4.2 | Catalog wired to trust and moderation, fail-safe | catalog | 4.1 | F-CAT-09 |
-| 4.3 | Web moderator queue and status words | web | 4.2 | F-WEB-10, F-WEB-11, NF-ZT-11, NF-ST-02, NF-ST-04 |
-| 4.4 | Part 4 coverage report and senior review | process | 4.3 | none (documents and process) |
-| 5.1 | Community messages | community | 4.4 | F-COM-01..F-COM-03, F-COM-10, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03 |
-| 5.2 | Web inbox and message seller | web | 5.1 | F-WEB-12 |
-| 5.3 | Orders service (no fraud scoring yet) | orders | 5.2 | F-ORD-01..F-ORD-05, F-ORD-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03 |
-| 5.4 | Web cart, checkout and order history | web | 5.3 | F-WEB-13..F-WEB-16, NF-ST-03 |
-| 5.5 | Community product reviews and sentiment | community | 5.4 | F-COM-04..F-COM-09, F-COM-11 |
-| 5.6 | Web reviews, sentiment summaries and seller trend | web | 5.5 | F-WEB-17..F-WEB-19 |
-| 5.7 | Part 5 coverage report and senior review | process | 5.6 | none (documents and process) |
-| 6.1 | Synthetic orders and fraud model training | trust | 5.7 | F-TRU-12, F-TRU-13 |
-| 6.2 | Trust fraud scoring endpoint | trust | 6.1 | F-TRU-07 |
-| 6.3 | Orders wired to trust and moderation, fail-safe | orders | 6.2 | F-ORD-06 |
-| 6.4 | Web held orders and moderator order items | web | 6.3 | F-WEB-22 |
-| 6.5 | Part 6 coverage report and senior review | process | 6.4 | none (documents and process) |
-| 7.1 | End-to-end flows and axe checks in GitHub Actions | platform | 6.5 | NF-TST-04, NF-A11Y-05, NF-DOC-04 |
-| 7.2 | README proof and final checks | platform | 7.1 | none (documents and process) |
-| 7.3 | Junior review of the whole project | process | 7.2 | none (documents and process) |
+- One Part is one branch `part-<N>-<service>` and one pull request. Each batch is a series of small commits inside it. Only the owner merges.
+- Batch numbers follow FRAMEWORK.md section 1.1: task K-`part`.`batch`.`n`. Inside a batch the order is test, feat, then refactor only if needed.
+- A task is ticked only after its tests pass. A `User check:` line is never ticked by an agent.
+- From Part 2 on, batch `N.1` is the senior review of the Part N-1 pull request. Part 1 has no review. The junior review is the last batch of Part 9.
 
-Senior review of every service pull request starts with the second service (catalog, batch 2.1). Part reviews and the junior review are batches 1.5, 2.3, 3.4, 4.4, 5.7, 6.5 and 7.3 (section 12).
+| Part | Batches | What exists at the end |
+|---|---|---|
+| 1 Platform skeleton | 1.1 skeleton and check scripts, 1.2 CI and schemas, 1.3 web shell, 1.4 coverage report | Repository, contracts folder, CI, five schemas and roles, web shell with banner and the MarketplaceClient with its fake |
+| 2 Identity with sign-in pages | 2.1 review of Part 1, 2.2 identity service, 2.3 web sign-in pages, 2.4 coverage report | A visitor can sign up, sign in and sign out |
+| 3 Catalog with browse, search and product pages | 3.1 review, 3.2 catalog service, 3.3 web listing pages, 3.4 coverage report | Browse, search, product, seller profile and sell pages, everything published by the temporary scorer |
+| 4 Orders with cart and fake checkout | 4.1 review, 4.2 orders service, 4.3 web cart and checkout, 4.4 coverage report | Cart, fake checkout, order history, seller orders |
+| 5 Trust with text models and training workflow | 5.1 review, 5.2 training, 5.3 text API, 5.4 red-team, 5.5 catalog wiring, 5.6 web status words, 5.7 coverage report | Five JSON models, metrics.json, trust API, catalog scored by trust and held when trust is down |
+| 6 Community with messages, reviews and sentiment | 6.1 review, 6.2 messages, 6.3 web inbox, 6.4 reviews and sentiment, 6.5 web reviews, 6.6 coverage report | Inbox, reviews with stars, sentiment summaries and seller trend |
+| 7 Moderation with queue page | 7.1 review, 7.2 moderation service, 7.3 owner wiring, 7.4 web queue, 7.5 coverage report | Moderator queue, decisions, audit log, held items resolved |
+| 8 Fraud scoring added to trust and orders | 8.1 review, 8.2 synthetic data and model, 8.3 scoring endpoint, 8.4 orders wiring, 8.5 web held orders, 8.6 coverage report | Fraud model with cost threshold, held orders shown as Under review |
+| 9 Proof | 9.1 review, 9.2 end-to-end and axe, 9.3 README proof, 9.4 junior review | Playwright screenshots and metrics.json as artifacts, README proof |
+
+### Order of Parts
+
+The order is the default order from the owner and is not changed. Two points inside it are recorded with reasons (DECISIONS.md):
+
+- Orders come before trust and keep a `PublishAllScorer` until Part 8, not Part 5. Reason (correctness): trust has no order endpoint until Part 8 (F-TRU-07), so in Part 5 there is nothing for orders to call. Catalog loses its scorer in Part 5. Higher priority lost: security (no scoring of orders) lost to delivery order for Parts 4 to 7 only, as in D-25. There is still no runtime switch.
+- Moderation arrives in Part 7. Catalog (Part 5) and community (Part 6) are written against a moderation client interface with a fake that passes the same contract suite. Without the real service the item stays held and is resent every 60 seconds, which is the fail-safe rule (D-09). Part 7 batch 7.3 switches on the real client and tests the whole path.
+
+Old batch numbers (before the re-plan) map to the new ones as follows, so older notes can be read: 1.3 to 2.2, 1.4 to 1.3 and 2.3, 2.1 to 3.2, 2.2 to 3.3, 3.1 to 5.2, 3.2 to 5.3, 3.3 to 5.4, 4.1 to 7.2, 4.2 to 5.5 and 7.3, 4.3 to 5.6 and 7.4, 5.1 to 6.2, 5.2 to 6.3, 5.3 to 4.2, 5.4 to 4.3, 5.5 to 6.4, 5.6 to 6.5, 6.1 to 8.2, 6.2 to 8.3, 6.3 to 8.4, 6.4 to 8.5, 7.1 to 9.2, 7.2 to 9.3, 7.3 to 9.4.
+
+### Parts in detail
+
+### Part 1: Platform skeleton
+
+- Services involved: platform (repository root, contracts, scripts, db, workflows) and the web shell
+- Needs: nothing earlier
+- When a service it calls is down: Nothing is called yet. The web shell talks only to the FakeMarketplaceClient in tests. CI jobs that need PostgreSQL fail when the service container is not ready and are not skipped.
+
+#### Batch 1.1: Repository skeleton, contracts and check scripts
+
+Service: platform. Depends on: none.
+Covers: NF-TST-01, NF-TST-02, NF-CON-01, NF-COD-02, NF-A11Y-01, NF-LIC-01, NF-LIC-03, NF-DOC-01..NF-DOC-03, NF-PRC-01
+
+- [ ] K-1.1.1 test (platform): Feature file and failing tests for the repository skeleton, contracts and check scripts.
+- [ ] K-1.1.2 feat (platform): Implement the repository skeleton, contracts and check scripts so that the tests pass.
+
+#### Batch 1.2: CI workflows, PostgreSQL schemas and roles
+
+Service: platform. Depends on: 1.1.
+Covers: NF-SEC-09, NF-ZT-07, NF-DAT-01, NF-DAT-02, NF-LIC-02, NF-CI-01, NF-CI-02
+
+- [ ] K-1.2.1 test (platform): Feature file and failing tests for the CI workflows, schemas and roles.
+- [ ] K-1.2.2 feat (platform): Implement the CI workflows, schemas and roles so that the tests pass.
+
+#### Batch 1.3: Web shell, shared UI, state and MarketplaceClient
+
+Service: web. Depends on: 1.2.
+Covers: F-WEB-01, F-WEB-09, F-WEB-20, NF-SEC-06, NF-SEC-08, NF-ZT-08..NF-ZT-10, NF-ST-01, NF-A11Y-02..NF-A11Y-04
+
+- [ ] K-1.3.1 test (web): Feature file and failing tests for the web shell, the MarketplaceClient interface and its fake.
+- [ ] K-1.3.2 feat (web): Implement the web shell, the MarketplaceClient interface and its fake so that the tests pass.
+
+#### Batch 1.4: Part 1 coverage and scan report
+
+Service: repo. Depends on: the other batches of Part 1.
+Covers: NF-TST-03
+
+- [ ] K-1.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [ ] K-1.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [ ] K-1.4.3 chore (repo): Open the Part 1 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 1 done-when list except the User check lines.
+
+Done when:
+
+- [ ] The check scripts exist with fixture tests (documents, IDs, contrast, licences, pins, commit scopes, PROGRESS.md length).
+- [ ] CI runs build, tests against PostgreSQL, licence audit, vulnerability audit and secret scan, with pinned actions and read-only permissions.
+- [ ] The five schemas and five roles exist and each role can reach only its own schema.
+- [ ] The web shell renders the banner, header and footer on every page and the MarketplaceClient fake passes the contract suite.
+- [ ] User check: open the Part 1 pull request and read the CI result.
+- [ ] User check: start web locally and see the banner on an empty page.
+
+### Part 2: Identity with sign-in pages
+
+- Services involved: identity (4001) and the web auth feature folder and pages
+- Needs: Part 1
+- When a service it calls is down: Identity is the only service. If identity is down, web shows a sign-in unavailable message (E_UPSTREAM) and every page that needs a session shows the signed-out view with that message. Nothing is saved.
+
+#### Batch 2.1: Senior review of the Part 1 pull request
+
+Service: repo. Depends on: Part 1 pull request open.
+Covers: NF-PRC-02
+
+- [ ] K-2.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 1 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [ ] K-2.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+
+#### Batch 2.2: Identity service
+
+Service: identity. Depends on: 2.1.
+Covers: F-IDN-01..F-IDN-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-07, NF-SEC-12, NF-ZT-01..NF-ZT-04, NF-ZT-06, NF-DAT-03, NF-COD-01, NF-COD-03
+
+- [ ] K-2.2.1 test (identity): Feature file and failing tests for the identity service.
+- [ ] K-2.2.2 feat (identity): Implement the identity service so that the tests pass.
+
+#### Batch 2.3: Web sign-in and sign-up pages
+
+Service: web. Depends on: 2.2.
+Covers: F-WEB-02
+
+- [ ] K-2.3.1 test (web): Feature file and failing tests for the sign-in, sign-up and become-seller pages.
+- [ ] K-2.3.2 feat (web): Implement the sign-in, sign-up and become-seller pages so that the tests pass.
+
+#### Batch 2.4: Part 2 coverage and scan report
+
+Service: repo. Depends on: the other batches of Part 2.
+Covers: NF-TST-03
+
+- [ ] K-2.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [ ] K-2.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [ ] K-2.4.3 chore (repo): Open the Part 2 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 2 done-when list except the User check lines.
+
+Done when:
+
+- [ ] A visitor can sign up, sign in and sign out through web, and a wrong password shows the generic message.
+- [ ] Identity passes the contract examples and the seed creates 7 accounts.
+- [ ] With identity stopped, the sign-in page shows the unavailable message and saves nothing.
+- [ ] The senior review of the Part 1 pull request has no open Critical or Required finding.
+- [ ] User check: sign up with a new email and sign out again.
+- [ ] User check: stop identity and read the message on the sign-in page.
+
+### Part 3: Catalog with browse, search and product pages
+
+- Services involved: catalog (4002) and the web listings feature folder and pages
+- Needs: Parts 1 and 2 (identity resolves sessions)
+- When a service it calls is down: Public reads of published listings need no session and keep working. An endpoint that needs a session returns E_UPSTREAM when identity is down. Trust does not exist yet: a PublishAllScorer allows everything (D-25), and Part 5 deletes it.
+
+#### Batch 3.1: Senior review of the Part 2 pull request
+
+Service: repo. Depends on: Part 2 pull request open.
+
+- [ ] K-3.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 2 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [ ] K-3.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+
+#### Batch 3.2: Catalog service
+
+Service: catalog. Depends on: 3.1.
+Covers: F-CAT-01..F-CAT-08, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-FS-01, NF-FS-02, NF-OBS-01..NF-OBS-03, NF-DAT-03, NF-COD-01, NF-COD-03
+
+- [ ] K-3.2.1 test (catalog): Feature file and failing tests for the catalog service with the temporary PublishAllScorer.
+- [ ] K-3.2.2 feat (catalog): Implement the catalog service with the temporary PublishAllScorer so that the tests pass.
+
+#### Batch 3.3: Web listing pages, sell page and dashboard listings
+
+Service: web. Depends on: 3.2.
+Covers: F-WEB-03..F-WEB-08, F-WEB-21, NF-ST-05
+
+- [ ] K-3.3.1 test (web): Feature file and failing tests for the home, search, product, seller profile, sell and dashboard pages.
+- [ ] K-3.3.2 feat (web): Implement the home, search, product, seller profile, sell and dashboard pages so that the tests pass.
+
+#### Batch 3.4: Part 3 coverage and scan report
+
+Service: repo. Depends on: the other batches of Part 3.
+Covers: NF-TST-03
+
+- [ ] K-3.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [ ] K-3.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [ ] K-3.4.3 chore (repo): Open the Part 3 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 3 done-when list except the User check lines.
+
+Done when:
+
+- [ ] A visitor can browse, search, filter, sort, open a product and a seller profile.
+- [ ] A seller can create, edit, archive and list own listings, and everything is published.
+- [ ] The 12 SVG pictures and the seed data (4 categories, 12 listings) exist.
+- [ ] With identity stopped, the home page and a product page still load.
+- [ ] User check: search for a word from a seeded title and open the product.
+- [ ] User check: create a listing as a seller and see it on the dashboard.
+
+### Part 4: Orders with cart and fake checkout
+
+- Services involved: orders (4004) and the web cart, checkout and orders feature folders and pages
+- Needs: Parts 1 to 3 (identity for sessions, catalog for prices and sellers)
+- When a service it calls is down: If catalog is down, checkout returns E_UPSTREAM and saves no order, because prices must be read before saving. If identity is down, order pages return E_UPSTREAM. Order history of a signed-in buyer needs identity only. Trust does not exist yet: orders use a PublishAllScorer until Part 8 (D-25, reason in 'Order of Parts').
+
+#### Batch 4.1: Senior review of the Part 3 pull request
+
+Service: repo. Depends on: Part 3 pull request open.
+
+- [ ] K-4.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 3 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [ ] K-4.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+
+#### Batch 4.2: Orders service (no fraud scoring yet)
+
+Service: orders. Depends on: 4.1.
+Covers: F-ORD-01..F-ORD-05, F-ORD-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03
+
+- [ ] K-4.2.1 test (orders): Feature file and failing tests for the orders service.
+- [ ] K-4.2.2 feat (orders): Implement the orders service so that the tests pass.
+
+#### Batch 4.3: Web cart, checkout, order history and seller orders
+
+Service: web. Depends on: 4.2.
+Covers: F-WEB-13..F-WEB-16, NF-ST-03
+
+- [ ] K-4.3.1 test (web): Feature file and failing tests for the cart, checkout, confirmation, history and seller orders pages.
+- [ ] K-4.3.2 feat (web): Implement the cart, checkout, confirmation, history and seller orders pages so that the tests pass.
+
+#### Batch 4.4: Part 4 coverage and scan report
+
+Service: repo. Depends on: the other batches of Part 4.
+Covers: NF-TST-03
+
+- [ ] K-4.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [ ] K-4.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [ ] K-4.4.3 chore (repo): Open the Part 4 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 4 done-when list except the User check lines.
+
+Done when:
+
+- [ ] A buyer can add to the cart, check out with an address and the demo payment, see the confirmation and see the order in history.
+- [ ] No card data is requested anywhere and orders are confirmed immediately by the temporary scorer.
+- [ ] The cart count and total are computed and not stored.
+- [ ] With catalog stopped, checkout shows an error and no order exists.
+- [ ] User check: buy two items and find the order in history.
+- [ ] User check: read the banner on the checkout page.
+
+### Part 5: Trust with text models and training workflow
+
+- Services involved: trust (4006), catalog wiring, and the web status words on the seller dashboard
+- Needs: Parts 1 to 3 (training workflow and CI from Part 1, catalog to wire in Part 3)
+- When a service it calls is down: If trust is down, slower than 2000 ms or returns an invalid body, catalog keeps the new or edited listing held with reason trust_unavailable (D-09) and never shows it to others. Moderation does not exist yet: queue calls go to a fake in tests, and in the running system the item stays held and is resent every 60 seconds. Orders keep the temporary scorer.
+
+#### Batch 5.1: Senior review of the Part 4 pull request
+
+Service: repo. Depends on: Part 4 pull request open.
+
+- [ ] K-5.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 4 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [ ] K-5.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+
+#### Batch 5.2: Training pipeline, datasets and metrics.json
+
+Service: trust. Depends on: 5.1.
+Covers: F-TRU-10, NF-CI-03, NF-ML-01
+
+- [ ] K-5.2.1 test (trust): Feature file and failing tests for the training pipeline and metrics.json.
+- [ ] K-5.2.2 feat (trust): Implement the training pipeline and metrics.json so that the tests pass.
+
+#### Batch 5.3: Trust text scoring API and plain model evaluation
+
+Service: trust. Depends on: 5.2.
+Covers: F-TRU-01..F-TRU-06, F-TRU-08, F-TRU-09, NF-SEC-01, NF-SEC-03..NF-SEC-05, NF-SEC-10, NF-DAT-04, NF-COD-01, NF-COD-04, NF-OBS-01..NF-OBS-03, NF-ZT-01..NF-ZT-04, NF-ZT-06
+
+- [ ] K-5.3.1 test (trust): Feature file and failing tests for the text scoring API and the plain model evaluation.
+- [ ] K-5.3.2 feat (trust): Implement the text scoring API and the plain model evaluation so that the tests pass.
+
+#### Batch 5.4: Injection red-team list and report
+
+Service: trust. Depends on: 5.3.
+Covers: F-TRU-11
+
+- [ ] K-5.4.1 test (trust): Feature file and failing tests for the red-team list and report.
+- [ ] K-5.4.2 feat (trust): Implement the red-team list and report so that the tests pass.
+
+#### Batch 5.5: Catalog wired to trust and the moderation client, fail-safe
+
+Service: catalog. Depends on: 5.3.
+Covers: F-CAT-09
+
+- [ ] K-5.5.1 test (catalog): Feature file and failing tests for trust scoring, the moderation client with its fake, and the fail-safe path; delete the PublishAllScorer.
+- [ ] K-5.5.2 feat (catalog): Implement trust scoring, the moderation client with its fake, and the fail-safe path; delete the PublishAllScorer so that the tests pass.
+
+#### Batch 5.6: Web status words for held and blocked listings
+
+Service: web. Depends on: 5.5.
+Covers: F-WEB-11, NF-ST-02
+
+- [ ] K-5.6.1 test (web): Feature file and failing tests for the status words on the seller dashboard.
+- [ ] K-5.6.2 feat (web): Implement the status words on the seller dashboard so that the tests pass.
+
+#### Batch 5.7: Part 5 coverage and scan report
+
+Service: repo. Depends on: the other batches of Part 5.
+Covers: NF-TST-03
+
+- [ ] K-5.7.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [ ] K-5.7.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [ ] K-5.7.3 chore (repo): Open the Part 5 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 5 done-when list except the User check lines.
+
+Done when:
+
+- [ ] Five JSON models and metrics.json are produced by the training workflow as artifacts and the parity test passes on every test row.
+- [ ] The trust API passes its contract and role tests and the red-team report exists with its misses listed.
+- [ ] Catalog uses trust and the catalog PublishAllScorer is deleted.
+- [ ] With trust stopped, a new listing is held and is invisible to other users, and its owner sees the word Under review.
+- [ ] User check: read metrics.json from the workflow artifacts.
+- [ ] User check: stop trust and create a listing.
+
+### Part 6: Community with messages, reviews and sentiment
+
+- Services involved: community (4003) and the web messages and reviews feature folders and pages
+- Needs: Parts 1 to 5 (identity, catalog, orders for review eligibility, trust for text scores)
+- When a service it calls is down: Trust down: the message or review is held with trust_unavailable. Orders down: a review is refused with E_UPSTREAM because eligibility must be confirmed. Catalog down: a new message or review is refused with E_UPSTREAM, existing published items are still read. Identity down: E_UPSTREAM. Moderation does not exist yet: items stay held and are resent every 60 seconds.
+
+#### Batch 6.1: Senior review of the Part 5 pull request
+
+Service: repo. Depends on: Part 5 pull request open.
+
+- [ ] K-6.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 5 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [ ] K-6.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+
+#### Batch 6.2: Community messages
+
+Service: community. Depends on: 6.1.
+Covers: F-COM-01..F-COM-03, F-COM-10, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03
+
+- [ ] K-6.2.1 test (community): Feature file and failing tests for messages.
+- [ ] K-6.2.2 feat (community): Implement messages so that the tests pass.
+
+#### Batch 6.3: Web inbox and message seller
+
+Service: web. Depends on: 6.2.
+Covers: F-WEB-12
+
+- [ ] K-6.3.1 test (web): Feature file and failing tests for the inbox and the message seller form.
+- [ ] K-6.3.2 feat (web): Implement the inbox and the message seller form so that the tests pass.
+
+#### Batch 6.4: Community product reviews and sentiment
+
+Service: community. Depends on: 6.3.
+Covers: F-COM-04..F-COM-09, F-COM-11
+
+- [ ] K-6.4.1 test (community): Feature file and failing tests for product reviews, sentiment summaries and the disagreement signal.
+- [ ] K-6.4.2 feat (community): Implement product reviews, sentiment summaries and the disagreement signal so that the tests pass.
+
+#### Batch 6.5: Web reviews, sentiment summaries and seller trend
+
+Service: web. Depends on: 6.4.
+Covers: F-WEB-17..F-WEB-19
+
+- [ ] K-6.5.1 test (web): Feature file and failing tests for the review form, the summaries and the seller trend.
+- [ ] K-6.5.2 feat (web): Implement the review form, the summaries and the seller trend so that the tests pass.
+
+#### Batch 6.6: Part 6 coverage and scan report
+
+Service: repo. Depends on: the other batches of Part 6.
+Covers: NF-TST-03
+
+- [ ] K-6.6.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [ ] K-6.6.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [ ] K-6.6.3 chore (repo): Open the Part 6 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 6 done-when list except the User check lines.
+
+Done when:
+
+- [ ] A buyer can message a seller, and the seller reads and replies in the inbox.
+- [ ] A buyer with an order can write a star review and the product page shows the sentiment summary and the seller page the trend.
+- [ ] Messages and reviews are held when trust is down.
+- [ ] A review whose stars and text disagree is flagged for the queue at low priority and stays published.
+- [ ] User check: write a review with 5 stars and clearly negative text.
+- [ ] User check: stop trust and send a message.
+
+### Part 7: Moderation with queue page
+
+- Services involved: moderation (4005), queue wiring in catalog, community and orders, and the web moderation feature folder and page
+- Needs: Parts 1 to 6 (identity for moderator sessions, catalog, community and orders as owners)
+- When a service it calls is down: If an owner service is down when a moderator decides, moderation keeps the item open and returns E_UPSTREAM so the decision can be retried (F-MOD-03). If identity is down, queue and audit pages return E_UPSTREAM. Owner services keep held items and resend them every 60 seconds until moderation answers.
+
+#### Batch 7.1: Senior review of the Part 6 pull request
+
+Service: repo. Depends on: Part 6 pull request open.
+
+- [ ] K-7.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 6 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [ ] K-7.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+
+#### Batch 7.2: Moderation service
+
+Service: moderation. Depends on: 7.1.
+Covers: F-MOD-01..F-MOD-05, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03
+
+- [ ] K-7.2.1 test (moderation): Feature file and failing tests for the moderation service.
+- [ ] K-7.2.2 feat (moderation): Implement the moderation service so that the tests pass.
+
+#### Batch 7.3: Owner services use the real moderation service
+
+Service: integration. Depends on: 7.2.
+Covers: NF-FS-01, NF-FS-02
+
+- [ ] K-7.3.1 test (integration): Failing integration tests: a held listing and a held message reach the real queue, a decision publishes or blocks them, and a stopped moderation service leaves them held and resent.
+- [ ] K-7.3.2 feat (catalog, community): Switch the real moderation client on in catalog and community configuration, one commit per service, with no code path that skips the queue.
+
+#### Batch 7.4: Web moderator queue and decisions
+
+Service: web. Depends on: 7.2.
+Covers: F-WEB-10, NF-ZT-11, NF-ST-04
+
+- [ ] K-7.4.1 test (web): Feature file and failing tests for the moderator queue page, decisions and audit view.
+- [ ] K-7.4.2 feat (web): Implement the moderator queue page, decisions and audit view so that the tests pass.
+
+#### Batch 7.5: Part 7 coverage and scan report
+
+Service: repo. Depends on: the other batches of Part 7.
+Covers: NF-TST-03
+
+- [ ] K-7.5.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [ ] K-7.5.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [ ] K-7.5.3 chore (repo): Open the Part 7 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 7 done-when list except the User check lines.
+
+Done when:
+
+- [ ] A moderator can work the queue, approve one item and reject another, and the audit log shows both.
+- [ ] Held listings, messages and reviews from the earlier Parts reach the real queue and a decision changes their status.
+- [ ] With moderation stopped, new items stay held and are resent every 60 seconds.
+- [ ] User check: sign in as the seeded moderator and decide an item.
+- [ ] User check: stop moderation and read the held status words.
+
+### Part 8: Fraud scoring added to trust and orders
+
+- Services involved: trust fraud model and endpoint (4006), orders wiring (4004), and the web held-order display
+- Needs: Parts 1 to 7 (orders from Part 4, trust from Part 5, moderation from Part 7)
+- When a service it calls is down: If trust is down, slower than 2000 ms or invalid, the order is held and the buyer sees Under review. If moderation is down the order stays held and is resent every 60 seconds. If catalog or identity is down, behaviour is as in Part 4.
+
+#### Batch 8.1: Senior review of the Part 7 pull request
+
+Service: repo. Depends on: Part 7 pull request open.
+
+- [ ] K-8.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 7 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [ ] K-8.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+
+#### Batch 8.2: Synthetic orders and fraud model training
+
+Service: trust. Depends on: 8.1.
+Covers: F-TRU-12, F-TRU-13
+
+- [ ] K-8.2.1 test (trust): Feature file and failing tests for the synthetic generator, the fraud model and the cost table.
+- [ ] K-8.2.2 feat (trust): Implement the synthetic generator, the fraud model and the cost table so that the tests pass.
+
+#### Batch 8.3: Trust fraud scoring endpoint
+
+Service: trust. Depends on: 8.2.
+Covers: F-TRU-07
+
+- [ ] K-8.3.1 test (trust): Feature file and failing tests for the order scoring endpoint.
+- [ ] K-8.3.2 feat (trust): Implement the order scoring endpoint so that the tests pass.
+
+#### Batch 8.4: Orders wired to trust and moderation, fail-safe
+
+Service: orders. Depends on: 8.3.
+Covers: F-ORD-06
+
+- [ ] K-8.4.1 test (orders): Feature file and failing tests for trust scoring and the fail-safe path; delete the PublishAllScorer.
+- [ ] K-8.4.2 feat (orders): Implement trust scoring and the fail-safe path; delete the PublishAllScorer so that the tests pass.
+
+#### Batch 8.5: Web held orders and moderator order items
+
+Service: web. Depends on: 8.4.
+Covers: F-WEB-22
+
+- [ ] K-8.5.1 test (web): Feature file and failing tests for the Under review display and order items in the queue.
+- [ ] K-8.5.2 feat (web): Implement the Under review display and order items in the queue so that the tests pass.
+
+#### Batch 8.6: Part 8 coverage and scan report
+
+Service: repo. Depends on: the other batches of Part 8.
+Covers: NF-TST-03
+
+- [ ] K-8.6.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [ ] K-8.6.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [ ] K-8.6.3 chore (repo): Open the Part 8 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 8 done-when list except the User check lines.
+
+Done when:
+
+- [ ] The synthetic generator, fraud model, cost table and stored threshold exist and the README quotes only numbers from metrics.json.
+- [ ] Orders use trust and moderation and the orders PublishAllScorer is deleted.
+- [ ] A held order shows Under review to its buyer and is not counted as confirmed.
+- [ ] User check: read the cost table in metrics.json.
+- [ ] User check: stop trust and place an order.
+
+### Part 9: Proof
+
+- Services involved: platform (end-to-end flows, axe, README proof) and a final review
+- Needs: Parts 1 to 8
+- When a service it calls is down: If a service is down in a flow, the flow is a fail-safe step in the proof script (section 23), not a hidden failure. A failed flow fails the workflow.
+
+#### Batch 9.1: Senior review of the Part 8 pull request
+
+Service: repo. Depends on: Part 8 pull request open.
+
+- [ ] K-9.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 8 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [ ] K-9.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+
+#### Batch 9.2: End-to-end flows and axe checks in GitHub Actions
+
+Service: platform. Depends on: 9.1.
+Covers: NF-TST-04, NF-A11Y-05, NF-DOC-04
+
+- [ ] K-9.2.1 test (e2e): Feature file and failing tests for the Playwright flows and axe checks, following the proof script in section 23.
+- [ ] K-9.2.2 feat (e2e): Implement the Playwright flows and axe checks, so that the tests pass, following the proof script in section 23.
+
+#### Batch 9.3: README proof and final checks
+
+Service: platform. Depends on: 9.2.
+
+- [ ] K-9.3.1 docs (platform): Add to the README only the files and numbers the owner has committed under docs/proof/, and run the README proof check.
+- [ ] K-9.3.2 chore (repo): Run the full check scripts, the scans (report only) and update PROGRESS.md.
+
+#### Batch 9.4: Junior review of the whole project
+
+Service: repo. Depends on: 9.3.
+Covers: NF-PRC-02
+
+- [ ] K-9.4.1 docs (repo): In a new session run /code-review-and-quality as a junior reviewer on the whole repository. Label findings and change no code.
+- [ ] K-9.4.2 fix (as found): Fix only Critical and Required findings in one round and record the rest in PROGRESS.md.
+
+Done when:
+
+- [ ] All flows in section 11.2 pass in GitHub Actions and axe reports no violations on every page.
+- [ ] The workflow artifacts (screenshots and metrics.json) are ready for the owner to commit to docs/proof/.
+- [ ] The README proof check passes and the junior review is done.
+- [ ] User check: download the artifacts and commit them to docs/proof/.
+- [ ] User check: read the README limitations and merge, or not.
 
 ## 3. Services
 
@@ -311,7 +781,7 @@ See section 3. The browser reaches only web. The services reach PostgreSQL throu
 
 ### 7.2 identity schema
 
-Better Auth's tables use its default names and camelCase columns. The exact SQL is generated by the Better Auth CLI in K-1.3.1 and reviewed. Not verified: the SQL the CLI emits for the installed version.
+Better Auth's tables use its default names and camelCase columns. The exact SQL is generated by the Better Auth CLI in K-2.2.1 and reviewed. Not verified: the SQL the CLI emits for the installed version.
 
 ```mermaid
 erDiagram
@@ -562,24 +1032,31 @@ State ownership, rules and tests are in `.kiro/specs/web/design.md` section 2.3 
 
 ### 11.1 Coverage targets (measured at the end of each Part, per package)
 
-Coverage is a target and not a gate on each pull request. If an area is below its target, list the important untested behaviour and ask before writing more tests. Never add tests only to raise the number (NF-TST-03).
+Coverage is a target and not a gate on each pull request. If an area is below its target, list the important untested behaviour in PROGRESS.md and write tests for it only when they test real behaviour (autonomy rule 7 in section 14). Never add tests only to raise the number (NF-TST-03).
 
 | Part | Area | Target |
 |---|---|---|
-| 1 | identity domain logic | 90% |
-| 1 | identity API handlers | 80%, including 400, 401, 403, 404, 409, 413 and 429 |
-| 1 | web components | 70%, including sign-in and sign-up errors |
-| 2 | catalog domain logic and API handlers | 90% and 80% |
-| 2 | web components | 70%, including empty, loading and error states |
-| 3 | trust scoring and loader | 90%. API 80%. Parity test passes on every test row |
-| 4 | moderation domain logic and API handlers | 90% and 80%, including owner down and closed item |
-| 4 | catalog fail-safe paths | 90% on the held and retry logic |
-| 5 | community and orders domain logic and API handlers | 90% and 80% |
-| 5 | web components | 70% |
-| 6 | trust fraud and orders wiring | 90% and 80% |
-| 7 | Playwright | All flows in 11.2 pass, and axe reports no violations on every page |
+| 1 | check scripts | every script has fixture tests that pass and fail as expected |
+| 1 | web shell components and MarketplaceClient fake | 70%, including error and loading states |
+| 2 | identity domain logic | 90% |
+| 2 | identity API handlers | 80%, including 400, 401, 403, 404, 409, 413 and 429 |
+| 2 | web sign-in and sign-up components | 70%, including sign-in and sign-up errors |
+| 3 | catalog domain logic and API handlers | 90% and 80% |
+| 3 | web components | 70%, including empty, loading and error states |
+| 4 | orders domain logic and API handlers | 90% and 80% |
+| 4 | web cart, checkout and history components | 70% |
+| 5 | trust scoring and loader | 90%. API 80%. Parity test passes on every test row |
+| 5 | catalog fail-safe paths | 90% on the held and retry logic |
+| 6 | community domain logic and API handlers | 90% and 80% |
+| 6 | web inbox and review components | 70% |
+| 7 | moderation domain logic and API handlers | 90% and 80%, including owner down and closed item |
+| 7 | web moderator queue components | 70% |
+| 8 | trust fraud and orders wiring | 90% and 80% |
+| 9 | Playwright | All flows in 11.2 pass, and axe reports no violations on every page |
 
-### 11.2 End-to-end flows (Part 7)
+Coverage and scan numbers for a Part are produced by the last batch of the Part (for example K-2.4.1 and K-2.4.2).
+
+### 11.2 End-to-end flows (Part 9)
 
 1. Browse the home page and a category, search with filters and sort, open a product and a seller profile.
 2. Sign up, sign out, sign in. A wrong password shows the generic message.
@@ -597,15 +1074,15 @@ Each review uses the code-review-and-quality skill (https://github.com/addyosman
 
 | When | Reviewer | Focus |
 |---|---|---|
-| Every service pull request from the second service on (catalog, community, orders, moderation, trust) | Senior | Correctness, readability, architecture, security including section 6, performance, compliance with this spec |
-| Web pull requests from batch 2.2 on | Senior | Same, plus UIUX.md and accessibility rules |
-| End of each Part (batches 1.5, 2.3, 3.4, 4.4, 5.7, 6.5) | Senior, whole Part | The whole Part against its requirements, design and security checks. Done before merging the last pull request of the Part |
-| End of the project (batch 7.3) | Junior | Can a new developer understand it? Naming, confusing logic, missing tests, unclear README |
+| Start of Parts 2 to 9 (batches 2.1, 3.1, 4.1, 5.1, 6.1, 7.1, 8.1, 9.1) | Senior, whole previous Part pull request | The previous Part against its requirements, design, security checks (section 21) and this spec. Part 1 has no review before it. |
+| End of the project (batch 9.4) | Junior | Can a new developer understand it? Naming, confusing logic, missing tests, unclear README |
+
+One pull request is one Part, so the senior review covers every service and web change of that Part at once. The review happens in the first batch of the next Part, before any new code is written, and the owner merges the Part pull request.
 
 - Each review runs in a new session, separate from the author's, on a different model where available.
 - Reviewers do not change code.
 - Every finding has a file, a line and a label: Critical, Required, Optional or Nit (the FRAMEWORK.md section 4 labels, with the skill's labels mapped in DECISIONS.md D-19).
-- The author agent fixes only Critical and Required findings. One fix round, then escalate to the owner.
+- The author agent fixes only Critical and Required findings. One fix round, record what is not fixed in PROGRESS.md, then go on (autonomy rule 5 in section 14).
 - Only the owner merges.
 
 Senior prompt:
@@ -713,13 +1190,17 @@ Environment variables (placeholders in `.env.example`): `HOST` (127.0.0.1), `DAT
 
 A Part is complete when every item holds, in addition to FRAMEWORK.md section 5.
 
-- Part 1: the check scripts exist with fixture tests; CI runs build, tests against PostgreSQL, licence audit, vulnerability audit and secret scan; the five schemas and roles exist; a visitor can sign up, sign in and sign out through web; identity passes the contract examples; the senior review has no open Critical or Required finding.
-- Part 2: a visitor can browse, search, filter, sort, open a product and a seller profile; a seller can create, edit, archive and list own listings; everything is published; 12 SVG pictures and the seed data exist; the senior review of the Part is done.
-- Part 3: five JSON models and `metrics.json` are produced by the training workflow as artifacts; the parity test passes; the trust API passes its contract and role tests; the red-team report exists with its misses listed; the senior review is done.
-- Part 4: moderation works end to end with the audit log; catalog uses trust and moderation and the temporary scorer is deleted; with trust stopped a new listing is held and invisible to others; the moderator page works; the senior review is done.
-- Part 5: messages, the inbox, orders without fraud scoring, cart, checkout, order history, reviews with sentiment, summaries and the seller trend work; messages and reviews are held when trust is down; the senior review is done.
-- Part 6: the synthetic generator, fraud model, cost table and stored threshold exist; orders use trust and moderation and the temporary scorer is deleted; a held order shows Under review; the senior review is done.
-- Part 7: all flows in 11.2 pass in GitHub Actions with axe clean; the owner has artifacts to commit to `docs/proof/`; the README proof check passes; the junior review is done.
+- Part 1 (platform): the check scripts exist with fixture tests; CI runs build, tests against PostgreSQL, licence audit, vulnerability audit and secret scan; the five schemas and roles exist; the web shell and the MarketplaceClient fake pass the contract suite.
+- Part 2 (identity): a visitor can sign up, sign in and sign out through web; identity passes the contract examples; the senior review of Part 1 has no open Critical or Required finding.
+- Part 3 (catalog): a visitor can browse, search, filter, sort, open a product and a seller profile; a seller can create, edit, archive and list own listings; everything is published by the temporary scorer; 12 SVG pictures and the seed data exist; the senior review of Part 2 is done.
+- Part 4 (orders): cart, checkout, order history and seller orders work with the temporary scorer; no card data is requested; the senior review of Part 3 is done.
+- Part 5 (trust): five JSON models and `metrics.json` are produced by the training workflow as artifacts; the parity test passes; the trust API passes its contract and role tests; the red-team report exists with its misses listed; catalog uses trust and its temporary scorer is deleted; with trust stopped a new listing is held and invisible to others; the senior review of Part 4 is done.
+- Part 6 (community): messages, the inbox, reviews with sentiment, summaries and the seller trend work; messages and reviews are held when trust is down; the senior review of Part 5 is done.
+- Part 7 (moderation): moderation works end to end with the audit log; owner services send items to the real queue; the moderator page works; the senior review of Part 6 is done.
+- Part 8 (fraud): the synthetic generator, fraud model, cost table and stored threshold exist; orders use trust and moderation and the temporary scorer is deleted; a held order shows Under review; the senior review of Part 7 is done.
+- Part 9 (proof): all flows in 11.2 pass in GitHub Actions with axe clean; the owner has artifacts to commit to `docs/proof/`; the README proof check passes; the senior review of Part 8 and the junior review are done.
+
+Each Part also has its own done-when checklist in section 2, including User check lines that agents never tick.
 
 ## 17. Requirements and traceability
 
