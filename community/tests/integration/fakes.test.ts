@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Scorer } from "../../src/domain/ports.js";
-import { buildTestApp, call, listingOf, replyAs, sendMessage, signedIn, threadPath } from "../helpers/test-app.js";
+import type { MemoryMessageRepository } from "../helpers/memory-messages.js";
+import { buildTestApp, call, listingOf, replyAs, sendMessage, signedIn, threadPath, type BuildOptions } from "../helpers/test-app.js";
 import { messageStoreSuite } from "../helpers/message-store-suite.js";
 
 messageStoreSuite("memory fake", async () => {
@@ -126,5 +127,65 @@ describe("a bad answer from the scorer keeps the message held (NF-ZT-05)", () =>
     expect(ok.body).toMatchObject({ status: "published", holdReason: null });
     const reply = await replyAs(t, seller, buyer, mug);
     expect(reply.status).toBe("held");
+  });
+});
+
+describe("a message left pending by a failed update is scored later (NF-ZT-05)", () => {
+  /** The first update of a pending message fails, the way a store failure after the insert would. */
+  function failFirstUpdate(store: MemoryMessageRepository): MemoryMessageRepository {
+    const broken = Object.create(store) as MemoryMessageRepository;
+    let failed = false;
+    broken.transition = async (id, from, to, reason) => {
+      if (from === "pending" && !failed) {
+        failed = true;
+        throw new Error("connection lost");
+      }
+      return store.transition(id, from, to, reason);
+    };
+    return broken;
+  }
+
+  async function stuck(options: BuildOptions = {}) {
+    const t = buildTestApp({ ...options, messages: failFirstUpdate });
+    const seller = signedIn(t, "seller");
+    const buyer = signedIn(t, "buyer");
+    const mug = listingOf(t, seller);
+    const res = await call(t, "post", "/v1/messages", { cookie: buyer.cookie, body: { listingId: mug.id, body: "Hello" } });
+    expect(res.status).toBe(500);
+    expect(t.store.rows).toHaveLength(1);
+    expect(t.store.rows[0]).toMatchObject({ status: "pending" });
+    expect((await call(t, "get", "/v1/inbox", { cookie: seller.cookie })).body.items).toEqual([]);
+    return { t, seller, buyer, mug };
+  }
+
+  it("T-ZT-011: [community] a stale pending message is scored and published by the next resend", async () => {
+    const { t, seller } = await stuck();
+    t.clock.now += 61_000;
+    await t.service.resendDue();
+    expect(t.store.rows[0]).toMatchObject({ status: "published", holdReason: null });
+    expect((await call(t, "get", "/v1/inbox", { cookie: seller.cookie })).body.items).toHaveLength(1);
+  });
+
+  it("T-ZT-011: [community] a stale pending message that the scorer holds goes to moderation", async () => {
+    const { t } = await stuck({ scorer: { score: async () => ({ status: "held", holdReason: "spam_model" }) } });
+    t.clock.now += 61_000;
+    await t.service.resendDue();
+    expect(t.store.rows[0]).toMatchObject({ status: "held", holdReason: "spam_model", queued: true });
+    expect(t.moderation.items).toHaveLength(1);
+  });
+
+  it("T-ZT-011: [community] a pending message younger than 60 seconds is left alone", async () => {
+    const { t } = await stuck();
+    t.clock.now += 30_000;
+    await t.service.resendDue();
+    expect(t.store.rows[0]).toMatchObject({ status: "pending" });
+  });
+
+  it("T-ZT-011: [community] a stale pending message that trust cannot score is held, never published", async () => {
+    const { t, seller } = await stuck({ scorer: { score: async () => Promise.reject(new Error("down")) } });
+    t.clock.now += 61_000;
+    await t.service.resendDue();
+    expect(t.store.rows[0]).toMatchObject({ status: "held", holdReason: "trust_unavailable" });
+    expect((await call(t, "get", "/v1/inbox", { cookie: seller.cookie })).body.items).toEqual([]);
   });
 });

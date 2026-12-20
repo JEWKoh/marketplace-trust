@@ -119,6 +119,24 @@ export function messageStoreSuite(name: string, open: () => Promise<StoreUnderTe
       expect((await messages.listThread(listingId(50), "hb-held", "hb-held", 1, 20)).total).toBe(1);
     });
 
+    it(`T-ZT-011: [community] ${name} lists only pending messages older than the cutoff, oldest first`, async () => {
+      const { messages } = await store();
+      const base = new Date("2026-12-03T10:00:00.000Z").getTime();
+      const put = async (n: number, offset: number, to?: "held" | "published"): Promise<void> => {
+        await messages.insertPending({ id: newId(600 + n), listingId: listingId(60), sellerId: "sp-seller", buyerId: `sp-buyer-${n}`, senderId: `sp-buyer-${n}`, body: `Stale ${n}`, createdAt: new Date(base + offset) });
+        if (to === "held") await messages.transition(newId(600 + n), "pending", "held", "spam_model");
+        if (to === "published") await messages.transition(newId(600 + n), "pending", "published", null);
+      };
+      await put(2, 2000);
+      await put(1, 1000);
+      await put(3, 3000, "held");
+      await put(4, 4000, "published");
+      await put(5, 90_000);
+      const cutoff = new Date(base + 60_000);
+      expect((await messages.listStalePending(cutoff, 10)).map((r) => r.id)).toEqual([newId(601), newId(602)]);
+      expect((await messages.listStalePending(cutoff, 1)).map((r) => r.id)).toEqual([newId(601)]);
+    });
+
     it(`T-SEC-003: [community] ${name} treats injection strings as data`, async () => {
       const t = await store();
       const seller = signedIn(t.harness, "seller", "Injection Seller");
