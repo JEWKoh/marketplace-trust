@@ -20,6 +20,8 @@ Proof: not added yet.
 
 The only demonstration will be real output of this project's own CI: `metrics.json` from the training workflow, and Playwright screenshots of the real app (all services running together against a real PostgreSQL), uploaded as workflow artifacts. The owner commits them to `docs/proof/` in a later session. Captions will say what the data was (for fraud: synthetic). A script (`scripts/check-readme-proof.mjs`, planned) will check that every image and number this README references exists in a file in the repository. There are no mock-ups and no invented numbers.
 
+The planned proof script has 12 numbered steps, each naming the services involved. It is written in [SPEC.md section 23 (Proof script)](SPEC.md#23-proof-script). No step has run, so this README shows no result.
+
 ## Limitations
 
 - This is a demo that looks like a marketplace but is not one. Orders are fake and nothing is shipped.
@@ -61,8 +63,8 @@ All services listen on 127.0.0.1 only. One PostgreSQL server holds one schema pe
 | File | Content |
 |---|---|
 | FRAMEWORK.md | The delivery framework (copied unchanged, project-independent) |
-| SPEC.md | Master specification: parts, services, contracts, zero trust, data, models, tests, reviews, agent rules, traceability |
-| `.kiro/specs/<service>/` | Requirements, design and tasks for each service and for the platform |
+| SPEC.md | Master specification: Parts (one per feature service), services, contracts, zero trust, data, models, tests, reviews, agent rules, traceability |
+| `.kiro/specs/part-<N>-<service>/` | Requirements, design and tasks for each of the 9 Parts (platform, identity, catalog, orders, trust, community, moderation, fraud, proof) |
 | UIUX.md | Visual style, components, pages and accessibility rules |
 | DECISIONS.md | Sources, package decisions, licence exceptions and decision records |
 | DATA.md | Datasets, sampling and the synthetic fraud generator |

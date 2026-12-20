@@ -1,14 +1,22 @@
 # PROGRESS.md
 
-Replace lines, never append. 25 lines or fewer (NF-DOC-03).
+Replace lines, never append. 25 lines or fewer (NF-DOC-03, NF-DOC-06).
 
-Current stage: planning documents, branch `docs/planning-documents`. Nothing is built.
-Current batch: none. Planning is complete once this pull request is merged by the owner.
-Next step: owner reviews the planning pull request. Then start batch 1.1 (K-1.1.1) with the
-implementation prompt template in SPEC.md section 14.
-Blockers: none for planning.
-Open owner actions: complete the README setup checklist (including importing the
-code-review-and-quality skill in Kiro).
-Last verified state: documents only. Facts re-checked on 2026-12-20, see DECISIONS.md
-section 1. Items that could not be checked are listed in DECISIONS.md section 7.
-Review log: none yet. The first senior review is the catalog pull request (batch 2.1).
+Last completed Part: planning addendum (documents only). No build Part has started.
+Branch: `docs/planning-documents`. Pull request: #1 (open, owner merges).
+Review log: none yet. There is no review before Part 1. The first senior review is batch 2.1.
+
+Next session, first step: read SPEC.md sections 2, 14 and 19, then start Part 1 (platform skeleton)
+in `.kiro/specs/part-1-platform/`. Stop first if the planning pull request is not merged into main
+(hard stop, SPEC.md section 14 rule 3).
+Then: Part 2 identity (starts with the senior review of the Part 1 pull request), and so on in
+the order of SPEC.md section 2. One Part per session.
+
+Open problems:
+- Owner actions from the README setup checklist are not confirmed (Kiro Pro, repository settings,
+  importing the code-review-and-quality skill).
+- Items that could not be checked are in DECISIONS.md section 7, including whether later Kiro Web
+  changes allow a model choice again.
+- Unfixed review findings: none.
+
+Last verified state: documents only. The consistency script ran on the documents, nothing else ran.
