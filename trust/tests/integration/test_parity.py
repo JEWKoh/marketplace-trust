@@ -10,6 +10,8 @@ from model_fixtures import MODEL_NAMES, corpus
 from src.domain.model_file import load_model, load_models
 
 PARITY_TOLERANCE = 0.000001
+# SPEC.md section 14: words and word pairs, sublinear term frequency, 20000 terms (sentiment, toxicity) or 5000 (spam, injection).
+MAX_TERMS = {"sentiment": 20000, "toxicity": 20000, "spam": 5000, "injection": 5000}
 
 
 def test_t_tru_022_plain_evaluation_matches_scikit_learn_on_every_test_row(fixture_model_dir: Path) -> None:
@@ -19,8 +21,8 @@ def test_t_tru_022_plain_evaluation_matches_scikit_learn_on_every_test_row(fixtu
     for name in MODEL_NAMES:
         texts, labels = corpus(name)
         split = len(texts) * 3 // 4
-        vectorizer = TfidfVectorizer(max_features=20000)
-        classifier = LogisticRegression(random_state=42).fit(vectorizer.fit_transform(texts[:split]), labels[:split])
+        vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, max_features=MAX_TERMS[name])
+        classifier = LogisticRegression(C=1.0, random_state=42).fit(vectorizer.fit_transform(texts[:split]), labels[:split])
         expected = classifier.predict_proba(vectorizer.transform(texts[split:]))[:, 1]
         for text, p in zip(texts[split:], expected):
             biggest = max(biggest, abs(models[name].model.probability(text) - float(p)))

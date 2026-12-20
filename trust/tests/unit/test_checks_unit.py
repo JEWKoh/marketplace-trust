@@ -149,8 +149,7 @@ def test_t_cod_005_a_new_handler_is_picked_up_without_editing_the_runner(env: di
 
 def test_t_cod_005_runner_names_no_concrete_check() -> None:
     source = RUNNER.read_text(encoding="utf-8")
-    # "sentiment" is a field of the response contract, so the runner may name it. It names no check.
-    for word in ("injection", "toxicity", "spam"):
+    for word in ("injection", "toxicity", "spam", "sentiment"):
         assert word not in source, f"the runner must not name the {word} check"
 
 

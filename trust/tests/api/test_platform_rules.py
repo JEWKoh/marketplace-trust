@@ -3,6 +3,7 @@
 Not applicable to trust and without a test here: T-SEC-006 (e2e through web), T-ZT-006 and T-ZT-008 (moderation
 tokens and attributed writes: trust has no writes). Test titles carry the T-ID and [trust].
 """
+import ast
 import json
 import re
 import uuid
@@ -102,8 +103,22 @@ def test_t_sec_001_trust_unknown_field_is_rejected(env: dict[str, str]) -> None:
 
 
 def test_t_sec_002_trust_the_service_calls_no_other_service() -> None:
-    source = "\n".join(p.read_text(encoding="utf-8") for p in (Path(__file__).resolve().parents[2] / "src").rglob("*.py"))
-    assert not re.search(r"^\s*(?:import|from)\s+(?:httpx|requests|urllib|aiohttp|socket)\b", source, re.MULTILINE)
+    # The first form of this test banned the words anywhere in src. The shared error text "Too many requests."
+    # (contracts/service-wide) contains one of them, so the check reads the syntax tree instead. It is stricter
+    # than a word search on the import lines: it also catches an alias, an attribute use and a URL in a string.
+    banned = {"httpx", "requests", "urllib", "aiohttp", "socket"}
+    for path in (Path(__file__).resolve().parents[2] / "src").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                assert not {a.name.split(".")[0] for a in node.names} & banned, f"{path.name}:{node.lineno}"
+            elif isinstance(node, ast.ImportFrom):
+                assert (node.module or "").split(".")[0] not in banned, f"{path.name}:{node.lineno}"
+            elif isinstance(node, ast.Name):
+                assert node.id not in banned, f"{path.name}:{node.lineno}"
+            elif isinstance(node, ast.Attribute):
+                assert node.attr not in banned, f"{path.name}:{node.lineno}"
+            elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                assert not re.search(r"https?://|\b(?:httpx|aiohttp|urllib)\b", node.value), f"{path.name}:{node.lineno}"
 
 
 def test_t_sec_005_trust_role_matrix(env: dict[str, str]) -> None:
