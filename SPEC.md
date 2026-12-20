@@ -114,8 +114,8 @@ Covers: NF-PRC-02
 Service: identity. Depends on: 2.1.
 Covers: F-IDN-01..F-IDN-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-07, NF-SEC-12, NF-ZT-01..NF-ZT-04, NF-ZT-06, NF-DAT-03, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
-- [ ] K-2.2.1 test (identity): Feature file and failing tests for the identity service.
-- [ ] K-2.2.2 feat (identity): Implement the identity service so that the tests pass.
+- [x] K-2.2.1 test (identity): Feature file and failing tests for the identity service.
+- [x] K-2.2.2 feat (identity): Implement the identity service so that the tests pass.
 
 #### Batch 2.3: Web sign-in and sign-up pages
 

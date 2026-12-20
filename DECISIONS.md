@@ -395,6 +395,11 @@ Decided: (1) Web CI steps: `ci.yml` now installs, type-checks, lints, builds, te
 Options: add ESLint with jsx-a11y (not in D-15, needs a new record and a larger tree); keep the 404 status by dropping `loading.tsx` (loses the loading state UIUX.md asks for); put the Origin check in `proxy.ts` (refused: proxy makes no decision, NF-SEC-03).
 Why: smallest change that meets each requirement with a running test. Higher priority lost: none. Not verified: that `next build` and the tests behave the same on the GitHub runner, and the e2e tests (T-WEB-002, T-WEB-003, T-A11Y-003, T-A11Y-004, T-A11Y-007) in a real browser.
 
+### D-54 Identity service decisions (Part 2, batch 2.2)
+Decided: (1) identity keeps its own zod schemas in `identity/src/domain/schemas.ts` and the contract tests run the same example files through them and through `contracts/identity/` (NF-CON-01), because `contracts/` is outside the package's `rootDir`. Contract files and shapes are in `contracts/identity/`. (2) Identity has no outgoing calls, so T-SEC-002 is tested on the Better Auth answer (a malformed answer is an internal error, never shown), T-SEC-006 is an API test (Playwright cannot run in the sandbox) and T-ZT-008 reads the `caller` field of the log line. (3) The lookup endpoint answers only for `@example.test` addresses, so it cannot be used to find out whether a real address has an account. (4) Better Auth's own rate limiter and logger are off (D-23, NF-OBS-03). (5) The migration SQL was written from the table definitions of the installed Better Auth (`getAuthTables`), not from its CLI, which is a different release line (1.4.21). Not verified: that PostgreSQL accepts it and that Better Auth runs on it; the CI integration job is the first run. (6) `.github/workflows/ci.yml` got identity steps in its own commit, because `scripts/check-workflows.mjs` requires an audit step for every package folder. No step was removed or loosened.
+Options: change the checks; leave identity out of CI.
+Why: smallest change that keeps every check true. Higher priority lost: none.
+
 ## 6. Carry-over rules table (D-29)
 
 Every rule in the earlier patterns block is listed. "N/A" means not applicable here, with the reason.
