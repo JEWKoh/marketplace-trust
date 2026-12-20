@@ -114,24 +114,24 @@ Covers: NF-PRC-02
 Service: identity. Depends on: 2.1.
 Covers: F-IDN-01..F-IDN-07, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-07, NF-SEC-12, NF-ZT-01..NF-ZT-04, NF-ZT-06, NF-DAT-03, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
-- [ ] K-2.2.1 test (identity): Feature file and failing tests for the identity service.
-- [ ] K-2.2.2 feat (identity): Implement the identity service so that the tests pass.
+- [x] K-2.2.1 test (identity): Feature file and failing tests for the identity service.
+- [x] K-2.2.2 feat (identity): Implement the identity service so that the tests pass.
 
 #### Batch 2.3: Web sign-in and sign-up pages
 
 Service: web. Depends on: 2.2.
 Covers: F-WEB-02
 
-- [ ] K-2.3.1 test (web): Feature file and failing tests for the sign-in, sign-up and become-seller pages.
-- [ ] K-2.3.2 feat (web): Implement the sign-in, sign-up and become-seller pages so that the tests pass.
+- [x] K-2.3.1 test (web): Feature file and failing tests for the sign-in, sign-up and become-seller pages.
+- [x] K-2.3.2 feat (web): Implement the sign-in, sign-up and become-seller pages so that the tests pass.
 
 #### Batch 2.4: Part 2 coverage and scan report
 
 Service: repo. Depends on: the other batches of Part 2.
 Covers: NF-TST-03
 
-- [ ] K-2.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
-- [ ] K-2.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [x] K-2.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [x] K-2.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
 - [ ] K-2.4.3 chore (repo): Open the Part 2 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 2 done-when list except the User check lines.
 
 Done when:
@@ -139,7 +139,7 @@ Done when:
 - [ ] A visitor can sign up, sign in and sign out through web, and a wrong password shows the generic message.
 - [ ] Identity passes the contract examples and the seed creates 7 accounts.
 - [ ] With identity stopped, the sign-in page shows the unavailable message and saves nothing.
-- [ ] The senior review of the Part 1 pull request has no open Critical or Required finding.
+- [x] The senior review of the Part 1 pull request has no open Critical or Required finding.
 - [ ] User check: sign up with a new email and sign out again.
 - [ ] User check: stop identity and read the message on the sign-in page.
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cartStorageKey, useCartStore } from "@/store/cart-store";
 import { SiteHeader } from "./SiteHeader";
 
@@ -62,5 +62,45 @@ describe("header (F-WEB-01, NF-A11Y-06)", () => {
     window.localStorage.setItem(cartStorageKey, JSON.stringify({ state: { cartLines: [{ listingId: id1, quantity: 4 }] }, version: 1 }));
     render(<SiteHeader />);
     expect(await screen.findByRole("link", { name: "Cart, 4 items" })).toBeTruthy();
+  });
+});
+
+describe("header account (F-WEB-02)", () => {
+  it("T-WEB-004 a signed-in account shows its name, a Sign out button and no Sign in link", () => {
+    render(<SiteHeader account={{ displayName: "Ada Buyer", role: "buyer" }} />);
+    expect(screen.getByText("Signed in as Ada Buyer")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+    expect(useCartStore.getState().role).toBe("buyer");
+  });
+
+  it("F-WEB-02 a buyer sees a Become a seller link and a seller does not", () => {
+    const { unmount } = render(<SiteHeader account={{ displayName: "Ada Buyer", role: "buyer" }} />);
+    expect(screen.getByRole("link", { name: "Become a seller" }).getAttribute("href")).toBe("/become-seller");
+    unmount();
+    render(<SiteHeader account={{ displayName: "Sam Seller", role: "seller" }} />);
+    expect(screen.queryByRole("link", { name: "Become a seller" })).toBeNull();
+  });
+
+  it("F-WEB-02 a signed-out page clears a stale role in the store", () => {
+    useCartStore.setState({ role: "seller" });
+    render(<SiteHeader account={null} />);
+    expect(useCartStore.getState().role).toBeNull();
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
+  });
+
+  it("F-WEB-02 Sign out clears the role at once and posts to the web route", async () => {
+    const spy = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => Response.json({}));
+    vi.stubGlobal("fetch", spy);
+    try {
+      render(<SiteHeader account={{ displayName: "Ada Buyer", role: "buyer" }} />);
+      fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+      expect(useCartStore.getState().role).toBeNull();
+      await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+      expect(String(spy.mock.calls[0]?.[0])).toBe("/api/sign-out");
+      expect(spy.mock.calls[0]?.[1]?.method).toBe("POST");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

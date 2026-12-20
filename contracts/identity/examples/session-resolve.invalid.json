@@ -1,0 +1,11 @@
+{
+  "request": [
+    {},
+    { "cookie": 42 },
+    { "cookie": "a", "userId": "u1Qk3" }
+  ],
+  "response": [
+    { "userId": "u1Qk3", "role": "buyer", "displayName": "Ada" },
+    { "userId": "u1Qk3", "role": "buyer", "displayName": "Ada", "createdAt": "2026-12-20T18:28:20.833Z", "email": "ada@example.test" }
+  ]
+}

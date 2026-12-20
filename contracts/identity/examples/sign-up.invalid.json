@@ -1,0 +1,14 @@
+{
+  "request": [
+    { "name": "Ada", "email": "ada@example.test", "password": "short" },
+    { "name": "Ada", "email": "ada@example.test", "password": "correct horse battery", "role": "moderator" },
+    { "name": "", "email": "ada@example.test", "password": "correct horse battery" },
+    { "name": "Ada", "email": "not-an-email", "password": "correct horse battery" },
+    { "email": "ada@example.test", "password": "correct horse battery" }
+  ],
+  "response": [
+    { "user": { "id": "u1Qk3", "displayName": "Ada", "role": "admin" } },
+    { "user": { "id": "u1Qk3", "displayName": "Ada", "role": "buyer", "email": "ada@example.test" } },
+    {}
+  ]
+}

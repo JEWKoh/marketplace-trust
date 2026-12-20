@@ -1,0 +1,9 @@
+{
+  "request": [
+    { "cookie": "__Secure-better-auth.session_token=abc.def" },
+    { "cookie": "" }
+  ],
+  "response": [
+    { "userId": "u1Qk3", "role": "moderator", "displayName": "Mo Derator", "createdAt": "2026-12-20T18:28:20.833Z" }
+  ]
+}

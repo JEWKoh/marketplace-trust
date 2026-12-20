@@ -4,6 +4,9 @@ import { minTokenLength, services } from "../config/services";
 import type { Env } from "../config/web";
 
 /** Any object with a zod-style safeParse. Keeps web and contracts/ free of a shared zod type. */
+/** The longest cookie header identity accepts (SPEC.md section 4). A longer one is refused here and never sent. */
+export const maxCookieLength = 4096;
+
 export type ResponseSchema<T> = { safeParse(data: unknown): { success: true; data: T } | { success: false } };
 
 export type CallOptions<T> = {
@@ -17,6 +20,10 @@ export type CallOptions<T> = {
   cookie?: string;
   /** The client IP, forwarded as X-Client-Ip. */
   clientIp?: string;
+  /** The web origin, sent as Origin on the user endpoints that check it (SPEC.md section 6.4). */
+  origin?: string;
+  /** Called with the headers of an answer that passed its schema, so that Set-Cookie can be relayed. */
+  onHeaders?: (headers: Headers) => void;
   /** False for GET /health, which needs no token. */
   withToken?: boolean;
   fetchImpl?: typeof fetch;
@@ -38,6 +45,9 @@ function parseJson(text: string): { ok: true; value: unknown } | { ok: false } {
  * error code passes on the code and the safe message only, never the raw body (F-WEB-20).
  */
 export async function callService<T>(options: CallOptions<T>): Promise<ClientResult<T>> {
+  if (options.cookie !== undefined && options.cookie.length > maxCookieLength) {
+    return { kind: "error", error: { code: "E_VALIDATION", message: "The request is not valid." } };
+  }
   const config = services[options.service];
   const env = options.env ?? process.env;
   const withToken = options.withToken ?? true;
@@ -55,6 +65,7 @@ export async function callService<T>(options: CallOptions<T>): Promise<ClientRes
   if (withToken && token !== undefined) headers.set("Authorization", `Bearer ${token}`);
   if (options.cookie !== undefined) headers.set("X-User-Cookie", options.cookie);
   if (options.clientIp !== undefined) headers.set("X-Client-Ip", options.clientIp);
+  if (options.origin !== undefined) headers.set("Origin", options.origin);
   if (options.body !== undefined) headers.set("Content-Type", "application/json");
 
   try {
@@ -70,7 +81,9 @@ export async function callService<T>(options: CallOptions<T>): Promise<ClientRes
     if (!parsed.ok) return { kind: "unavailable" };
     if (response.ok) {
       const checked = options.schema.safeParse(parsed.value);
-      return checked.success ? { kind: "ok", data: checked.data } : { kind: "unavailable" };
+      if (!checked.success) return { kind: "unavailable" };
+      options.onHeaders?.(response.headers);
+      return { kind: "ok", data: checked.data };
     }
     const refusal = errorBodySchema.safeParse(parsed.value);
     return refusal.success ? { kind: "error", error: { code: refusal.data.error.code, message: refusal.data.error.message } } : { kind: "unavailable" };

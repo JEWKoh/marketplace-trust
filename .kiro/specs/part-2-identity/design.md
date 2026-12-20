@@ -22,9 +22,9 @@ Port 4001. TypeScript, Express 5, Better Auth.
 |---|---|---|---|---|---|---|
 | GET | /health | anyone | none | HealthResponse | none | NF-OBS-02 |
 | POST | /v1/sign-up | web | SignUpRequest | SignUpResponse | E_VALIDATION, E_CONFLICT, E_RATE_LIMIT, E_ORIGIN | F-IDN-01, F-IDN-06 |
-| POST | /v1/sign-in | web | SignInRequest | SignInResponse | E_VALIDATION, E_UNAUTHENTICATED, E_RATE_LIMIT | F-IDN-02, F-IDN-06 |
-| POST | /v1/sign-out | web (with session cookie) | none | EmptyResponse | E_UNAUTHENTICATED | F-IDN-02 |
-| POST | /v1/me/seller | web (with session cookie) | none | MeResponse | E_UNAUTHENTICATED, E_FORBIDDEN | F-IDN-04 |
+| POST | /v1/sign-in | web | SignInRequest | SignInResponse | E_VALIDATION, E_UNAUTHENTICATED, E_RATE_LIMIT, E_ORIGIN | F-IDN-02, F-IDN-06 |
+| POST | /v1/sign-out | web (with session cookie) | none | EmptyResponse | E_UNAUTHENTICATED, E_ORIGIN | F-IDN-02 |
+| POST | /v1/me/seller | web (with session cookie) | none | MeResponse | E_UNAUTHENTICATED, E_FORBIDDEN, E_ORIGIN | F-IDN-04 |
 | POST | /internal/v1/session/resolve | web, catalog, community, orders, moderation | ResolveRequest | ResolveResponse | E_SERVICE_AUTH, E_UNAUTHENTICATED, E_VALIDATION | F-IDN-03 |
 | GET | /internal/v1/users/{id} | web, catalog, community, orders | none | PublicUser | E_SERVICE_AUTH, E_NOT_FOUND | F-IDN-05 |
 | GET | /internal/v1/users/lookup?email= | catalog, community, orders (seed scripts) | none | UserId | E_SERVICE_AUTH, E_FORBIDDEN, E_NOT_FOUND | F-IDN-05 |

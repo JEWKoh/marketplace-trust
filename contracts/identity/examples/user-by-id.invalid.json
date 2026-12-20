@@ -1,0 +1,6 @@
+{
+  "response": [
+    { "id": "u1Qk3", "displayName": "Sam Seller", "role": "seller", "email": "sam@example.test" },
+    { "id": "u1Qk3", "role": "seller" }
+  ]
+}

@@ -164,3 +164,23 @@ Feature: Web shell, shared UI, state and the MarketplaceClient
     Given the sign-in and sell forms
     When a test queries each input by its label
     Then each is found and its error is linked
+
+# Part 2, batch 2.3. Source: .kiro/specs/part-2-identity/design.md section 3.2 (K-2.3.1).
+
+  @F-WEB-02 @T-WEB-004
+  Scenario: Sign up flow
+    Given no account exists
+    When a visitor completes the sign-up form
+    Then the header shows the name
+
+  @F-WEB-02 @T-WEB-005
+  Scenario: Field errors are linked
+    Given an invalid email
+    When the form is submitted
+    Then the message is tied to the field with aria-describedby
+
+  @F-WEB-02 @T-WEB-006
+  Scenario: Wrong password message
+    Given an account exists
+    When a wrong password is submitted
+    Then the page shows the generic message and no cookie is set
