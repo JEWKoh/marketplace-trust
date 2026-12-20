@@ -5,9 +5,10 @@ example files (NF-CON-01, T-CON-003). The trust service imports these models in 
 """
 from __future__ import annotations
 
+import re
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Decision = Literal["allow", "flag", "block"]
 TEXT_REASON = r"^(none|injection_rule_[a-z0-9_]+|injection_model|toxicity_model|spam_model|rating_text_mismatch)$"
@@ -77,10 +78,46 @@ class ModelList(Strict):
     models: list[ModelInfo]
 
 
+class Scores(Strict):
+    precision: float = Field(ge=0, le=1)
+    recall: float = Field(ge=0, le=1)
+    f1: float = Field(ge=0, le=1)
+
+
+class MetricsEntry(Strict):
+    name: str = Field(min_length=1, max_length=40)
+    dataset_files: list[str] = Field(min_length=1)
+    train_size: int = Field(ge=1)
+    test_size: int = Field(ge=1)
+    metrics: Scores
+    baseline: Scores
+    beats_baseline: bool
+    negative: bool
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "MetricsEntry":
+        for file_name in self.dataset_files:
+            if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", file_name):
+                raise ValueError("dataset file name must be a plain file name")
+        if self.negative == self.beats_baseline:
+            raise ValueError("negative must be the opposite of beats_baseline")
+        if self.beats_baseline != (self.metrics.f1 > self.baseline.f1):
+            raise ValueError("beats_baseline must say whether F1 is above the baseline F1")
+        return self
+
+
+class MetricsReport(Strict):
+    """metrics.json (F-TRU-10, NF-ML-01). A file written by the training pipeline, not an HTTP body."""
+
+    seed: Literal[42]
+    models: list[MetricsEntry] = Field(min_length=1)
+
+
 MODELS: dict[tuple[str, str], type[Strict]] = {
     ("text-score", "request"): TextScoreRequest,
     ("text-score", "response"): TextScoreResponse,
     ("order-score", "request"): OrderScoreRequest,
     ("order-score", "response"): OrderScoreResponse,
     ("models", "response"): ModelList,
+    ("metrics", "response"): MetricsReport,
 }
