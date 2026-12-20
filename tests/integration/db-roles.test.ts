@@ -39,6 +39,7 @@ afterAll(async () => {
   if (!adminUrl) return;
   await withClient(adminUrl, async (admin) => {
     for (const service of services) await admin.query(`DROP TABLE IF EXISTS ${service}.probe`);
+    await admin.query("DROP TABLE IF EXISTS identity.admin_probe");
   });
 });
 
@@ -63,13 +64,15 @@ describe("one schema and one role per service (NF-DAT-01)", () => {
   });
 
   it("T-DAT-001 each role works in its own schema and the database refuses it in every other schema", async () => {
-    await withClient(adminUrl ?? "", async (admin) => {
-      for (const service of services) await admin.query(`CREATE TABLE IF NOT EXISTS ${service}.probe (id integer)`);
-    });
     for (const service of services) {
       await withClient(urlFor(`${service}_svc`, passwords[service]), async (client) => {
+        await client.query("CREATE TABLE IF NOT EXISTS probe (id integer)");
+        await client.query("INSERT INTO probe (id) VALUES (1)");
         await client.query("SELECT count(*) FROM probe");
-        await client.query(`INSERT INTO ${service}.probe (id) VALUES (1)`);
+      });
+    }
+    for (const service of services) {
+      await withClient(urlFor(`${service}_svc`, passwords[service]), async (client) => {
         for (const other of services.filter((s) => s !== service)) {
           await expect(client.query(`SELECT * FROM ${other}.probe`), `${service} reads ${other}`).rejects.toMatchObject({ code: "42501" });
           await expect(client.query(`CREATE TABLE ${other}.stolen (id integer)`), `${service} writes ${other}`).rejects.toMatchObject({ code: "42501" });
@@ -80,8 +83,11 @@ describe("one schema and one role per service (NF-DAT-01)", () => {
   });
 
   it("T-DAT-001 the catalog role selecting from an identity table gets a permission error", async () => {
+    await withClient(adminUrl ?? "", async (admin) => {
+      await admin.query("CREATE TABLE IF NOT EXISTS identity.admin_probe (id integer)");
+    });
     await withClient(urlFor("catalog_svc", passwords.catalog), async (client) => {
-      await expect(client.query("SELECT * FROM identity.probe")).rejects.toThrow(/permission denied/);
+      await expect(client.query("SELECT * FROM identity.admin_probe")).rejects.toThrow(/permission denied/);
     });
   });
 });

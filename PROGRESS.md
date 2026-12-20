@@ -2,24 +2,20 @@
 
 Replace lines, never append. 25 lines or fewer (NF-DOC-03, NF-DOC-06).
 
-Last completed Part: planning documents (no code). No build Part has started.
-Branch: `docs/planning-documents`. Pull request: #1 (open, owner merges).
+Last completed Part: none. Part 1 (platform) is in progress. Batch 1.1 is done and ticked. Batch 1.2 is built but not ticked.
+Branch: `part-1-platform`. Pull request: none yet (K-1.4.3 opens it).
 
-Three fixes were made to the planning documents:
-- Prompt labels were removed from README.md, SPEC.md and PROGRESS.md.
-- Every design.md follows the owner design format (Scope, Technical design, Functional test specs, Technical test specs).
-- Dataset facts that were checked are recorded in DATA.md and DECISIONS.md. Other facts stay "Not verified".
-
-Next step: the owner merges planning pull request #1. Then start Part 1 (platform skeleton) in
-`.kiro/specs/part-1-platform/`, after reading SPEC.md sections 2, 14 and 19. Stop first if the pull
-request is not merged into main (hard stop, SPEC.md section 14 rule 3).
-Then Part 2 identity, in the order of SPEC.md section 2. One Part per session.
-
-Review log: none yet. The first senior review is batch 2.1.
+Next step: read the CI result of K-1.2.2 first. Tick K-1.2.1 and K-1.2.2 in SPEC.md only if the
+`test` job passes `tests/integration/db-roles.test.ts`. Then K-1.3.1 (web shell tests), K-1.3.2, K-1.4.1 to K-1.4.3.
 
 Open problems:
-- Owner actions from the README setup checklist are not confirmed.
-- Items that could not be checked are in DECISIONS.md section 7.
-- Unfixed review findings: none.
+- K-1.2.2 is not ticked: T-DAT-001 and T-DAT-002 need PostgreSQL and psql, which the sandbox lacks. They ran nowhere yet.
+- `.github/workflows/ci.yml` has never run. Its check scripts pass locally, the job steps themselves ran only as read by the checks.
+- `db/setup.sql` was parsed with pglast, never executed.
+- Python is 3.11 in the sandbox, CI uses 3.12. The contract tests ran on 3.11 only.
+- Contract bounds not fixed by SPEC.md (order feature ranges) are in DECISIONS.md D-50.
+- Unfixed review findings: none. No review has run (the first is batch 2.1).
 
-Last verified state: documents only. The consistency script ran on the documents, nothing else ran.
+Last verified state (sandbox, 2026-12-20): 85 unit tests, 11 pytest tests, `tsc --noEmit` and `npm run check` pass.
+Integration test `secret-scan` passes. `db-roles` fails here by design without a database (not skipped).
+npm audit on the root package: 0 vulnerabilities. pip-audit on contracts/requirements.txt: none known.

@@ -160,3 +160,4 @@ vite.config.ts.timestamp-*
 .venv/
 __pycache__/
 .pytest_cache/
+/audit-*.json

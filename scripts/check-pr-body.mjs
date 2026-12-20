@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const MAX_LINES = 10;
 
 export function checkPrBody(text) {
-  const lines = text.replace(/\n+$/, "").split("\n");
+  const lines = text.replace(/\r\n/g, "\n").replace(/\n+$/, "").split("\n");
   const failures = [];
   if (lines.length > MAX_LINES) failures.push(`The description has ${lines.length} lines, at most ${MAX_LINES} are allowed`);
   if (!lines.some((line) => /^\s*(?:[-*]\s*)?Noticed, not changed\s*:/i.test(line))) {

@@ -347,6 +347,50 @@ export function checkShellAndPaths(files) {
   return result(failures);
 }
 
+// ---------------------------------------------------------------- Schemas (NF-DAT-02)
+
+function otherSchemas(service) {
+  return TS_SERVICES.filter((name) => name !== service);
+}
+
+function namesSchema(text, schema) {
+  return new RegExp(`(?<![\\w.])"?${schema}"?\\s*\\.\\s*"?[A-Za-z_]`).test(text);
+}
+
+/** A migration of one service never names another service's schema (no join, no foreign key). */
+export function checkMigrations(files) {
+  const failures = [];
+  for (const file of files) {
+    const match = /^([a-z]+)\/migrations\/[^/]+\.sql$/.exec(file.path);
+    if (!match || !TS_SERVICES.includes(match[1])) continue;
+    const sql = file.text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/--[^\n]*/g, "");
+    for (const schema of otherSchemas(match[1])) {
+      if (namesSchema(sql, schema)) failures.push(fail(file.path, "NF-DAT-02", `The migration names the ${schema} schema`));
+    }
+  }
+  return result(failures);
+}
+
+const SQL_WORDS = /\b(?:select|insert\s+into|update|delete\s+from|from|join)\b/i;
+const STRING_LITERAL = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g;
+
+/** A SQL string in the source of one service never names another service's schema. */
+export function checkQueries(files) {
+  const failures = [];
+  for (const file of files) {
+    const owner = firstSegment(file.path);
+    if (!TS_SERVICES.includes(owner) || !isServiceSource(file.path)) continue;
+    const code = stripSource(file.text, { keepStrings: true });
+    for (const literal of code.match(STRING_LITERAL) ?? []) {
+      if (!SQL_WORDS.test(literal)) continue;
+      for (const schema of otherSchemas(owner)) {
+        if (namesSchema(literal, schema)) failures.push(fail(file.path, "NF-DAT-02", `A SQL string names the ${schema} schema`));
+      }
+    }
+  }
+  return result(failures);
+}
+
 // ---------------------------------------------------------------- Repository run
 
 const SKIP = new Set([".git", "node_modules", ".venv", ".next", "dist", "coverage", "__pycache__", ".pytest_cache"]);
@@ -366,7 +410,7 @@ export function checkRepository(root) {
   const listed = collectFiles(root);
   const files = listed.map((f) => ({
     path: f.path,
-    text: /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|py|json)$/.test(f.path) && !/package-lock\.json$/.test(f.path)
+    text: /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|py|json|sql)$/.test(f.path) && !/package-lock\.json$/.test(f.path)
       ? fs.readFileSync(path.join(root, f.path), "utf8")
       : "",
   }));
@@ -385,6 +429,8 @@ export function checkRepository(root) {
     checkRequestUrls(files),
     checkDynamicCode(files),
     checkShellAndPaths(files),
+    checkMigrations(files),
+    checkQueries(files),
   ];
   return result(checks.flatMap((c) => c.failures));
 }
