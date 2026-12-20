@@ -1,0 +1,392 @@
+# DECISIONS.md: choices, sources and reasons
+
+Status: planning stage. Every decision follows FRAMEWORK.md section 6. Priority order, highest first: security, correctness, smaller change, lower credit cost, simplicity. Where a higher priority lost to a lower one, the record says so. Facts were checked on 2026-12-20 (the date of this document) unless another date is given. Anything that could not be checked is marked "Not verified:" with the reason.
+
+Contents: 1 how facts were checked, 2 package decisions (D-15), 3 licence exceptions, 4 package rules, 5 decision records D-01 to D-40, 6 carry-over rules table (D-29), 7 Not verified list.
+
+## 1. How facts were checked
+
+The authoring sandbox reached these sources: the npm registry (`npm view`, lockfile-only resolution in a temporary folder outside the repository), PyPI JSON (`https://pypi.org/pypi/<package>/json`), the GitHub REST API (releases, tags, repository file contents), and Docker Hub tag lists. It could not reach huggingface.co, archive.ics.uci.edu, www.postgresql.org, www.better-auth.com, nextjs.org or expressjs.com (HTTP 403 from the sandbox proxy, or no connection). Facts that depend on those sites are therefore either read from a repository mirror (Better Auth documentation source on GitHub, PostgreSQL source mirror on GitHub) or marked Not verified.
+
+| Fact | Starting point | Result on 2026-12-20 | Source | Differs? |
+|---|---|---|---|---|
+| Node line | Node 24 LTS | Sandbox has v24.24.0. Every pinned package accepts Node 24 (see 2.1 engines column). | `npm view <package> engines` | no |
+| PostgreSQL release | Not verified | Source tags `REL_19_0` (commit dated 2026-11-16) and `REL_18_7` (2026-11-09) exist. Docker image tags `19.0`, `18.7`, `18` exist. Chosen: 18.7 (D-02). | https://github.com/postgres/postgres/tags, https://hub.docker.com/_/postgres | new info |
+| PostgreSQL licence | permissive | The COPYRIGHT file in the source tree is the PostgreSQL License (permission to use, copy, modify, distribute). | https://github.com/postgres/postgres/blob/master/COPYRIGHT | confirmed |
+| Sandbox can run PostgreSQL | Not verified | No `psql` or `postgres` binary is installed. Not tried: installing one. Tests that need PostgreSQL run in GitHub Actions only (D-27). | shell check in the sandbox | answer: no |
+| Better Auth licence and owner | MIT | MIT (GitHub API licence field), repository `better-auth/better-auth`, last push 2026-12-20. | https://github.com/better-auth/better-auth | confirmed |
+| Better Auth password hashing | Not verified | scrypt, "natively supported by Node.js"; a custom algorithm can be set. | https://github.com/better-auth/better-auth/blob/main/docs/content/docs/authentication/email-password.mdx | answered |
+| Better Auth password length | not stated | Defaults: minimum 8, maximum 128. This project sets minimum 12 (D-03). | same file | new info |
+| Better Auth cookies | Not verified | All cookies are HttpOnly and Secure only in production mode; `advanced.useSecureCookies: true` forces Secure; default prefix `better-auth`; SameSite=Lax by default; session lasts 7 days by default with `updateAge` 1 day. | https://github.com/better-auth/better-auth/blob/main/docs/content/docs/concepts/cookies.mdx, `concepts/session-management.mdx`, `reference/security.mdx` | answered |
+| Better Auth CSRF | not stated | Origin header is validated against `trustedOrigins`; non-simple requests are preferred. | `reference/security.mdx` | new info |
+| Better Auth rate limit | not stated | Built in, default 100 requests per 10 seconds, rule for `/sign-in/email` of 3 per 10 seconds, disabled in development by default. This project does not rely on it (D-23). | `concepts/rate-limit.mdx` | new info |
+| Better Auth signed tokens | Not verified | A JWT plugin (JWKS) and a Bearer plugin exist. Neither is used (D-13). | `plugins/jwt.mdx`, `plugins/bearer.mdx` | answered |
+| Better Auth tables | Not verified | `user`, `session`, `account`, `verification`, camelCase fields; extra fields via `user.additionalFields` (a `role` field with `input: false` is documented); a non-default PostgreSQL schema via `database.schemaName`. | `concepts/database.mdx`, `concepts/users-accounts.mdx`, `adapters/postgresql.mdx` | answered |
+| Vercel acquired Better Auth in 2026 | unconfirmed | Not verified: no primary source was found in the repository documentation. Treated as unconfirmed and not relied on. | n/a | still unconfirmed |
+| Next.js 16 renamed middleware.ts to proxy.ts | from the owner's notes | Not verified: nextjs.org is unreachable. The installed version's behaviour is checked first in K-1.4. The decision does not depend on it: authorisation lives in server code next to the data (NF-SEC-03). | n/a | Not verified |
+| Express 5 | 5.3.0 MIT | 5.3.0, MIT, engines node >= 18, published 2026-10-09; `@types/express` 5.0.6 MIT. | `npm view express@5.3.0` | confirmed |
+| Cucumber | 13.3.0 plus 2 moderate advisories | Resolved alone: 87 packages, 2 moderate (semver ReDoS GHSA-rfgr-cjwv-66j6, reached through `@cucumber/cucumber`). The tool's suggested fix is a downgrade to 7.3.2 and is not taken. Not used (D-14). | `npm audit --package-lock-only` in a temporary folder | confirmed |
+| Lockfile size and advisories | 280 packages, 343 with Express, 2 moderate | Per service, with Cucumber removed and no `tsx`: web 209 packages, each plain TypeScript service 211, identity (adds Better Auth) 231, e2e 6. `npm audit --package-lock-only`: 0 vulnerabilities in all four. | temporary folders outside the repository | differs: smaller, split per service |
+| Install scripts | fsevents only | fsevents (macOS optional) in web, services and identity. None in e2e. `esbuild` appears only if `tsx` is added, so `tsx` is not used (D-28). | lockfile field `hasInstallScript` | confirmed |
+| Sharp and LGPL under `images.unoptimized` | Not verified | Still resolved. Next 16.5.1 lists `sharp` ^0.35.6 as an optional dependency, and the lockfile has 27 `sharp` and `libvips` entries, 14 with LGPL-3.0-or-later in their licence expression. Turning optimisation off does not stop npm resolving them. Outcome: named exception X-01 (D-05). | lockfile resolution of next@16.5.1 | answered |
+| Python advisories | Not verified | `pip-audit` (resolved with a Python 3.12 dry run) reported "No known vulnerabilities found" for the 22 packages of the trust service and tests, and for the 8 training packages. | `pip-audit` on pinned lists, 2026-12-20 | answered |
+| Datasets (Hugging Face and UCI pages) | starting facts from the owner's notes | Not verified: the sites are unreachable from the sandbox. The starting facts are copied into DATA.md and marked Not verified. A first task of batch 3.1 re-checks each page and stops if a licence differs. | n/a | Not verified |
+| Action SHAs | look up | See D-10. All four resolve to commits. | GitHub REST API `releases/latest` and `git/ref/tags/<tag>` | answered |
+
+## 2. Package decisions (D-15)
+
+Rule 2 below prefers a version published at least 7 days before 2026-12-20, so versions published after 2026-12-13 were replaced by the newest older release. Every package is pinned exactly. A package may only be added with a new decision record. No package is added to the repository by this planning work: resolutions were done in temporary folders under /tmp.
+
+### 2.1 JavaScript and TypeScript
+
+| Package | Version | Starting point | Published | Licence | Node engines | Used in | Purpose |
+|---|---|---|---|---|---|---|---|
+| next | 16.5.1 | 16.5.3 (published 2026-12-19, too new) | 2026-12-07 | MIT | >=20.9.0 | web | Framework for pages (App Router) |
+| react, react-dom | 19.3.1 | same | 2026-10-14 | MIT | n/a | web | UI rendering |
+| @tanstack/react-query | 5.108.7 | not listed (latest 5.108.9, 2026-12-18) | 2026-12-08 | MIT | none stated | web | Browser-side server state (D-18) |
+| zustand | 5.1.0 | not listed | 2026-11-06 | MIT | >=12.20.0 | web | Cart and signed-in role (D-18) |
+| zod | 4.6.7 | same | 2026-10-12 | MIT | none stated | all TypeScript packages | Validation and contracts |
+| express | 5.3.0 | same | 2026-10-09 | MIT | >=18 | five services | HTTP server for the services |
+| pg | 8.23.1 | same | 2026-09-30 | MIT | >=16.0.0 | five services | PostgreSQL client |
+| better-auth | 1.7.30 | 1.7.31 (2026-12-18, too new) | 2026-12-07 | MIT | none stated | identity | Accounts, sessions, password hashing |
+| typescript | 7.0.2 | 7.1.2 (2026-12-17, too new; 7.1.1 is a release candidate) | 2026-07-08 | Apache-2.0 | >=16.20.0 | all TypeScript packages (dev) | Type-check and build |
+| vitest, @vitest/coverage-v8 | 5.1.2 | same | 2026-11-25 | MIT | ^22.12.0, ^24.0.0 or >=26 | all TypeScript packages (dev) | Unit, API, component and integration tests, coverage |
+| jsdom | 31.2.0 | not listed (31.3.0 published 2026-12-13) | 2026-12-11 | MIT | ^22.22.2, ^24.15.0 or >=26 | web (dev) | DOM for component tests |
+| @testing-library/react | 16.3.3 | not listed | 2026-08-27 | MIT | >=18 | web (dev) | Component tests |
+| @testing-library/dom | 10.4.2 | peer of the line above | 2026-09-13 | MIT | n/a | web (dev) | Peer dependency of React Testing Library |
+| @vitejs/plugin-react | 6.3.1 | not listed | 2026-12-02 | MIT | ^20.19.0 or >=22.12.0 | web (dev) | React transform for Vitest |
+| supertest | 7.3.2 | not listed | 2026-11-07 | MIT | >=14.18.0 | five services (dev) | HTTP API tests |
+| @types/node | 24.19.5 | not listed (26.x does not match Node 24) | 2026-12-10 | MIT | n/a | all TypeScript packages (dev) | Node types |
+| @types/express | 5.0.6 | same | 2025-12-01 | MIT | n/a | five services (dev) | Types |
+| @types/pg | 8.23.1 | not listed | 2026-08-17 | MIT | n/a | five services (dev) | Types |
+| @types/supertest | 7.2.1 | not listed | 2026-07-14 | MIT | n/a | five services (dev) | Types |
+| @types/react, @types/react-dom | 19.3.3, 19.3.0 | not listed | 2026-11-25, 2026-09-09 | MIT | n/a | web (dev) | Types |
+| @playwright/test | 1.66.0 | 1.66.1 (published 2026-12-20, too new) | 2026-12-10 | Apache-2.0 | >=20 | `tests/e2e` (dev, GitHub Actions only) | Browser flows and screenshots |
+| @axe-core/playwright | 4.14.1 | same | 2026-11-24 | MPL-2.0 | >=22.12.0 | `tests/e2e` (dev, test-only) | Automated accessibility checks. Exception X-03. |
+
+Not added, and why: `@cucumber/cucumber` (D-14), `next-auth`, `drizzle-orm`, `prisma` (D-03, D-04), `helmet`, `express-rate-limit`, `tsx` (D-28), `@testing-library/user-event` and `@testing-library/jest-dom` (Vitest's own `expect` and the DOM APIs are enough), any state library beyond TanStack Query and Zustand.
+
+### 2.2 Python (trust service and training)
+
+| Package | Version | Starting point | Published | Licence | Used in | Purpose |
+|---|---|---|---|---|---|---|
+| fastapi | 0.168.0 | 0.168.3 (2026-12-17, too new) | 2026-12-11 | MIT | trust | HTTP API |
+| uvicorn | 0.56.0 | 0.58.0 (2026-12-16, too new) | 2026-12-07 | BSD-3-Clause | trust | Server |
+| pydantic | 2.14.4 | same | 2026-11-19 | MIT | trust | Request and model validation |
+| starlette | 1.10.0 (pinned transitive) | latest 1.11.2 (2026-12-19) | 2026-10-24 | BSD-3-Clause | trust | Pulled by FastAPI, pinned to a version older than 7 days with a constraint (FastAPI needs >=1.6.0) |
+| opentelemetry-api | 1.46.1 (pinned transitive) | latest 1.46.2 (2026-12-17) | 2026-12-04 | Apache-2.0 | trust | Pulled by FastAPI (>=1.44.0), pinned the same way |
+| pytest | 9.2.0 | same | 2026-10-27 | MIT | trust (dev) | Tests |
+| httpx | 0.29.0 | same | 2026-11-26 | BSD-3-Clause | trust (dev) | Test client |
+| scikit-learn | 1.10.0 | same (needs Python >= 3.12) | 2026-12-09 | BSD-3-Clause | training only | Training and the parity test. Not installed in the running service. |
+| numpy | 2.5.5 | same | 2026-11-15 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | training only | Arrays. Exception X-06. |
+| scipy, joblib, threadpoolctl | 1.18.1, 1.6.0, 3.8.0 | pulled by scikit-learn | 2026-08-21, 2026-08-31, 2026-11-05 | scipy licence text with a BSD classifier (X-07), BSD-3-Clause, BSD-3-Clause | training only | Dependencies of scikit-learn. joblib is installed but never used to load a model (D-06). |
+| pyarrow | 26.0.1 | not listed | 2026-11-03 | Apache-2.0 | training only | Reads Parquet files of the datasets |
+| narwhals, cloudpickle | 2.31.0, 3.1.3 | pulled in by the resolver | 2026-12-08, 2026-11-18 | MIT, BSD-3-Clause | training only | Transitive. `cloudpickle` is installed but nothing loads pickles. |
+| pandas | not used | 3.1.2 | n/a | n/a | n/a | Not needed: pyarrow and numpy read and sample the data. Smaller tree. |
+
+The trust service at run time needs only fastapi, uvicorn, pydantic and their dependencies (no numpy, no scikit-learn). The 22-package resolution for trust plus tests (with the two constraints) has no known vulnerabilities. Python 3.11 in the sandbox cannot install scikit-learn 1.10, so the resolution used `pip install --dry-run --python-version 3.12 --ignore-requires-python`. Not verified: a real install on Python 3.12 (first done in K-3.1).
+
+### 2.3 CI tooling
+
+| Item | Version and pin | Date | Why |
+|---|---|---|---|
+| actions/checkout | v7.0.1, `3d3c42e5aac5ba805825da76410c181273ba90b1` | 2026-07-20 | Get the code |
+| actions/setup-node | v7.2.0, `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` | 2026-12-02 | Node 24 |
+| actions/setup-python | v7.1.0, `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` | 2026-10-22 | Python 3.12 |
+| actions/upload-artifact | v7.0.2, `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | 2026-10-07 | Upload metrics.json, models, screenshots |
+| postgres container image | `postgres:18.7` | image rebuilt 2026-12-19 | Service container (D-02). Not pinned by digest: Not verified how the image is rebuilt, so a drift check is part of K-1.2. |
+
+Each SHA was read from the GitHub REST API (`releases/latest`, then `git/ref/tags/<tag>`, object type commit) on 2026-12-20. No other action is used: no cache action, no secret-scan action (it needs a token or licence), no deploy action. Playwright browsers are installed inside the job with the Playwright CLI.
+
+## 3. Licence exceptions
+
+Allowed licence ids (rule 1): MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD, BlueOak-1.0.0, CC0-1.0, Unlicense. SPDX expressions are evaluated: OR is accepted if one alternative is allowed, AND only if every part is allowed. WITH, unparsable, SEE LICENSE IN, UNLICENSED and a missing field fail closed. Every other licence is a named exception.
+
+| ID | Package and version range | Licence | Where it appears | Why it is not shipped | Decision and date | Attribution |
+|---|---|---|---|---|---|---|
+| X-01 | `@img/sharp-libvips-*` (10 packages) and `@img/sharp-*` entries with an `AND LGPL-3.0-or-later` expression (4 packages), under `sharp` 0.35.6, version range as resolved with next 16.5.1 | LGPL-3.0-or-later (alone or in an AND expression with Apache-2.0 and MIT) | web lockfile only, optional dependencies of next | Optional, platform-specific, unmodified, never imported by project code, not bundled into any distribution, and nothing is hosted. Images are served unoptimized, so the code is not run. | D-05, 2026-12-20 | Listed in NOTICE.md |
+| X-02 | `lightningcss` and its 11 platform packages 1.33.0 | MPL-2.0 | Dev only, through vitest, in web and in each service lockfile | Test tooling, unmodified, not part of any running service | D-15, 2026-12-20 | none required |
+| X-03 | `@axe-core/playwright` 4.14.1 and `axe-core` | MPL-2.0 | `tests/e2e` only | Test-only, unmodified | D-15, 2026-12-20 | none required |
+| X-04 | `caniuse-lite` 1.0.30001835 (range as resolved) | CC-BY-4.0 | web lockfile, production tree, through next | Browser data used by the build, unmodified, not redistributed | D-15, 2026-12-20 | Attribution in NOTICE.md |
+| X-05 | `certifi` 2026.11.20 | MPL-2.0 | trust test tree, through httpx | Test-only, unmodified | D-15, 2026-12-20 | none required |
+| X-06 | `numpy` 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (Zlib is not on the allowed list) | training tree only | Training only, never installed in the running service. Zlib is a permissive licence. | D-15, 2026-12-20 | none required |
+| X-07 | `scipy` 1.18.1 | The metadata field holds licence text, and a BSD classifier. Not verified: the full licence text of bundled parts. | training tree only | Training only | D-15, 2026-12-20 | none required |
+| X-08 | `typing_extensions` 4.16.0 | PSF-2.0 | trust run-time tree (through pydantic and FastAPI) | Permissive, unmodified. Nothing is distributed. | D-15, 2026-12-20 | none required |
+
+Not verified: whether Next.js 16.5.1 can be installed with `--omit=optional` without losing its platform compiler package (not tried), which would remove X-01 from an install but also removes other optional packages. The audit script lists the exceptions found in each lockfile and fails on any not listed here.
+
+## 4. Package rules
+
+1. Allowed licences and exceptions as in section 3. The audit is a plain script (`scripts/licence-audit.mjs`) with its own fixture tests (NF-LIC-01).
+2. Prefer a version published at least 7 days ago. Pin exact versions (NF-LIC-03).
+3. No known high or critical advisory in any tree. Moderate advisories are recorded here with a reason. None were found on 2026-12-20 (NF-LIC-02).
+4. Packages with install scripts are listed with a reason. Today: `fsevents` (optional, macOS only, a file-watching binary pulled in by the Vite tooling on macOS, never installed on the Linux runners). Installs in CI use `--ignore-scripts` unless a package here needs its script.
+5. PROGRESS.md is 25 lines or fewer and is replaced, not appended (NF-DOC-03).
+6. CI: actions pinned to full commit SHAs after each is looked up, `permissions: contents: read` unless a job needs more, no secrets, no deploy (NF-CI-01).
+
+## 5. Decision records
+
+Format: what was decided, the options, why the winner won under the priority order, and whether a higher priority lost.
+
+### D-01 Stack
+Decided: TypeScript on Node 24 with Next.js 16.5.1 (web) and Express 5.3.0 (five services); Python 3.12 with FastAPI 0.168.0 for trust.
+Options: (a) one language for everything; (b) TypeScript for services and Python for trust; (c) Python for all services.
+Why: scikit-learn and pandas-style tooling are Python, and the models must be trained and evaluated there. The web and the services share zod contracts in TypeScript, which gives the contract tests one language. (b) wins on correctness (training and parity test in one ecosystem). It costs two toolchains, which loses on simplicity.
+Higher priority lost: no. Simplicity lost to correctness.
+
+### D-02 Database and version
+Decided: PostgreSQL 18.7 in a GitHub Actions service container. MySQL was a fair alternative.
+Options: PostgreSQL 18.7, PostgreSQL 19.0 (tag dated 2026-11-16), MySQL.
+Why: permissive PostgreSQL License (confirmed in the source COPYRIGHT file), JSONB for the queue's check scores, schemas and roles for one-schema-per-service isolation, and a documented service container on Ubuntu runners. MySQL is GPL with a commercial option from Oracle. 18.7 is a seventh patch release of a major line, while 19.0 is five weeks old. Security and correctness favour the older line.
+Higher priority lost: no. Not verified: the support dates of both lines (postgresql.org unreachable).
+
+### D-03 Authentication library
+Decided: Better Auth 1.7.30 with email and password, a `role` additional field (`input: false`, default buyer), password length 12 to 128, `trustedOrigins` set to the web origin, `useSecureCookies` true.
+Options: Better Auth, next-auth (Auth.js), own implementation.
+Why: next-auth is not chosen because maintenance moved to the Better Auth team in September 2025 and v5 never left beta (from the owner's notes, Not verified from a primary source). Writing password hashing and sessions ourselves loses on security. Better Auth hashes with scrypt (documented) and sets HttpOnly, Secure, SameSite=Lax cookies.
+Higher priority lost: no.
+
+### D-04 Plain pg versus an ORM
+Decided: plain `pg` with hand-written SQL migrations and a very small runner (D-22).
+Options: plain pg, Drizzle (pre-1.0), Prisma (latest tag was a release candidate).
+Why: fewer dependencies, no code generation step, parameterised SQL is the only SQL (NF-SEC-02), and a smaller change. Security and simplicity agree.
+
+### D-05 Pictures, image optimisation and the LGPL outcome
+Decided: 12 original SVG pictures served from the repository with `images: { unoptimized: true }`. The `sharp` and `libvips` optional packages (LGPL-3.0-or-later in about 14 entries) still appear in the web lockfile, so they are recorded as named exception X-01: optional, unmodified, never imported by project code, not distributed, and nothing hosted.
+Options: (a) accept the exception; (b) install with `--omit=optional`, which was not tried and may remove the compiler binary; (c) leave Next.js.
+Why: the exception is the smallest change and the packages do not run when optimisation is off. Security is unaffected. Not verified: option (b).
+Higher priority lost: none.
+
+### D-06 Model format
+Decided: models are exported as plain JSON (vocabulary, IDF, coefficients, intercept, thresholds) and evaluated by plain Python. Pickle, joblib and any code-running format are never used and a static test enforces it (F-TRU-08).
+Options: JSON, ONNX, pickle or joblib.
+Why: loading a pickle can run code, which loses on security outright. ONNX adds a runtime dependency. JSON is the smallest change that keeps the service free of numpy and scikit-learn.
+
+### D-07 Fraud data is synthetic
+Decided: no real fraud dataset. A seeded generator in the repository creates 20000 orders with documented rules and noise (DATA.md).
+Options: Kaggle ULB credit card data (Database Contents License v1.0, needs a login), another real dataset, synthetic data.
+Why: the licence and login rule out the Kaggle data, and the features would not match marketplace orders. The README states that fraud metrics measure how well a model recovers the generator's rules and say nothing about real fraud.
+
+### D-08 Text thresholds and bands
+Decided: flag at 0.5 or more, block at 0.9 or more; sentiment mixed from 0.4 to 0.6 inclusive; disagreement when stars are 4 or 5 and the probability is 0.2 or less, or stars are 1 or 2 and the probability is 0.8 or more.
+Options: tune each threshold on data; use one fixed rule set; use per-check thresholds.
+Why: one fixed rule is simpler to explain and test. The first numbers are starting values: batch 3.1 reports precision and recall at these thresholds, and a change needs a new decision record. A wrong sentiment label never hides a review, so the sentiment band has no safety cost.
+Higher priority lost: correctness (tuned thresholds) lost to simplicity and credit cost, stated openly.
+
+### D-09 Fail-safe rule
+Decided: an item stays `held` and invisible to others whenever trust or moderation is down, slower than 2000 ms or returns an invalid body. Tests exist for catalog (F-CAT-09), community messages (F-COM-03), community reviews (F-COM-09) and orders (F-ORD-06).
+Options: fail open (publish when scoring fails); fail closed (hold); reject the request.
+Why: fail open loses on security. Rejecting the request loses the seller's input and is worse for correctness. Holding keeps the data and protects other users.
+
+### D-10 CI rules
+Decided: actions pinned to full SHAs (section 2.3), `contents: read`, no secrets, no deploy, secret scan by a plain script (`scripts/secret-scan.mjs`), npm audit and pip-audit jobs, a PostgreSQL service container.
+Options: tag-pinned actions; a third-party secret scanning action.
+Why: tags can move, which loses on security. The usual scanning action needs a token or licence, which breaks "no secrets".
+
+### D-11 Services and ports
+Decided: the expected set of seven services and ports, unchanged: web 3000, identity 4001, catalog 4002, community 4003, orders 4004, moderation 4005, trust 4006. No message broker, no API gateway, no service mesh, no Kubernetes.
+Options: fewer services; the expected set; more services.
+Why: the user asked for this set. A broker, gateway or mesh adds moving parts that no requirement needs, and nothing is hosted. Plain synchronous HTTP is enough for 21 calls. Seven services is more than a project this size needs and was chosen to show the design (README says so).
+
+### D-12 Separate packages, not npm workspaces
+Decided: each TypeScript service and web is a separate package with its own `package.json` and lockfile. Shared code is limited to `contracts/` and test helpers.
+Options: npm workspaces; separate packages.
+Why: per-service audits (the user's requirement) are exact with separate lockfiles, and a dependency in one service cannot leak into another. Workspaces would hoist and mix trees, which loses on security and on clear audits. The cost is duplicated installs in CI, which loses on credit cost.
+Higher priority lost: credit cost lost to security. The contracts folder is a deliberate exception to any no-shared-code rule (D-35).
+
+### D-13 Session forwarding
+Decided: web forwards the browser's session cookie in `X-User-Cookie`, and each service asks identity to resolve it.
+Options: forward the cookie; mint a short-lived signed token with Better Auth's JWT plugin; use the Bearer plugin.
+Why: resolving on every request makes sign-out and role changes effective at once and adds no key management. Cost: one extra call per user request (1000 ms timeout). The JWT plugin exists in the documentation (checked) but adds a JWKS endpoint and expiry handling for no required gain.
+Higher priority lost: none (security and simplicity agree; speed loses, which is not on the list).
+
+### D-14 Cucumber is not used
+Decided: Gherkin feature files are plain text, tagged with the F-ID, and a small script checks that every scenario has exactly one F-ID tag and that tests carry T-IDs.
+Options: `@cucumber/cucumber` 13.3.0 (87 packages alone, 2 moderate advisories, the suggested fix is a downgrade to 7.3.2 which is refused); Vitest or Playwright tests that reference the scenario by tag.
+Why: the requirement-scenario-test-task chain of FRAMEWORK.md is kept without step definitions, and the dependency surface is smaller. Cost: no automatic binding of steps. Security and simplicity win; correctness of the binding is checked by the script (NF-DOC-02).
+
+### D-15 Packages
+Decided: the tables in section 2, each with purpose and licence. Anything else needs a new record before adding. The 7-day rule replaced six starting versions.
+
+### D-16 Datasets
+Decided (starting values, to be re-checked by the first task of batch 3.1, because the dataset sites were unreachable):
+- Injection: deepset/prompt-injections, Apache-2.0 per the dataset page, 546 train and 116 test rows (Not verified). Small and narrow in style. Languages and label meaning are Not verified.
+- Sentiment: fancyzhx/amazon_polarity, Apache-2.0 per its card (the uploader's claim), 1,800,000 train and 200,000 test rows. Binary only, no neutral class, reviews from 2013 and earlier. A fixed-seed sample of 100,000 train and 20,000 test rows is used. Risk: Amazon's own terms for the underlying reviews are Not verified. Gate: task K-3.1.1 re-checks the card. If the licence is not Apache-2.0, or the risk is judged too high, the fallback is a small self-written review set that I label myself and describe honestly. SST-2 and IMDB are not used (conflicting or no specific licence).
+- Moderation: google/civil_comments, CC0-1.0 per its card, about 1.8 million train rows (Not verified). Labels are fractions from 0 to 1. Threshold 0.5: a comment is toxic when its toxicity fraction is 0.5 or more, because a majority of raters marked it. A fixed-seed sample of 100,000 train and 20,000 test rows is used. The class is imbalanced, so F1 and recall are reported, not accuracy.
+- Spam: UCI SMS Spam Collection, CC BY 4.0, 5,574 messages (Not verified). Attribution is in NOTICE.md and the README. An approximation of marketplace message spam.
+- Fraud: synthetic (D-07).
+Options for sentiment: use amazon_polarity with a gate; write a small self-labelled set now; skip sentiment.
+Why: a large documented set gives a better model than a hand-labelled few hundred rows. Security-neutral. The gate makes a licence problem stop the work instead of passing silently. Higher priority lost: correctness of provenance (Not verified) lost to credit cost, stated openly.
+
+### D-17 Fraud threshold and class imbalance
+Decided: costs of 50 units for a missed fraud and 5 units for a wrongly held order, thresholds from 0.05 to 0.95 in steps of 0.05, flag threshold chosen by lowest validation cost, block at 0.9. Imbalance (3 percent fraud): stratified 60, 20, 20 split, no resampling, threshold chosen by cost rather than by 0.5. A balanced-class-weight variant is trained and reported for comparison only.
+Options: threshold 0.5; threshold by F1; threshold by explicit cost; resampling.
+Why: the business cost is explicit and changes the best threshold from 0.5 to about 0.09 (5 / 55) for calibrated probabilities, and the table shows it. Resampling changes probabilities and weakens the cost reasoning. The unit costs are assumptions of this demo, not measured.
+
+### D-18 State management on the web side
+Decided: server components fetch server data; TanStack Query (5.108.7, MIT) only for browser-side changes and polling; Zustand (5.1.0, MIT) for the cart and the signed-in role; `useState` for local state.
+Options: Redux Toolkit; Zustand; React context; a smaller custom store.
+Why: the Next.js App Router already owns server data, so most rules about copying server data vanish. Zustand is small and has a persist helper for the cart. A custom store would be about the same size but without a known track record, which loses on correctness. Rules and tests are in NF-ST-01 to NF-ST-05.
+
+### D-19 Review process and label mapping
+Decided: review exactly as in SPEC.md section 12. The skill labels map to the FRAMEWORK.md section 4 labels as below. Not verified: the skill's own label names (the skill file is not downloaded or copied, as instructed). The mapping must be checked by the owner after importing the skill. Until then every review prompt tells the reviewer to use the four FRAMEWORK.md labels.
+
+| Skill label (assumed, Not verified) | FRAMEWORK.md label | Merge rule |
+|---|---|---|
+| Critical, blocker | Critical | Must be fixed. Blocks merge. |
+| Required, must fix, important | Required | Must be fixed before merge. |
+| Optional, consider, suggestion | Optional | Author decides and records it. |
+| Nit, FYI | Nit | Ignore or fix at will. |
+
+Why: the owner imports the skill by hand, so downloading it would break that arrangement. Security: nothing fetched is executed.
+
+### D-20 Part order
+Decided: basic orders (without fraud scoring) move from Part 6 to Part 5. Fraud scoring, the synthetic generator and the cost threshold stay in Part 6.
+Options: keep orders in Part 6 and reviews in Part 6; move orders to Part 5.
+Why: a product review needs a fake order to exist (the user's rule), so reviews cannot be tested end to end before orders. This is a correctness reason. Cost: Part 5 is larger (seven batches).
+
+### D-21 Python dependencies
+Decided: trust at run time needs only fastapi, uvicorn and pydantic. pandas and the Hugging Face `datasets` package are not used. Training uses scikit-learn, numpy and pyarrow.
+Why: smaller tree and a service that cannot load code-running formats by accident (no joblib use). Plain evaluation code is about 100 lines.
+
+### D-22 Migration runner
+Decided: each of the five database services holds its own copy of a runner of about 40 lines (advisory lock, ordered SQL files, transaction per file, SHA-256 checksum table, refuses a changed applied file, no down migrations). A script compares the copies by hash (NF-DAT-03).
+Options: a shared package; a root script; copies.
+Why: a shared runner breaks "shared code limited to contracts and test helpers". Copies with a drift check keep services independent. Cost: duplication (credit cost and simplicity lose slightly).
+
+### D-23 Rate limiting
+Decided: two layers in memory in each service: 600 requests per 60 seconds per remote address before parsing, and 120 per 60 seconds per client IP (sent by web in X-Client-Ip) on user endpoints, plus the sign-in, sign-up and message limits in SPEC.md section 4. Better Auth's own limiter is not relied on because it is off in development by default.
+Why: all internal traffic comes from 127.0.0.1, so a per-address limit alone would throttle web. Counters are lost on restart, which is acceptable for a demo that is not hosted.
+
+### D-24 Sign-up with an existing email
+Decided: return E_CONFLICT with a generic message. Enumeration of registered emails is possible and is limited by the sign-up rate limit.
+Options: always return success (needs email verification, which needs email); return a conflict.
+Why: no email is sent, so the anti-enumeration pattern in Better Auth's documentation (which needs email verification or no auto sign-in) would break sign-up. Security lost to correctness and simplicity here, stated openly.
+
+### D-25 Temporary publish-all scorer
+Decided: in Part 2 catalog, and in Part 5 orders, use a `PublishAllScorer` that allows everything, because trust does not exist yet. K-4.2.2 and K-6.3.2 delete it. There is no runtime switch.
+Why: smallest end-to-end slice first. A runtime flag would be a bypass (NF-ZT-06 forbids bypass flags). Higher priority lost: security (no scoring) lost to the order of delivery for these two parts only.
+
+### D-26 No sort by rating
+Decided: search sorts by price ascending, price descending or newest only.
+Why: ratings live in community and catalog may not read them. A cross-service sort would need data copying. YAGNI.
+
+### D-27 Sandbox limits
+Decided: tests that need PostgreSQL, Python 3.12 packages (scikit-learn 1.10 needs 3.12; the sandbox has Python 3.11.15) or Playwright run only in GitHub Actions. Not verified: whether PostgreSQL can be installed in the sandbox (no binary was found, installing was not tried).
+Why: the owner's constraint. Unit tests of pure logic still run in the sandbox.
+
+### D-28 Not adding helmet, express-rate-limit or tsx
+Decided: security headers (a few lines), rate limiters (two small classes) and TypeScript execution (compile with `tsc`, run `node dist/...`) are written in the repository.
+Why: three fewer packages, and no `esbuild` install script. The code is small and tested (NF-SEC-04, NF-SEC-08).
+
+### D-29 Carry-over rules
+Decided: every rule in the owner's earlier patterns block is applied here as a requirement with an ID, or listed as not applicable with a reason (section 6). Design documents live in `.kiro/specs/<service>/design.md` (one per service, because there are seven services, instead of one per Part), plus one for the repository-level work in `.kiro/specs/platform/`.
+
+### D-30 Seed approach
+Decided: each service that needs seed data has `src/seed.ts` (compiled to `dist/seed.js`). Passwords come only from `SEED_PASSWORD`. Catalog, community and orders find seeded user ids through identity's lookup endpoint by seed email (`@example.test`, a reserved test domain).
+Options: fixed ids in a shared file; direct database reads (forbidden); lookup call.
+Why: fixed ids would need Better Auth to accept caller-chosen ids (Not verified). The lookup is one narrow endpoint that returns the id only.
+
+### D-31 Cart lives in the browser
+Decided: the cart is listing ids and quantities in local storage, validated with zod on load. Prices come from catalog on display and again at checkout.
+Options: a cart service or table; browser storage.
+Why: smaller change and no new service or table. A tampered cart cannot change a price because orders reads prices itself (NF-SEC and F-ORD-01).
+
+### D-32 Resend timer
+Decided: owners resend held, not yet queued items every 60 seconds with a plain timer and a database query that survives restarts.
+Why: fail-safe items would otherwise never reach a moderator after an outage. A broker is not allowed (D-11).
+
+### D-33 Blocked items are queued too
+Decided: blocked items are sent to the queue so that a moderator can overturn a false positive. They are never shown to other users while blocked.
+Why: correctness for sellers and an audit trail. Cost: a few more queue rows.
+
+### D-34 Low-priority review signal keeps the review published
+Decided: a review whose stars and text disagree is published and queued at low priority. A moderator reject sets it blocked.
+Why: the user's rule says a wrong sentiment label never hides a review by itself.
+
+### D-35 Shared code exception
+Decided: `contracts/` (zod schemas, examples, error codes) and test helpers are the only shared code. This is a deliberate exception to any no-shared-code rule.
+Why: one definition of each contract avoids drift, and the examples let both sides test the same files, including the Python service.
+
+### D-36 No thread table
+Decided: a message thread is the pair (listing id, buyer id) computed from `messages`.
+Why: do not store what can be computed. Fewer tables.
+
+### D-37 Secure cookie over plain HTTP on loopback
+Decided: set `useSecureCookies` to true even though pages are served over http on 127.0.0.1. Not verified: that the browser used in Actions accepts a Secure cookie on http://127.0.0.1. If it does not, the e2e flow cannot sign in and a new decision record is needed (fallback: serve the web origin over a local HTTPS certificate generated in the job).
+Why: security first; documented Better Auth behaviour is Secure only in production mode.
+
+### D-38 Models: artifacts first, committed later
+Decided: the training workflow uploads JSON models and metrics.json as artifacts and commits nothing. The owner commits them in a later session to `trust/models/` and `docs/proof/`.
+Why: the workflow needs no write permission (`contents: read`).
+
+### D-39 Moderator accounts exist only through the seed
+Decided: no endpoint creates a moderator, and a moderator cannot change role through the API.
+Why: privilege escalation through a public endpoint is a security risk. A real project would need an admin flow, which is out of scope.
+
+### D-40 README proof rule
+Decided: the README says "Proof: not added yet" and shows no image until files exist in `docs/proof/`, and a script checks every referenced image and number (NF-DOC-01).
+Why: honesty rule: no mock-ups and no invented numbers.
+
+## 6. Carry-over rules table (D-29)
+
+Every rule in the earlier patterns block is listed. "N/A" means not applicable here, with the reason.
+
+| Rule | Where it lands | ID or status |
+|---|---|---|
+| Zero trust: authenticate every internal call with a bearer token, constant-time compare | SPEC.md 6.1 | NF-ZT-01 |
+| One token per direction | SPEC.md 6.3 (21 tokens) | NF-ZT-02 |
+| Least privilege by token (the old example token that could only assign on-call maps to the moderation token, which can only set published or blocked) | SPEC.md 6.4 | NF-ZT-03 |
+| The server decides the actor; a browser can never write as a service | F-MOD-04, SPEC.md 6.1 | NF-ZT-04. The part about a browser choosing between two demo names is N/A: no name is chosen by the browser, the actor is always the session user. |
+| Validate on receipt, including responses from other services | SPEC.md 6.1 | NF-ZT-05, NF-SEC-01 |
+| Fail closed, no dev bypass, refuse to start without a token | SPEC.md 6.1 | NF-ZT-06 |
+| Tokens only in environment variables, placeholders in `.env.example` | SPEC.md 6.1, 15 | NF-ZT-07 |
+| Components: treat API responses, local storage and URL parameters as untrusted, validate with zod | SPEC.md 6.2 | NF-ZT-08 |
+| Components: WebSocket and BroadcastChannel messages untrusted | N/A | No WebSocket and no BroadcastChannel are used. There is no live push (D-18). |
+| Components get data only through hooks and the client module, never `fetch` | SPEC.md 6.2 | NF-ZT-09 |
+| A feature imports another feature only through its `index.ts` | SPEC.md 6.2 | NF-ZT-10 |
+| UI checks are convenience, the service enforces | SPEC.md 6.2 | NF-ZT-11 |
+| State: every piece of state has one owner (ownership table) | SPEC.md 10, web design 2.3 | NF-ST-01 |
+| Source of truth is an event log and current state comes from a reducer | N/A | The owning service's tables are the source of truth. There is no event log and no reducer. |
+| Server state in the browser is TanStack Query | SPEC.md 10 | NF-ST-05, F-WEB-09 |
+| Live updates by WebSocket update the query cache | N/A | No live channel. Polling covers the one case that needs it (F-WEB-11). |
+| Shared UI state is Zustand, local state is `useState` | SPEC.md 10 | F-WEB-09 |
+| Run state kept by a state machine in a runner service, persisted in SQLite | N/A | There is no runner service and no SQLite. Held-item resend state is a database column and a timer (D-32). |
+| Never copy server data into the shared store | SPEC.md 10 | NF-ST-02 |
+| Do not store what can be computed | SPEC.md 10 | NF-ST-03 |
+| Optimistic edits roll back on rejection | SPEC.md 10 | NF-ST-04 |
+| Live events: ignore applied sequence numbers, refetch on a gap | N/A | No live events and no sequence numbers. |
+| While a run is pending or running, refetch every 2 seconds | Adapted | F-WEB-11: while an owned item is pending, refetch every 5 seconds (the number is in SPEC.md section 4). |
+| Testing: four levels (unit, component, integration, end to end) | SPEC.md 11 | NF-TST-01 |
+| No fixed sleeps | SPEC.md 11 | NF-TST-02 |
+| Run only affected tests while working, full suite before the pull request, browser tests at the end | SPEC.md 11 and 14 | Process rule, no separate ID (agent rule, FRAMEWORK.md section 3) |
+| Coverage targets per area, measured at the end of a Part, never added only to raise the number | SPEC.md 11.1 | NF-TST-03 |
+| Code standards: single responsibility, dependency inversion | SPEC.md 13 | NF-COD-01 |
+| Open for extension | SPEC.md 13 | NF-COD-04 |
+| Liskov: fakes pass the same contract tests | SPEC.md 13 | NF-COD-01 (scenario "Fakes pass the same suite") |
+| Interface segregation | SPEC.md 13 | NF-COD-01 (design rule, reviewed) |
+| KISS and YAGNI | SPEC.md 13, 14 | Review and agent rules, no automated check |
+| Fail fast | SPEC.md 13 | NF-COD-03 |
+| Strict TypeScript, no `any` | SPEC.md 13 | NF-COD-02 |
+| Design documents: scope, technical design, functional test specs, technical test specs, each pointing to a task | `.kiro/specs/<service>/design.md` | D-29. The earlier rule "one design file per Part" is replaced by one per service. |
+| Tests reference an ID from the design document | SPEC.md 5, 11 | NF-DOC-02 |
+| Code review: senior per service pull request from the second service, senior per Part, one junior at the end, new session, different model, reviewers never change code, labelled findings, one fix round for Critical and Required, only the owner merges | SPEC.md 12 | NF-PRC-02, D-19 |
+| Agent rules: scope, when stuck, honesty, context and credits, hallucination, destructive actions | SPEC.md 14 | Repeated at the top of every implementation prompt |
+
+## 7. Not verified (collected)
+
+- Hugging Face and UCI pages: licences, row counts, languages, label meaning and exact file names of all four datasets (sites unreachable).
+- Amazon's own terms for the underlying reviews in amazon_polarity.
+- Whether Vercel acquired Better Auth in 2026 (no primary source found).
+- Next.js 16 `proxy.ts` rename and the Origin check of Next.js server actions (nextjs.org unreachable); the installed version is read first.
+- The SQL emitted by the Better Auth CLI for the installed version, and whether `auth.api` returns Set-Cookie headers through `returnHeaders`.
+- Compatibility of TypeScript 7.0.2 with Next.js 16.5.1 and Vitest 5.1.2 (first checked in batch 1.1 and 1.4; fallback is the newest older TypeScript line).
+- A real install of the Python packages on Python 3.12 (a dry-run resolution was used).
+- Whether PostgreSQL can run in the Kiro sandbox (no binary found, install not tried).
+- Whether `npm install --omit=optional` removes the LGPL packages without losing Next's compiler package.
+- PostgreSQL support end dates.
+- The skill's own label names and its licence file (not downloaded, as instructed).
+- Whether a skill imported for another repository is available in this one.
+- Whether the Chromium used in GitHub Actions accepts Secure cookies on http://127.0.0.1 (D-37).
+- Full licence text of scipy's bundled parts.
+- Manual screen reader testing (not planned).
