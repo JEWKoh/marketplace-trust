@@ -38,7 +38,7 @@ test.describe("web shell in a real browser (F-WEB-01, NF-A11Y-02, NF-A11Y-04)", 
     await page.goto("/");
     const expected = ["Skip to main content", "Marketplace Trust", "Search the shop", "Search", "Cart, 0 items", "Sign in", "Go to search", "About this demo", "Limitations", "Data attribution"];
     const seen: string[] = [];
-    const boxes: number[][] = [];
+    const boxes: Array<[number, number]> = [];
     for (let step = 0; step < expected.length; step += 1) {
       await page.keyboard.press("Tab");
       seen.push(await focusedName(page));
@@ -55,8 +55,8 @@ test.describe("web shell in a real browser (F-WEB-01, NF-A11Y-02, NF-A11Y-04)", 
     expect(seen).toEqual(expected);
     // Reading order: a stop is never above the previous one by more than a row, and never left of it on the same row going back.
     for (let i = 1; i < boxes.length; i += 1) {
-      const [top, left] = boxes[i] as number[];
-      const [prevTop, prevLeft] = boxes[i - 1] as number[];
+      const [top, left] = boxes[i] as [number, number];
+      const [prevTop, prevLeft] = boxes[i - 1] as [number, number];
       expect(top > prevTop - 4 && (top > prevTop + 4 || left >= prevLeft), `${expected[i]} follows ${expected[i - 1]} visually`).toBe(true);
     }
   });
