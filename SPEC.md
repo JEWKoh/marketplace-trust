@@ -303,8 +303,8 @@ Done when:
 
 - [ ] Five JSON models and metrics.json are produced by the training workflow as artifacts and the parity test passes on every test row.
 - [ ] The trust API passes its contract and role tests and the red-team report exists with its misses listed.
-- [ ] Catalog uses trust and the catalog PublishAllScorer is deleted.
-- [ ] With trust stopped, a new listing is held and is invisible to other users, and its owner sees the word Under review.
+- [x] Catalog uses trust and the catalog PublishAllScorer is deleted.
+- [x] With trust stopped, a new listing is held and is invisible to other users, and its owner sees the word Under review.
 - [ ] User check: read metrics.json from the workflow artifacts.
 - [ ] User check: stop trust and create a listing.
 
