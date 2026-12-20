@@ -2,7 +2,7 @@
 
 Status: planning stage. Every decision follows FRAMEWORK.md section 6. Priority order, highest first: security, correctness, smaller change, lower credit cost, simplicity. Where a higher priority lost to a lower one, the record says so. Facts were checked on 2026-12-20 (the date of this document) unless another date is given. Anything that could not be checked is marked "Not verified:" with the reason.
 
-Contents: 1 how facts were checked, 2 package decisions (D-15), 3 licence exceptions, 4 package rules, 5 decision records D-01 to D-51, 6 carry-over rules table (D-29) and 6.1 working-method rules table (D-41 to D-48), 7 Not verified list.
+Contents: 1 how facts were checked, 2 package decisions (D-15), 3 licence exceptions, 4 package rules, 5 decision records D-01 to D-52, 6 carry-over rules table (D-29) and 6.1 working-method rules table (D-41 to D-48), 7 Not verified list.
 
 ## 1. How facts were checked
 
@@ -383,6 +383,12 @@ Decided: `scripts/check-workflows.mjs` (workflow rules, first rule NF-AUT-03) an
 Options: a stricter parser for sentences; looser rules; fewer files.
 Why: a false negative on a rule about honesty or merging is worse than a false positive that a reviewer can read and fix. Security first.
 Higher priority lost: none.
+
+### D-52 Packages used by the platform tests and CI (Part 1, batch 1.2)
+Decided: `pg` 8.23.1 and `@types/pg` 8.23.1 (both in D-15) are also dev dependencies of the root package, used only by `tests/integration/db-roles.test.ts` to check the five roles. `pip-audit` 2.10.1 (Apache-2.0, published 2026-06-10, named in SPEC.md section 21 but missing from D-15) is installed by the CI audit job only, with the pin in the workflow, and is not a project dependency. It was run in the sandbox against `contracts/requirements.txt` with `--no-deps --disable-pip` and reported no known vulnerabilities (2026-12-20). Its own dependencies are not pinned because they are never part of the project. The audit command for Python files is `pip-audit -r <requirements file> --no-deps --disable-pip`. The root npm audit and the licence audit also run in that job. The PostgreSQL service container password is derived from the run id (`ci-only-${{ github.run_id }}`): the container is reachable only from the runner and holds no data. The test roles get passwords that the test generates at run time.
+Options: install `psql` and `pg` in the sandbox (no PostgreSQL binary exists there, D-27); skip database tests when no database is present (refused: a skipped test proves nothing, SPEC.md section 14 Honesty); use only static checks of `db/setup.sql`.
+Why: a real server is the only way to prove that the database refuses a role (T-DAT-001). The tests fail without a server, so the check cannot be skipped by accident. `db/setup.sql` also has a static test that runs everywhere.
+Higher priority lost: none. Not verified: that the runner image has `psql` (GitHub-hosted Ubuntu images list a PostgreSQL client, not checked here).
 
 ## 6. Carry-over rules table (D-29)
 

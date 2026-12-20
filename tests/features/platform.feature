@@ -225,3 +225,87 @@ Feature: Platform skeleton, contracts, check scripts, CI and database setup
     When the script runs
     Then the normal text pair fails and the large text pair passes
 
+  @NF-CI-01 @T-CI-001
+  Scenario: Unpinned action fails
+    Given a workflow with a tag reference
+    When the check runs
+    Then it fails
+
+  @NF-CI-01 @T-CI-002
+  Scenario: Permissions are read-only
+    Given the workflow files
+    When permissions are read
+    Then contents is read
+
+  @NF-CI-02 @T-CI-003
+  Scenario: Pipeline definition
+    Given the workflow file
+    When its jobs are listed
+    Then build, test, audit and secret-scan jobs exist
+
+  @NF-DAT-01 @T-DAT-001
+  Scenario: Role is confined
+    Given the catalog role
+    When it selects from an identity table
+    Then the database refuses with a permission error
+
+  @NF-DAT-01 @T-DAT-002
+  Scenario: Roles exist
+    Given the setup script has run
+    When the roles and schemas are listed
+    Then five of each exist
+
+  @NF-DAT-02 @T-DAT-003
+  Scenario: Migration check
+    Given all migration files
+    When a script searches for other schema names and foreign keys
+    Then none cross a schema
+
+  @NF-DAT-02 @T-DAT-004
+  Scenario: Query check
+    Given all service source
+    When a script searches for other schema names in SQL
+    Then none are found
+
+  @NF-LIC-02 @T-LIC-004
+  Scenario: Audit job fails on high
+    Given a fixture audit report with a high advisory
+    When the check runs
+    Then it fails
+
+  @NF-SEC-09 @T-SEC-016
+  Scenario: Scan finds a planted token
+    Given a fixture file with a fake token
+    When the scan runs
+    Then it exits with failure and names the file
+
+  @NF-SEC-09 @T-SEC-017
+  Scenario: Clean tree passes
+    Given the repository
+    When the scan runs
+    Then it exits successfully
+
+  @NF-ZT-07 @T-ZT-014
+  Scenario: Placeholders only
+    Given .env.example
+    When its values are read
+    Then each is a placeholder such as CHANGE_ME
+
+  @NF-ZT-07 @T-ZT-015
+  Scenario: No public token variable
+    Given the web source and environment files
+    When a script searches NEXT_PUBLIC variables for token names
+    Then none are found
+
+  @NF-SEC-16 @T-SEC-030
+  Scenario: No automatic fix step
+    Given the workflow files and scripts
+    When they are read
+    Then no npm audit fix, no npm update and no automatic dependency pull request step is found
+
+  @NF-SEC-16 @T-SEC-031
+  Scenario: Scan result is reported
+    Given the CI workflow
+    When its steps are read
+    Then an audit step exists for each package and its output is kept in the job log
+
