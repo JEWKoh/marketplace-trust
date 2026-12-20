@@ -3,9 +3,9 @@
 Replace lines, never append. 25 lines or fewer (NF-DOC-03, NF-DOC-06).
 
 Last completed Part: Part 4 (orders, web cart and checkout), built and reviewed (D-62, APPROVED). Part 5 (trust) is NOT built: HARD STOP (SPEC.md 14 rule 3).
-Branch: `part-5-trust`. Pull request: number pending owner (not opened from the sandbox).
-HARD STOP: START step 4 needs the licence, rows and source URL of the 4 datasets in DATA.md re-checked from GitHub Actions. The sandbox gets HTTP 403 and cannot run Actions, so there is no result. No training code, no trust service, no batches 5.2 to 5.7 exist. K-5.2.1 is unticked.
-Next step: run `.github/workflows/datasets-check.yml` by hand (workflow_dispatch) and read its table first. It has never run (D-63), so a first failure may be a wrong API field guess in `scripts/check-datasets.mjs`. If a licence differs, decide DATA.md and D-16 again. Then build batch 5.2.
+Branch: `part-5-datasets-fix` (parser fix, K-5.2.1). Pull request: number pending owner (not opened from the sandbox).
+HARD STOP: `datasets-check.yml` ran once by hand on main. Rows and source URLs were ok for all 4 datasets. The licence was "none" for fancyzhx/amazon_polarity and uci/228, so the script read the wrong place. This pull request changes how `scripts/check-datasets.mjs` reads the licence (and prints key names when it is missing). The real responses are still unverified. K-5.2.1 is unticked.
+Next step: merge this pull request, run `datasets-check.yml` again by hand and read the table (and any "licence missing" line). Build batch 5.2 only if all four rows are ok. If a licence differs, decide DATA.md and D-16 again.
 
 Open problems: tests that only GitHub Actions can run (`ci.yml` has never run):
 - PostgreSQL: db-roles, identity, catalog, orders `tests/integration/database.test.ts` (catalog and orders SQL ran only on PGlite). Playwright: all `tests/e2e` specs.
@@ -17,4 +17,4 @@ Part 3 (D-59), Optional: `catalog-service.ts:497-505` edit leaves listing pendin
 Parts 1 and 2 Optional: web size cap, `web.ts:6` throws on invalid WEB_ORIGIN, `account-routes.ts:37` last X-Forwarded-For entry, identity attempt limit after validation, no SIGTERM in identity, whole Cookie header forwarded, global turbopack alias, no test for the identity pool error listener.
 
 Decisions: D-62 review of Part 4, D-63 dataset re-check workflow and hard stop.
-Verified here: tsc, `npm run check`, `npm run test:unit` (94 tests). Not run: workflow, python tests (no pydantic).
+Verified here: `npm run check`, `npm run test:unit` (102 tests). Not run: workflow, script against the real sites, python tests (no pydantic).
