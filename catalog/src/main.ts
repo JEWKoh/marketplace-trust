@@ -51,6 +51,7 @@ export async function main(env: Env, io: Output): Promise<{ code: number; server
     scorer: new HttpTrustScorer({ baseUrl: config.trustUrl, token: config.trustToken }),
     moderation: new HttpModerationClient({ baseUrl: config.moderationUrl, token: config.moderationToken }),
     now: () => new Date(),
+    warn: (code) => io.err(`catalog: ${code}`),
   });
   const app = createApp({
     config,

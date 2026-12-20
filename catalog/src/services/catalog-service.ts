@@ -89,13 +89,15 @@ export class CatalogService {
   private readonly scorer: Scorer;
   private readonly moderation: ModerationClient;
   private readonly now: () => Date;
+  private readonly warn: (code: string) => void;
 
-  constructor(deps: { listings: ListingRepository; identity: IdentityClient; scorer: Scorer; moderation: ModerationClient; now: () => Date }) {
+  constructor(deps: { listings: ListingRepository; identity: IdentityClient; scorer: Scorer; moderation: ModerationClient; now: () => Date; warn?: (code: string) => void }) {
     this.listings = deps.listings;
     this.identity = deps.identity;
     this.scorer = deps.scorer;
     this.moderation = deps.moderation;
     this.now = deps.now;
+    this.warn = deps.warn ?? (() => undefined);
   }
 
   /** Asks identity who the cookie belongs to. E_UNAUTHENTICATED when there is no session, E_UPSTREAM when identity fails. */
@@ -252,6 +254,7 @@ export class CatalogService {
       });
       return await this.listings.markQueued(row.id, row.status);
     } catch {
+      this.warn("moderation_unavailable"); // a code only, never the listing text
       return null;
     }
   }
@@ -259,14 +262,20 @@ export class CatalogService {
   /**
    * Runs every 60 seconds (queue-timer.ts). A listing held with trust_unavailable is scored again first. A
    * listing that trust still cannot score stays as it is and is not sent. Everything else that moderation
-   * has not got yet is sent. The state is in the database, so a restart loses nothing (F-CAT-09 R3, R4).
+   * has not got yet is sent. After the first listing that trust cannot score, the run does not ask trust
+   * again, so an outage cannot make one run last longer than its 60 second interval. The state is in the database, so a restart loses nothing (F-CAT-09 R3, R4).
    */
   async resendDue(): Promise<void> {
+    let trustDown = false;
     for (const row of await this.listings.listUnqueued(resendBatchSize)) {
       let current: ListingRecord | null = row;
       if (row.status === "held" && row.holdReason === trustUnavailable) {
+        if (trustDown) continue;
         const decision = await this.decide(row);
-        if (decision.status === "held" && decision.holdReason === trustUnavailable) continue;
+        if (decision.status === "held" && decision.holdReason === trustUnavailable) {
+          trustDown = true;
+          continue;
+        }
         current = await this.listings.transition(row.id, "held", decision.status, decision.holdReason);
       }
       if (current !== null) await this.enqueue(current);
