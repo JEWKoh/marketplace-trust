@@ -400,6 +400,11 @@ Decided: (1) identity keeps its own zod schemas in `identity/src/domain/schemas.
 Options: change the checks; leave identity out of CI.
 Why: smallest change that keeps every check true. Higher priority lost: none.
 
+### D-55 Client address sent by web to identity (Part 2, batch 2.3)
+Decided: web sets `X-Client-Ip` from the last entry of `X-Forwarded-For`, and only if that entry is a valid IP address. Otherwise it sends no header and identity uses the address of the connection (web itself), so the limit then applies to all such visitors together. The last entry is the one added by the nearest proxy, so a browser cannot choose it by sending its own header; the first entry can be forged.
+Options: first entry (forgeable, refused); the socket address (not available in Next.js route handlers); no client address (one bucket for all visitors).
+Why: smallest change that keeps the rate limit per client without trusting browser input. Higher priority lost: none. Not verified: the header order behind the real hosting proxy.
+
 ## 6. Carry-over rules table (D-29)
 
 Every rule in the earlier patterns block is listed. "N/A" means not applicable here, with the reason.
