@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { SessionUser } from "../../src/domain/ports.js";
+import type { Scorer, SessionUser } from "../../src/domain/ports.js";
 import { textScoreResponse } from "../../src/domain/schemas.js";
 import { HttpModerationClient } from "../../src/repositories/http-moderation-client.js";
 import { HttpTrustScorer } from "../../src/repositories/http-trust-scorer.js";
+import { CatalogService } from "../../src/services/catalog-service.js";
 import { startQueueTimer } from "../../src/services/queue-timer.js";
 import { repoRoot } from "../../../tests/helpers/repo-root.js";
 import { buildTestApp, call, createListing, signedIn, validListing } from "../helpers/test-app.js";
@@ -234,6 +235,49 @@ describe("catalog scored by trust (F-CAT-09)", () => {
     stop();
     expect(second.moderation.items).toHaveLength(1);
     expect(first.store.rows[0]?.queued).toBe(true);
+  });
+});
+
+describe("resend while trust or moderation is down (F-CAT-09 R3)", () => {
+  it("T-CAT-027: [catalog] a resend run stops asking trust after the first trust_unavailable and still sends other held items", async () => {
+    let trustUp = true;
+    let asked = 0;
+    const scorer: Scorer = {
+      score: async () => {
+        asked += 1;
+        if (!trustUp) throw new Error("trust is down");
+        return { status: "held", holdReason: "injection_rule_ignore_previous" };
+      },
+    };
+    const t = buildTestApp({ scorer });
+    t.moderation.down = true;
+    await t.service.create(sellerSession, validListing);
+    trustUp = false;
+    for (let i = 0; i < 3; i += 1) await t.service.create(sellerSession, { ...validListing, title: `Oak table ${i}` });
+    expect(t.store.rows.map((r) => r.holdReason)).toEqual(["injection_rule_ignore_previous", "trust_unavailable", "trust_unavailable", "trust_unavailable"]);
+    t.moderation.down = false;
+    asked = 0;
+    await t.service.resendDue();
+    expect(asked).toBe(1);
+    expect(t.store.rows[0]?.queued).toBe(true);
+    expect(t.store.rows.slice(1).every((r) => r.queued === false && r.holdReason === "trust_unavailable")).toBe(true);
+  });
+
+  it("T-CAT-030: [catalog] a moderation failure is reported with a code and no listing text", async () => {
+    const t = buildTestApp({ scorer: scorerOf(fakeTrust(flag).fetchImpl) });
+    const warnings: string[] = [];
+    const service = new CatalogService({
+      listings: t.listings,
+      identity: t.identity,
+      scorer: scorerOf(fakeTrust(flag).fetchImpl),
+      moderation: t.moderation,
+      now: () => new Date(t.clock.now),
+      warn: (code) => warnings.push(code),
+    });
+    t.moderation.down = true;
+    await service.create(sellerSession, validListing);
+    expect(warnings).toEqual(["moderation_unavailable"]);
+    expect(JSON.stringify(warnings)).not.toContain(validListing.title);
   });
 });
 
