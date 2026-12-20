@@ -8,7 +8,7 @@ Owns fake orders and their status in the `orders` schema.
 
 No payment is taken. The payment step accepts only the method `demo`. Prices are read from catalog at order time and the total is computed here. Orders store a snapshot of title and unit price per line (no cross-schema join).
 
-In Part 4 there is no fraud scoring and the scorer returns allow (`PublishAllScorer`). K-8.4.2 deletes it and wires the trust and moderation clients.
+In Part 4 there is no fraud scoring and the scorer returns allow (`PublishAllScorer`), so a saved order becomes published (confirmed) at once. F-ORD-06 (decision handling and fail-safe) belongs to Part 8: K-8.4.2 deletes the scorer and wires the trust and moderation clients.
 
 Out of scope: shipping, stock, refunds, invoices, email, real payment data.
 
@@ -16,19 +16,21 @@ Out of scope: shipping, stock, refunds, invoices, email, real payment data.
 
 ### Components and data flow
 
-Port 4004. TypeScript, Express 5.
+Port 4004. TypeScript, Express 5, laid out like `catalog/` (SPEC.md section 15). The contracts in `contracts/orders/` (a zod schema, a valid and an invalid example per endpoint, SPEC.md section 5.1) are written with the failing tests in K-4.2.1, and orders and web pass the same examples (NF-CON-01). Orders keeps its own zod copies in `src/domain/schemas.ts`, as identity and catalog do (D-54, D-56). Responses of identity and catalog are validated on receipt and an invalid one counts as unavailable (NF-ZT-05).
 
 ### 2.1 Endpoints
 
 | Method | Path | Caller roles | Request schema | Response schema | Errors | F-IDs |
 |---|---|---|---|---|---|---|
 | GET | /health | anyone | none | HealthResponse | none | NF-OBS-02 |
-| POST | /v1/orders | buyer, seller or moderator who is signed in (not the owner of a listed item) | PlaceOrder (lines 1 to 10 of listingId and quantity 1 to 10, address, payment `{ method: "demo" }`) | Order | E_VALIDATION, E_FORBIDDEN, E_UPSTREAM | F-ORD-01, F-ORD-02, F-ORD-06 |
-| GET | /v1/orders | signed-in user | page | OrderPage | E_UNAUTHENTICATED | F-ORD-03 |
-| GET | /v1/orders/{id} | owner | none | Order | E_NOT_FOUND | F-ORD-03 |
-| GET | /v1/seller/orders | seller | page | SellerOrderPage | E_FORBIDDEN | F-ORD-04 |
-| GET | /internal/v1/eligibility?buyerId=&listingId= | community | none | Eligibility | E_SERVICE_AUTH, E_FORBIDDEN | F-ORD-05 |
-| PATCH | /internal/v1/orders/{id}/status | moderation | StatusChange | StatusResult | E_FORBIDDEN, E_CONFLICT, E_NOT_FOUND | F-ORD-07 |
+| POST | /v1/orders | buyer, seller or moderator who is signed in (not the owner of a listed item) | PlaceOrder (lines 1 to 10 of listingId and quantity 1 to 10, address, payment `{ method: "demo" }`) | Order | E_UNAUTHENTICATED, E_FORBIDDEN, E_VALIDATION, E_UPSTREAM | F-ORD-01, F-ORD-02 |
+| GET | /v1/orders | signed-in user | page | OrderPage | E_UNAUTHENTICATED, E_VALIDATION, E_UPSTREAM | F-ORD-03 |
+| GET | /v1/orders/{id} | owner | none | Order | E_UNAUTHENTICATED, E_VALIDATION, E_NOT_FOUND, E_UPSTREAM | F-ORD-03 |
+| GET | /v1/seller/orders | seller | page | SellerOrderPage | E_UNAUTHENTICATED, E_FORBIDDEN, E_VALIDATION, E_UPSTREAM | F-ORD-04 |
+| GET | /internal/v1/eligibility?buyerId=&listingId= | community | none | Eligibility | E_SERVICE_AUTH, E_FORBIDDEN, E_VALIDATION | F-ORD-05 |
+| PATCH | /internal/v1/orders/{id}/status | moderation | StatusChange | StatusResult | E_SERVICE_AUTH, E_FORBIDDEN, E_VALIDATION, E_NOT_FOUND, E_CONFLICT | F-ORD-07 |
+
+Every endpoint except `/health` also answers E_SERVICE_AUTH, E_TOO_LARGE, E_RATE_LIMIT and E_INTERNAL, in the check order of SPEC.md section 5.4. A repeat of the same status change returns success (SPEC.md section 5.5). A listing that catalog reports as published is orderable. The internal listing contract has no `archived` field (D-59), so Part 4 cannot refuse an archived listing; this is recorded as a limitation in D-60.
 
 ### 2.2 Errors
 
@@ -47,15 +49,16 @@ Port 4004. TypeScript, Express 5.
 
 ### 2.3 Trust boundaries
 
-- Receives `web_to_orders`, `community_to_orders`, `moderation_to_orders`. Sends `orders_to_identity`, `orders_to_catalog`, `orders_to_trust`, `orders_to_moderation`.
-- Fraud features come from the order and from identity's account creation time. They are computed here and sent to trust as numbers. Order text and address are never sent to trust.
-- The sellers' view has no address. The queue item sent to moderation holds a text summary (total, item count, fraud score) and no address.
+- Receives `web_to_orders`, `community_to_orders`, `moderation_to_orders`. In Part 4 it sends only `orders_to_identity` and `orders_to_catalog`, because it calls neither trust nor moderation yet (SPEC.md section 6.1 rule 2; D-56 did the same for catalog). `orders_to_trust` and `orders_to_moderation` are added in Part 8 (K-8.4.2).
+- From Part 8: fraud features come from the order and from identity's account creation time. They are computed here and sent to trust as numbers. Order text and address are never sent to trust. The queue item sent to moderation holds a text summary (total, item count, fraud score) and no address.
+- The sellers' view has no address in any part.
+- The actor is the session user. No body carries a buyer id (NF-ZT-04). The buyer display name and the seller ids are copied from identity and catalog at order time.
 
 ### 2.4 Data
 
-Schema `orders`, role `orders_svc`. Tables `orders` and `order_lines`. Order status uses the shared vocabulary (pending, published, held, blocked) where published means confirmed. The 60 second timer works as in catalog. Features `orders_last_24h` and `country_changed` are computed from this schema.
+Schema `orders`, role `orders_svc`. Tables `orders` and `order_lines`. Order status uses the shared vocabulary (pending, published, held, blocked) where published means confirmed. Part 4 has no 60 second timer: nothing is held while the scorer returns allow, and the `queued` column is created and stays false (as D-56 did for catalog). K-8.4.2 adds the timer. The features `orders_last_24h` and `country_changed` are computed from this schema in Part 8.
 
-Seed: `src/seed.ts` creates 6 confirmed orders for the seeded buyers directly in this schema.
+Seed: `src/seed.ts` creates 6 confirmed orders for the seeded buyers directly in this schema. It looks up the buyer ids with `GET /internal/v1/users/lookup` (identity, `orders_to_identity`) and reads the seeded listings by their fixed ids with `GET /internal/v1/listings/{id}` (catalog, `orders_to_catalog`), and a second run changes nothing.
 
 ### 2.5 Web pages for this Part
 
