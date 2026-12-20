@@ -23,7 +23,7 @@ Rows and sizes in the table are Not verified (see the note above). The training 
 - Source: https://huggingface.co/datasets/deepset/prompt-injections. Not verified: the page was unreachable on 2026-12-20.
 - Licence: Apache-2.0 per the dataset page metadata. Not verified.
 - Rows: 546 train and 116 test. Not verified.
-- Exact file used: to be recorded by K-3.1.1 (expected: the Parquet files of the default configuration). Not verified.
+- Exact file used: to be recorded by K-5.2.1 (expected: the Parquet files of the default configuration). Not verified.
 - Limits to state in the README: small and narrow in style. Languages and the exact meaning of the label are Not verified. The detector will miss bypasses that look different from this data, and the self-written red-team list (F-TRU-11) reports honestly what was missed.
 - Use: listing descriptions and messages are untrusted text that a future AI assistant might read. No language model is connected, so the guard is built and tested but protects nothing live.
 
@@ -33,7 +33,7 @@ Rows and sizes in the table are Not verified (see the note above). The training 
 - Licence: the card says Apache License 2.0, per the owner's notes. Not verified. It is the uploader's claim. The reviews come from Amazon (reviews of 2013 and earlier). Not verified: whether Amazon's own terms of use allow this use of the underlying reviews. Risk recorded in D-16.
 - Labels: score 1 and 2 are negative, 4 and 5 are positive, 3 is ignored. So there is no neutral class and 3-star reviews are not represented. The model gives positive or negative with a probability. A "mixed" word is shown when the probability is between 0.4 and 0.6 inclusive, which is a display band and not a learned class.
 - Sample: 100,000 train and 20,000 test rows, seed 42, stratified by label, balanced classes as in the source.
-- Gate (K-3.1.1): if the licence on the card is not Apache-2.0, or the risk is judged too high, the fallback is a small self-written review set labelled by me and described honestly. The fallback would be written to this file and DECISIONS.md D-16 before any model is trained.
+- Gate (K-5.2.1): if the licence on the card is not Apache-2.0, or the risk is judged too high, the fallback is a small self-written review set labelled by me and described honestly. The fallback would be written to this file and DECISIONS.md D-16 before any model is trained.
 - Not used: SST-2 (its licence is unknown or conflicting between sources) and IMDB (no specific licence).
 - Known transfer risk: the model was trained on Amazon reviews from 2013 and earlier, so it may transfer poorly to other products and newer wording.
 

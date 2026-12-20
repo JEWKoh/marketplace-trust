@@ -2,7 +2,7 @@
 
 Status: planning stage. Every decision follows FRAMEWORK.md section 6. Priority order, highest first: security, correctness, smaller change, lower credit cost, simplicity. Where a higher priority lost to a lower one, the record says so. Facts were checked on 2026-12-20 (the date of this document) unless another date is given. Anything that could not be checked is marked "Not verified:" with the reason.
 
-Contents: 1 how facts were checked, 2 package decisions (D-15), 3 licence exceptions, 4 package rules, 5 decision records D-01 to D-40, 6 carry-over rules table (D-29), 7 Not verified list.
+Contents: 1 how facts were checked, 2 package decisions (D-15), 3 licence exceptions, 4 package rules, 5 decision records D-01 to D-47, 6 carry-over rules table (D-29) and 6.1 working-method rules table (D-41 to D-47), 7 Not verified list.
 
 ## 1. How facts were checked
 
@@ -170,7 +170,7 @@ Why: the licence and login rule out the Kaggle data, and the features would not 
 ### D-08 Text thresholds and bands
 Decided: flag at 0.5 or more, block at 0.9 or more; sentiment mixed from 0.4 to 0.6 inclusive; disagreement when stars are 4 or 5 and the probability is 0.2 or less, or stars are 1 or 2 and the probability is 0.8 or more.
 Options: tune each threshold on data; use one fixed rule set; use per-check thresholds.
-Why: one fixed rule is simpler to explain and test. The first numbers are starting values: batch 3.1 reports precision and recall at these thresholds, and a change needs a new decision record. A wrong sentiment label never hides a review, so the sentiment band has no safety cost.
+Why: one fixed rule is simpler to explain and test. The first numbers are starting values: batch 5.2 reports precision and recall at these thresholds, and a change needs a new decision record. A wrong sentiment label never hides a review, so the sentiment band has no safety cost.
 Higher priority lost: correctness (tuned thresholds) lost to simplicity and credit cost, stated openly.
 
 ### D-09 Fail-safe rule
@@ -209,7 +209,7 @@ Why: the requirement-scenario-test-task chain of FRAMEWORK.md is kept without st
 Decided: the tables in section 2, each with purpose and licence. Anything else needs a new record before adding. The 7-day rule replaced six starting versions.
 
 ### D-16 Datasets
-Decided (starting values, to be re-checked by the first task of batch 3.1, because the dataset sites were unreachable):
+Decided (starting values, to be re-checked by the first task of batch 5.2, because the dataset sites were unreachable):
 - Injection: deepset/prompt-injections, Apache-2.0 per the dataset page, 546 train and 116 test rows (Not verified). Small and narrow in style. Languages and label meaning are Not verified.
 - Sentiment: fancyzhx/amazon_polarity, Apache-2.0 per its card (the uploader's claim), 1,800,000 train and 200,000 test rows. Binary only, no neutral class, reviews from 2013 and earlier. A fixed-seed sample of 100,000 train and 20,000 test rows is used. Risk: Amazon's own terms for the underlying reviews are Not verified. Gate: task K-3.1.1 re-checks the card. If the licence is not Apache-2.0, or the risk is judged too high, the fallback is a small self-written review set that I label myself and describe honestly. SST-2 and IMDB are not used (conflicting or no specific licence).
 - Moderation: google/civil_comments, CC0-1.0 per its card, about 1.8 million train rows (Not verified). Labels are fractions from 0 to 1. Threshold 0.5: a comment is toxic when its toxicity fraction is 0.5 or more, because a majority of raters marked it. A fixed-seed sample of 100,000 train and 20,000 test rows is used. The class is imbalanced, so F1 and recall are reported, not accuracy.
@@ -241,9 +241,9 @@ Decided: review exactly as in SPEC.md section 12. The skill labels map to the FR
 Why: the owner imports the skill by hand, so downloading it would break that arrangement. Security: nothing fetched is executed.
 
 ### D-20 Part order
-Decided: basic orders (without fraud scoring) move from Part 6 to Part 5. Fraud scoring, the synthetic generator and the cost threshold stay in Part 6.
+Decided: basic orders (without fraud scoring) move from Part 6 to Part 5 of the earlier plan (they are Part 4 and Part 8 after D-42). Fraud scoring, the synthetic generator and the cost threshold stay in the later Part (Part 8 after D-42).
 Options: keep orders in Part 6 and reviews in Part 6; move orders to Part 5.
-Why: a product review needs a fake order to exist (the user's rule), so reviews cannot be tested end to end before orders. This is a correctness reason. Cost: Part 5 is larger (seven batches).
+Why: a product review needs a fake order to exist (the user's rule), so reviews cannot be tested end to end before orders. This is a correctness reason. Cost: the earlier Part 5 was larger (seven batches).
 
 ### D-21 Python dependencies
 Decided: trust at run time needs only fastapi, uvicorn and pydantic. pandas and the Hugging Face `datasets` package are not used. Training uses scikit-learn, numpy and pyarrow.
@@ -264,7 +264,7 @@ Options: always return success (needs email verification, which needs email); re
 Why: no email is sent, so the anti-enumeration pattern in Better Auth's documentation (which needs email verification or no auto sign-in) would break sign-up. Security lost to correctness and simplicity here, stated openly.
 
 ### D-25 Temporary publish-all scorer
-Decided: in Part 2 catalog, and in Part 5 orders, use a `PublishAllScorer` that allows everything, because trust does not exist yet. K-4.2.2 and K-6.3.2 delete it. There is no runtime switch.
+Decided: in Part 3 catalog, and in Part 4 orders, use a `PublishAllScorer` that allows everything, because trust does not exist yet (Part numbers follow D-42). K-5.5.2 deletes it in catalog and K-8.4.2 deletes it in orders. There is no runtime switch.
 Why: smallest end-to-end slice first. A runtime flag would be a bypass (NF-ZT-06 forbids bypass flags). Higher priority lost: security (no scoring) lost to the order of delivery for these two parts only.
 
 ### D-26 No sort by rating
@@ -280,7 +280,7 @@ Decided: security headers (a few lines), rate limiters (two small classes) and T
 Why: three fewer packages, and no `esbuild` install script. The code is small and tested (NF-SEC-04, NF-SEC-08).
 
 ### D-29 Carry-over rules
-Decided: every rule in the owner's earlier patterns block is applied here as a requirement with an ID, or listed as not applicable with a reason (section 6). Design documents live in `.kiro/specs/<service>/design.md` (one per service, because there are seven services, instead of one per Part), plus one for the repository-level work in `.kiro/specs/platform/`.
+Decided: every rule in the owner's earlier patterns block is applied here as a requirement with an ID, or listed as not applicable with a reason (section 6). Design documents live in `.kiro/specs/part-<N>-<service>/design.md`, one per Part (changed by D-42: the earlier layout of one folder per service and one for the repository was replaced by one folder per Part, and the web spec is split by feature into the Part that builds it).
 
 ### D-30 Seed approach
 Decided: each service that needs seed data has `src/seed.ts` (compiled to `dist/seed.js`). Passwords come only from `SEED_PASSWORD`. Catalog, community and orders find seeded user ids through identity's lookup endpoint by seed email (`@example.test`, a reserved test domain).
@@ -328,6 +328,39 @@ Why: privilege escalation through a public endpoint is a security risk. A real p
 Decided: the README says "Proof: not added yet" and shows no image until files exist in `docs/proof/`, and a script checks every referenced image and number (NF-DOC-01).
 Why: honesty rule: no mock-ups and no invented numbers.
 
+### D-41 Autonomous build overrides stop-and-wait
+Decided: no approval stops between requirements, design, tasks and build. The seven autonomy rules are in SPEC.md section 14 and override FRAMEWORK.md section 3, which is unchanged on disk, and every older sentence about waiting for approval, asking one question before coding or one batch per session. The only stops are the hard stops of rule 3. A session reviews the previous Part first (rule 4) and builds one Part (rule 7). If the previous Part is not merged after the review, that is the hard stop "an earlier Part it depends on is not merged into main": the session writes it in PROGRESS.md and the owner merges and restarts.
+Options: (a) keep the owner approval after each document and each Part; (b) never stop; (c) stop only in the listed cases.
+Why: the owner asked for an automatic build, so (a) is out. (b) loses on security (credentials, destructive actions). (c) keeps security and correctness and removes the waiting. Higher priority lost: none. FRAMEWORK.md section 3 lost to the owner's explicit instruction, and SPEC.md wins by FRAMEWORK.md section 6.
+
+### D-42 Parts re-planned per feature service
+Decided: nine Parts in dependency order: 1 platform, 2 identity, 3 catalog, 4 orders, 5 trust, 6 community, 7 moderation, 8 fraud, 9 proof. Each is a vertical slice (service, schema, contract and contract tests, web feature folder and pages) with one branch and one pull request. Orders come before trust and keep the temporary `PublishAllScorer` (D-25) until Part 8, because trust has no order endpoint until Part 8 (F-TRU-07). Catalog (Part 5) and community (Part 6) use a moderation client with a fake until Part 7, and items stay held and are resent every 60 seconds (D-09, D-32). Reviews need orders (eligibility), so community follows orders. Part 8 adds fraud to trust and orders and Part 9 adds the proof. The old-to-new batch map is in SPEC.md section 2. The `.kiro/specs/` folders were moved with `git mv` to `part-<N>-<service>/`, the web spec was split by feature, and K-ids were renumbered to K-part.batch.n. F-IDs, NF-IDs and T-IDs did not change.
+Options: (a) keep horizontal stages; (b) one Part per service in the default order; (c) merge identity into catalog.
+Why: (b) gives a demoable slice per pull request and keeps each pull request reviewable (lower credit cost per session). (c) was rejected because it mixes the security-critical identity service with a larger one. Higher priority lost: security (no scoring of orders in Parts 4 to 7) lost to the dependency order, as in D-25. Nothing is shown to buyers as scored.
+
+### D-43 ID and table format
+Decided: IDs follow FRAMEWORK.md section 1.1 (F-AREA-nn, NF-AREA-nn, T-AREA-nnn, K-part.batch.n, D-nn, E_NAME). Each design.md has the four sections of SPEC.md section 24, with a functional test specs table (F-ID, scenario, Given, When, Then, K task) and a technical test specs table (T-ID, level, component, case, expected, K task). FRAMEWORK.md templates 2.1 to 2.4 still apply to requirements, the feature file, the endpoint and error tables and the tasks file. The technical table also keeps the column with the F-ID or NF-ID that each T-ID covers, so that each T-ID covers exactly one requirement.
+Options: (a) the owner's own column names only; (b) FRAMEWORK.md ids with the owner's tables; (c) both formats side by side.
+Why: (b) is one format, keeps every existing id and avoids a second numbering. The owner's own text for the design section names was not available, so the four names are defined here (Not verified, section 7). Higher priority lost: none.
+
+### D-44 Web calls the services from the server
+Decided: the web server calls the services (server components and route handlers under `/api/`). The working method said the browser-side code calls services directly, with no API routes and no server actions. The two cannot both hold here. UI components still never call `fetch`: they use hooks and one `MarketplaceClient` interface with a `FakeMarketplaceClient`, and both pass the same contract suite (NF-CLI-01).
+Options: (a) browser calls the services directly; (b) the web server calls them.
+Why: security comes first. Service tokens and the session cookie header must not reach the browser, and (a) would need five tokens in the browser or weaker service checks. Risk: the web server becomes the one place holding five outbound tokens. Mitigation: tokens only in server environment variables, never `NEXT_PUBLIC_`, never logged, and a test that fails when a token name appears in a client bundle (T-WEB-046, T-ZT-008). Higher priority lost: none. The smaller-change rule lost to security.
+
+### D-45 Security table, CORS and D-28
+Decided: SPEC.md section 21 holds the per-tool table. It names what this project actually uses: zod strict objects and Pydantic `extra="forbid"`, one body cap of 16384 bytes (NF-SEC-05), parameterised SQL, security headers and rate limiters written in the repository (D-28 stays, no `helmet`, no `express-rate-limit`), `npm audit` and `pip-audit`. New requirements: NF-SEC-13 (service URLs and tokens from configuration), NF-SEC-14 (no dynamic code, shell commands or built paths), NF-SEC-15 (no internals in responses), NF-SEC-16 (scans each Part, never an automatic upgrade), NF-SEC-17 (loopback and no CORS header). The working method said CORS allows only the configured web origin and never `*`. Here the services send no CORS header at all, which is stricter, and web compares `Origin` with `WEB_ORIGIN` (NF-SEC-06). Its 10 KB body cap is replaced by 16384 bytes, which is the number already used in every document.
+Options: (a) add `helmet` and `express-rate-limit`; (b) keep D-28 and write the table for what exists; (c) allow CORS for the web origin on services.
+Why: (b) adds no package (smaller change, lower credit cost) and (c) is not needed because the browser never calls a service (D-44). Higher priority lost: none.
+
+### D-46 Proof script replaces the short demo
+Decided: SPEC.md section 23 has a 12-step proof script that the Playwright run in GitHub Actions follows and screenshots (NF-DOC-05, NF-DOC-04). The README links it and shows no result until files exist in `docs/proof/` (D-40).
+Why: correctness and honesty: a script of the real flows is checkable, and a timed demo is not offered because nothing is hosted. Higher priority lost: none.
+
+### D-47 Model table and Kiro Web mode
+Decided: the "which model for which step" table in SPEC.md section 19.7 is a guide for manual sessions only. Kiro Web autonomous mode forces the model to Auto. Not verified: whether later changes to Kiro Web allow a model choice again (section 7).
+Why: a rule that cannot be enforced must not be written as a requirement. Higher priority lost: none.
+
 ## 6. Carry-over rules table (D-29)
 
 Every rule in the earlier patterns block is listed. "N/A" means not applicable here, with the reason.
@@ -346,7 +379,7 @@ Every rule in the earlier patterns block is listed. "N/A" means not applicable h
 | Components get data only through hooks and the client module, never `fetch` | SPEC.md 6.2 | NF-ZT-09 |
 | A feature imports another feature only through its `index.ts` | SPEC.md 6.2 | NF-ZT-10 |
 | UI checks are convenience, the service enforces | SPEC.md 6.2 | NF-ZT-11 |
-| State: every piece of state has one owner (ownership table) | SPEC.md 10, web design 2.3 | NF-ST-01 |
+| State: every piece of state has one owner (ownership table) | SPEC.md 10, `part-1-platform/design.md` 2.5.3 | NF-ST-01 |
 | Source of truth is an event log and current state comes from a reducer | N/A | The owning service's tables are the source of truth. There is no event log and no reducer. |
 | Server state in the browser is TanStack Query | SPEC.md 10 | NF-ST-05, F-WEB-09 |
 | Live updates by WebSocket update the query cache | N/A | No live channel. Polling covers the one case that needs it (F-WEB-11). |
@@ -368,10 +401,63 @@ Every rule in the earlier patterns block is listed. "N/A" means not applicable h
 | KISS and YAGNI | SPEC.md 13, 14 | Review and agent rules, no automated check |
 | Fail fast | SPEC.md 13 | NF-COD-03 |
 | Strict TypeScript, no `any` | SPEC.md 13 | NF-COD-02 |
-| Design documents: scope, technical design, functional test specs, technical test specs, each pointing to a task | `.kiro/specs/<service>/design.md` | D-29. The earlier rule "one design file per Part" is replaced by one per service. |
+| Design documents: scope, technical design, functional test specs, technical test specs, each pointing to a task | `.kiro/specs/part-<N>-<service>/design.md` | D-29, D-42, D-43. One folder per Part, four sections in each design. |
 | Tests reference an ID from the design document | SPEC.md 5, 11 | NF-DOC-02 |
 | Code review: senior per service pull request from the second service, senior per Part, one junior at the end, new session, different model, reviewers never change code, labelled findings, one fix round for Critical and Required, only the owner merges | SPEC.md 12 | NF-PRC-02, D-19 |
 | Agent rules: scope, when stuck, honesty, context and credits, hallucination, destructive actions | SPEC.md 14 | Repeated at the top of every implementation prompt |
+
+### 6.1 Working-method rules table (D-41 to D-47)
+
+Every rule of the owner's later working-method block (how to work, layout of the plan, microservice rules, security details, folder organisation, accessibility details, out of scope, proof script, model table and the review prompts) is listed. "N/A" means not applicable here, with the reason.
+
+| Rule | Where it lands | ID or status |
+|---|---|---|
+| Terms: Part, batch, task; Part to spec folder table | SPEC.md 19.1, 19.2 | NF-DOC-02 (checked by script) |
+| Per-batch rules: read PROGRESS.md first, feature file, failing tests, implementation, affected tests while working | SPEC.md 19.3 | Process rule, no separate ID (agent rule) |
+| Commit rules: test, feat, refactor; one service per commit; provider first; push only when green | SPEC.md 19.4 | NF-PRC-01 and process rule |
+| Pause and resume with a short progress file | SPEC.md 19.5, PROGRESS.md | NF-DOC-03, NF-DOC-06 |
+| Plan it: senior review of the spec | SPEC.md 19.6 | N/A as a gate: an optional manual prompt, because the build never waits (D-41) |
+| Model table | SPEC.md 19.7 | N/A as a rule: a guide for manual sessions only (D-47, Not verified) |
+| Stop and wait for the owner's approval, ask one question before coding, one batch per session | SPEC.md 14 | N/A: overridden by D-41. Hard stops remain. One Part per session |
+| Layout of the plan: table of Parts, batches, checkbox tasks, done-when lists, User check lines never ticked | SPEC.md 2 | NF-DOC-02, process rule |
+| Horizontal build stages | N/A | Replaced by one Part per feature service (D-42) |
+| No service imports another service or web, except contracts and test helpers | SPEC.md 20 | NF-ARC-01 |
+| No service reads another service's files or database; only the owner changes its data | SPEC.md 7, 20 | NF-DAT-01, NF-DAT-02, NF-ZT-03 |
+| Each service has its own dependency manifest and starts and tests alone | SPEC.md 20 | NF-ARC-01 |
+| A downed non-essential service never blocks writes to owners; content that cannot be scored stays held | SPEC.md 2, 9 | NF-FS-01, NF-FS-02 (D-09) |
+| Web calls services directly, no API routes, no server actions | N/A | Conflict settled in D-44: server-side calls |
+| UI components never call fetch; hooks and one client interface with a fake | SPEC.md 20.2 | NF-ZT-09, NF-CLI-01 |
+| Unknown fields rejected | SPEC.md 21 | NF-SEC-01 |
+| Maximum body size written once per endpoint class | SPEC.md 21 | NF-SEC-05 (16384 bytes; the earlier 10 KB cap is N/A, D-45) |
+| Parameterised SQL only | SPEC.md 21 | NF-SEC-02 |
+| No file paths or shell commands from user input, no eval | SPEC.md 21 | NF-SEC-14 |
+| Render user text as text, no dangerouslySetInnerHTML | SPEC.md 21, UIUX.md 7 | NF-SEC-11, NF-SEC-14 |
+| Services bind to 127.0.0.1 | SPEC.md 21 | NF-SEC-17 |
+| CORS allows only the web origin, never * | SPEC.md 21 | NF-SEC-06, NF-SEC-17 (services send no CORS header, D-45) |
+| Service URLs from configuration, never from a request | SPEC.md 20, 21 | NF-SEC-13 |
+| No stack traces, file paths or secrets in responses or logs | SPEC.md 21 | NF-SEC-15, NF-OBS-03 |
+| Fake data only | SPEC.md 22, DATA.md | D-07, F-TRU-12 (synthetic orders), F-IDN-07 (seed accounts) |
+| Per-tool security table | SPEC.md 21 | D-45 |
+| Run the scans at the end of each Part, report them, never auto-upgrade | SPEC.md 21, 2 | NF-SEC-16, NF-LIC-02 |
+| SQLite, JSONL files and a file store | N/A | PostgreSQL per service (D-02) |
+| A Python workflow service, a history service and a realtime service | N/A | None of these services exist. The seven services are web, identity, catalog, community, orders, moderation and trust |
+| WebSocket and live push | N/A | Not used (D-18) |
+| Demo mode on static hosting, public demo link | N/A | Nothing is hosted (SPEC.md 22) |
+| Optional branch and merge part | N/A | Only the owner merges (NF-AUT-03) |
+| Folder organisation: web by feature, services by layer | SPEC.md 15 | NF-ARC-02 |
+| Create a folder or file only when a task needs it; code used by one feature stays there until a second needs it | SPEC.md 15 | Review rule, no automated check |
+| Generic component in shared/ui; shared never imports features; no dumping grounds | SPEC.md 15 | NF-ARC-02 |
+| Semantic HTML, no clickable div | UIUX.md 6 | NF-A11Y-06 |
+| Every input has a label and linked errors | UIUX.md 6 | NF-A11Y-03 |
+| Keyboard and visible focus | UIUX.md 6 | NF-A11Y-02 |
+| Meaning never by colour alone | UIUX.md 6 | NF-A11Y-03 |
+| Contrast 4.5 to 1 and 3 to 1, checked by script | UIUX.md 6 | NF-A11Y-01 |
+| Component tests query by role or label | UIUX.md 6 | NF-A11Y-07 |
+| No claim of WCAG compliance | UIUX.md 6 | NF-A11Y-08 |
+| Out of scope list | SPEC.md 22 | Not a requirement, a list |
+| Proof script, about 12 steps | SPEC.md 23 | NF-DOC-05, NF-DOC-04 |
+| Timed demo script | N/A | Replaced by the 12-step proof script (D-46) |
+| Autonomy rules 1 to 7 | SPEC.md 14 | NF-AUT-01, NF-AUT-02, NF-AUT-03, NF-PRC-02 |
 
 ## 7. Not verified (collected)
 
@@ -380,7 +466,7 @@ Every rule in the earlier patterns block is listed. "N/A" means not applicable h
 - Whether Vercel acquired Better Auth in 2026 (no primary source found).
 - Next.js 16 `proxy.ts` rename and the Origin check of Next.js server actions (nextjs.org unreachable); the installed version is read first.
 - The SQL emitted by the Better Auth CLI for the installed version, and whether `auth.api` returns Set-Cookie headers through `returnHeaders`.
-- Compatibility of TypeScript 7.0.2 with Next.js 16.5.1 and Vitest 5.1.2 (first checked in batch 1.1 and 1.4; fallback is the newest older TypeScript line).
+- Compatibility of TypeScript 7.0.2 with Next.js 16.5.1 and Vitest 5.1.2 (first checked in batch 1.1 and 1.3; fallback is the newest older TypeScript line).
 - A real install of the Python packages on Python 3.12 (a dry-run resolution was used).
 - Whether PostgreSQL can run in the Kiro sandbox (no binary found, install not tried).
 - Whether `npm install --omit=optional` removes the LGPL packages without losing Next's compiler package.
@@ -390,3 +476,7 @@ Every rule in the earlier patterns block is listed. "N/A" means not applicable h
 - Whether the Chromium used in GitHub Actions accepts Secure cookies on http://127.0.0.1 (D-37).
 - Full licence text of scipy's bundled parts.
 - Manual screen reader testing (not planned).
+- Kiro Web autonomous mode forces the model to Auto. Whether later changes allow a model choice again is not verified (D-47).
+- The owner's own text for the four design sections: the names in SPEC.md section 24 are defined here and may differ (D-43).
+- The owner's exact wording of the working method was not available as a file. The autonomy rules in SPEC.md section 14 follow the wording given in the task and are not compared with any other source.
+- Whether a Kiro session can find the previous Part's pull request and run /code-review-and-quality on it in the sandbox (D-41, rule 4).
