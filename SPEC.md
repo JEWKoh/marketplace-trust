@@ -224,15 +224,15 @@ Covers: F-WEB-13..F-WEB-16, NF-ST-03
 Service: repo. Depends on: the other batches of Part 4.
 Covers: NF-TST-03
 
-- [ ] K-4.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [x] K-4.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
 - [ ] K-4.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
 - [ ] K-4.4.3 chore (repo): Open the Part 4 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 4 done-when list except the User check lines.
 
 Done when:
 
 - [ ] A buyer can add to the cart, check out with an address and the demo payment, see the confirmation and see the order in history.
-- [ ] No card data is requested anywhere and orders are confirmed immediately by the temporary scorer.
-- [ ] The cart count and total are computed and not stored.
+- [x] No card data is requested anywhere and orders are confirmed immediately by the temporary scorer.
+- [x] The cart count and total are computed and not stored.
 - [ ] With catalog stopped, checkout shows an error and no order exists.
 - [ ] User check: buy two items and find the order in history.
 - [ ] User check: read the banner on the checkout page.
