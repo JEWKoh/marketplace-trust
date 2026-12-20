@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { getAccountState } from "../server/session";
+import { AccountProvider } from "../shared/ui/AccountContext";
 import { PageShell } from "../shared/ui/PageShell";
 import "./globals.css";
 
@@ -12,10 +14,14 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Every request needs its own CSP nonce (proxy.ts), so pages are rendered per request.
   await connection();
+  const state = await getAccountState();
+  const account = state.state === "signed-in" ? state.account : null;
   return (
     <html lang="en">
       <body>
-        <PageShell>{children}</PageShell>
+        <AccountProvider account={account}>
+          <PageShell>{children}</PageShell>
+        </AccountProvider>
       </body>
     </html>
   );

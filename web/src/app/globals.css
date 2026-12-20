@@ -422,6 +422,7 @@ textarea {
   line-height: 20px;
 }
 
+.form-error,
 .error-summary {
   margin-bottom: 16px;
   padding: 12px 16px;
