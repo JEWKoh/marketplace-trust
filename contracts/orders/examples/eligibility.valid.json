@@ -1,0 +1,16 @@
+{
+  "request": [
+    {
+      "buyerId": "u2Rt9",
+      "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e"
+    }
+  ],
+  "response": [
+    {
+      "eligible": true
+    },
+    {
+      "eligible": false
+    }
+  ]
+}

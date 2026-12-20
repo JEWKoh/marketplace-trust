@@ -1,0 +1,110 @@
+{
+  "request": [
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 2
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 1
+        },
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+          "quantity": 10
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 2
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "123456789012",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    }
+  ],
+  "response": [
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "orderNumber": 1001,
+      "status": "published",
+      "totalCents": 3600,
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "sellerId": "u1Qk3",
+          "title": "Stoneware Mug",
+          "unitPriceCents": 1800,
+          "quantity": 2
+        }
+      ],
+      "createdAt": "2026-12-20T18:28:20.833Z"
+    },
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "orderNumber": 1001,
+      "status": "held",
+      "totalCents": 3600,
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "sellerId": "u1Qk3",
+          "title": "Stoneware Mug",
+          "unitPriceCents": 1800,
+          "quantity": 2
+        }
+      ],
+      "createdAt": "2026-12-20T18:28:20.833Z"
+    }
+  ]
+}

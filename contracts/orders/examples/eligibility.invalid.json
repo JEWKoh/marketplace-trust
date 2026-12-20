@@ -1,0 +1,33 @@
+{
+  "request": [
+    {
+      "buyerId": "u2Rt9"
+    },
+    {
+      "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e"
+    },
+    {
+      "buyerId": "",
+      "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e"
+    },
+    {
+      "buyerId": "u2Rt9",
+      "listingId": "nope"
+    },
+    {
+      "buyerId": "u2Rt9",
+      "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+      "extra": "1"
+    }
+  ],
+  "response": [
+    {
+      "eligible": "yes"
+    },
+    {
+      "eligible": true,
+      "orderId": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e"
+    },
+    {}
+  ]
+}

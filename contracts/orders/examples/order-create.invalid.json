@@ -1,0 +1,376 @@
+{
+  "request": [
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 2
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      },
+      "totalCents": 3600
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 2,
+          "priceCents": 1800
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 2
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "card"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 2
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo",
+        "cardNumber": "4111111111111111"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 2
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "4111111111111111",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 2
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "1234567890123",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 2
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    },
+    {
+      "lines": [],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 1
+        },
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 1
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c00",
+          "quantity": 1
+        },
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c01",
+          "quantity": 1
+        },
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c02",
+          "quantity": 1
+        },
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c03",
+          "quantity": 1
+        },
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c04",
+          "quantity": 1
+        },
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c05",
+          "quantity": 1
+        },
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c06",
+          "quantity": 1
+        },
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c07",
+          "quantity": 1
+        },
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c08",
+          "quantity": 1
+        },
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c09",
+          "quantity": 1
+        },
+        {
+          "listingId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c0a",
+          "quantity": 1
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 0
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 11
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      }
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 2
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "payment": {
+        "method": "demo"
+      },
+      "buyerId": "u1"
+    },
+    {
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "quantity": 1
+        }
+      ],
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      }
+    }
+  ],
+  "response": [
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "orderNumber": 1001,
+      "status": "scored",
+      "totalCents": 3600,
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "sellerId": "u1Qk3",
+          "title": "Stoneware Mug",
+          "unitPriceCents": 1800,
+          "quantity": 2
+        }
+      ],
+      "createdAt": "2026-12-20T18:28:20.833Z"
+    },
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "orderNumber": 1001,
+      "status": "published",
+      "totalCents": 3600,
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "sellerId": "u1Qk3",
+          "title": "Stoneware Mug",
+          "unitPriceCents": 1800,
+          "quantity": 2
+        }
+      ],
+      "createdAt": "2026-12-20T18:28:20.833Z"
+    },
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "orderNumber": 1001,
+      "status": "published",
+      "totalCents": 3600,
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "lines": [
+        {
+          "listingId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+          "sellerId": "u1Qk3",
+          "title": "Stoneware Mug",
+          "unitPriceCents": 1800,
+          "quantity": 2
+        }
+      ],
+      "createdAt": "2026-12-20T18:28:20.833Z",
+      "holdReason": "fraud_high"
+    },
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "orderNumber": 1001,
+      "status": "published",
+      "totalCents": 3600,
+      "address": {
+        "name": "Bea Buyer",
+        "line1": "12 Demo Street",
+        "city": "Sampletown",
+        "postcode": "10115",
+        "country": "Demo Land"
+      },
+      "lines": [],
+      "createdAt": "2026-12-20T18:28:20.833Z"
+    }
+  ]
+}
