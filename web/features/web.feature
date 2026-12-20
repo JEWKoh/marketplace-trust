@@ -1,0 +1,166 @@
+# Scenarios for Part 1, web shell. Source: .kiro/specs/part-1-platform/design.md section 3.2 (batch 1.3).
+# Every scenario has exactly one F-ID or NF-ID tag and one T-ID tag (D-14, checked by scripts/check-docs.mjs).
+
+Feature: Web shell, shared UI, state and the MarketplaceClient
+
+  @F-WEB-01 @T-WEB-001
+  Scenario: Banner on every page
+    Given the shell is rendered
+    When any page renders
+    Then the banner text is present
+
+  @F-WEB-01 @T-WEB-002
+  Scenario: Skip link is first
+    Given a page is open
+    When the Tab key is pressed once
+    Then the skip link has focus
+
+  @F-WEB-01 @T-WEB-003
+  Scenario: 320 px has no sideways scroll
+    Given the viewport is 320 px wide
+    When the home page loads
+    Then the document width equals the viewport width
+
+  @F-WEB-09 @T-WEB-021
+  Scenario: Store holds only shared UI state
+    Given the Zustand store module
+    When its keys are listed
+    Then only the cart lines and the signed-in role are present
+
+  @F-WEB-09 @T-WEB-022
+  Scenario: Query keys per resource
+    Given the query key factory
+    When keys are built for two resources
+    Then the keys differ and are stable
+
+  @F-WEB-20 @T-WEB-046
+  Scenario: Tokens never reach the browser
+    Given the built web app
+    When the client bundle and page output are scanned for token values
+    Then none are found
+
+  @F-WEB-20 @T-WEB-047
+  Scenario: Invalid upstream body
+    Given a client with a body that fails its schema
+    When the call returns
+    Then the result is unavailable
+
+  @NF-A11Y-02 @T-A11Y-003
+  Scenario: Tab order
+    Given the home page
+    When the Tab key is pressed through the page
+    Then focus follows the visual order and each stop shows a ring
+
+  @NF-A11Y-02 @T-A11Y-004
+  Scenario: Target size
+    Given the pages
+    When the sizes of controls are measured
+    Then each is at least 44 by 44 px
+
+  @NF-A11Y-03 @T-A11Y-005
+  Scenario: One live region
+    Given a page
+    When the live regions are counted
+    Then exactly one polite region exists
+
+  @NF-A11Y-03 @T-A11Y-006
+  Scenario: Decision words
+    Given allow, flag and block chips
+    When they are rendered
+    Then each shows a word
+
+  @NF-A11Y-04 @T-A11Y-007
+  Scenario: Three widths
+    Given each page
+    When it loads at the three widths
+    Then there is no horizontal scroll
+
+  @NF-SEC-06 @T-SEC-011
+  Scenario: Foreign origin is refused
+    Given a signed-in session
+    When a POST arrives with Origin set to another site
+    Then status is 403 E_ORIGIN
+
+  @NF-SEC-06 @T-SEC-012
+  Scenario: Missing origin is refused
+    Given a signed-in session
+    When a POST arrives without Origin
+    Then status is 403 E_ORIGIN
+
+  @NF-SEC-08 @T-SEC-014
+  Scenario: Web headers
+    Given the web app is running
+    When the home page is requested
+    Then the headers are present
+
+  @NF-SEC-08 @T-SEC-015
+  Scenario: Service headers
+    Given a service is running
+    When an endpoint is requested
+    Then nosniff and no-store are present and X-Powered-By is absent
+
+  @NF-ST-01 @T-ST-001
+  Scenario: Ownership table is covered
+    Given the state table
+    When each row is matched with a module
+    Then each module exists
+
+  @NF-ZT-08 @T-ZT-016
+  Scenario: Bad URL parameter
+    Given a page param that is not a UUID
+    When the page loads
+    Then the not-found page is shown
+
+  @NF-ZT-08 @T-ZT-017
+  Scenario: Bad storage is dropped
+    Given invalid stored data
+    When it is loaded
+    Then it is discarded
+
+  @NF-ZT-09 @T-ZT-018
+  Scenario: No fetch in components
+    Given the component folders
+    When a script searches for fetch calls
+    Then none are found
+
+  @NF-ZT-10 @T-ZT-019
+  Scenario: Import boundary check
+    Given the web source
+    When a script checks imports between features
+    Then all go through index.ts
+
+  @NF-A11Y-06 @T-A11Y-009
+  Scenario: No clickable div
+    Given a fixture with an onClick handler on a div
+    When the lint check runs
+    Then it fails
+
+  @NF-A11Y-06 @T-A11Y-010
+  Scenario: Actions are buttons and navigation is links
+    Given the header and a listing card
+    When a test queries them by role
+    Then the actions are found as buttons and the navigation as links
+
+  @NF-A11Y-07 @T-A11Y-011
+  Scenario: Test ids and selectors are refused
+    Given a fixture component test using getByTestId and querySelector
+    When the test check runs
+    Then it fails for each
+
+  @NF-CLI-01 @T-CLI-001
+  Scenario: Fake passes the contract suite
+    Given the contract suite for the MarketplaceClient interface
+    When it runs against the fake
+    Then every case passes
+
+  @NF-CLI-01 @T-CLI-002
+  Scenario: Second implementation replaces the first
+    Given a component test that passes with the fake
+    When a second implementation of the interface is used instead
+    Then the same assertions pass without a change in the component
+
+  @NF-A11Y-03 @T-A11Y-013
+  Scenario: Every input has a label
+    Given the sign-in and sell forms
+    When a test queries each input by its label
+    Then each is found and its error is linked
