@@ -1,0 +1,55 @@
+import type { Server } from "node:http";
+import { fileURLToPath } from "node:url";
+import pg from "pg";
+import { ConfigError, loadConfig, type Env } from "./config/env.js";
+import { BetterAuthGateway, createAuth } from "./repositories/better-auth.js";
+import { PgUserRepository } from "./repositories/user-repository.js";
+import { runMigrations } from "./migrate.js";
+import { createApp } from "./routes/app.js";
+import { listen } from "./server.js";
+import { IdentityService } from "./services/identity-service.js";
+
+export interface Output {
+  out: (line: string) => void;
+  err: (line: string) => void;
+}
+
+const migrationsDirectory = fileURLToPath(new URL("../migrations", import.meta.url));
+
+/** Starts the service. A bad configuration returns code 1 before anything else happens (NF-ZT-06). */
+export async function main(env: Env, io: Output): Promise<{ code: number; server?: Server }> {
+  let config;
+  try {
+    config = loadConfig(env);
+  } catch (error) {
+    if (!(error instanceof ConfigError)) throw error;
+    io.err(`identity: ${error.message}`);
+    return { code: 1 };
+  }
+  const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
+  try {
+    const client = await pool.connect();
+    try {
+      await runMigrations(client, { directory: migrationsDirectory });
+    } finally {
+      client.release();
+    }
+  } catch {
+    io.err("identity: the database is not reachable or a migration failed");
+    await pool.end();
+    return { code: 1 };
+  }
+  const users = new PgUserRepository(pool);
+  const auth = createAuth({ secret: config.authSecret, baseUrl: config.authUrl, webOrigin: config.webOrigin, database: pool });
+  const app = createApp({
+    config,
+    service: new IdentityService({ auth: new BetterAuthGateway(auth), users }),
+    checkDatabase: () => users.ping(),
+    log: (line) => io.out(line),
+    now: () => Date.now(),
+  });
+  const server = await listen(app, { host: config.host, port: config.port });
+  server.once("close", () => void pool.end());
+  io.out(JSON.stringify({ time: new Date().toISOString(), level: "info", message: "identity listening" }));
+  return { code: 0, server };
+}

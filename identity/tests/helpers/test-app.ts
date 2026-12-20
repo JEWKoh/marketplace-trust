@@ -5,7 +5,9 @@ import type { Test } from "supertest";
 import { callers, type Caller } from "../../src/config/env.js";
 import type { UserRepository } from "../../src/domain/ports.js";
 import { createApp } from "../../src/routes/app.js";
-import { BetterAuthGateway, createAuth, memoryDatabase } from "../../src/repositories/better-auth.js";
+import { memoryAdapter } from "better-auth/adapters/memory";
+import type { BetterAuthOptions } from "better-auth";
+import { BetterAuthGateway, createAuth } from "../../src/repositories/better-auth.js";
 import { IdentityService } from "../../src/services/identity-service.js";
 import { createMemoryDb, MemoryUserRepository, type MemoryDb } from "./memory-db.js";
 
@@ -39,7 +41,7 @@ export function makeTokens(): Record<Caller, string> {
 }
 
 /** The app on top of any store: the memory fake or PostgreSQL. */
-export function assembleApp(store: { database: unknown; users: UserRepository }, options: BuildOptions = {}): Harness & { gateway: BetterAuthGateway; authSecret: string } {
+export function assembleApp(store: { database: BetterAuthOptions["database"]; users: UserRepository }, options: BuildOptions = {}): Harness & { gateway: BetterAuthGateway; authSecret: string } {
   const tokens = makeTokens();
   const logs: string[] = [];
   const clock = { now: 1_800_000_000_000 };
@@ -61,7 +63,7 @@ export function assembleApp(store: { database: unknown; users: UserRepository },
 export function buildTestApp(options: BuildOptions = {}): TestApp {
   const db = createMemoryDb();
   const users = options.users ? options.users(db) : new MemoryUserRepository(db);
-  return { ...assembleApp({ database: memoryDatabase(db), users }, options), db };
+  return { ...assembleApp({ database: memoryAdapter(db), users }, options), db };
 }
 
 export interface CallOptions {

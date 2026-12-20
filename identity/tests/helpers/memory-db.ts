@@ -2,12 +2,12 @@ import type { Role, UserRecord, UserRepository } from "../../src/domain/ports.js
 
 /** Rows as Better Auth's memory adapter keeps them. The adapter needs the four tables to exist. */
 export type MemoryRow = Record<string, unknown>;
-export interface MemoryDb {
+export type MemoryDb = {
   user: MemoryRow[];
   session: MemoryRow[];
   account: MemoryRow[];
   verification: MemoryRow[];
-}
+};
 
 export function createMemoryDb(): MemoryDb {
   return { user: [], session: [], account: [], verification: [] };
