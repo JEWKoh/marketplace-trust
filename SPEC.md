@@ -82,13 +82,13 @@ Covers: F-WEB-01, F-WEB-09, F-WEB-20, NF-SEC-06, NF-SEC-08, NF-ZT-08..NF-ZT-10, 
 Service: repo. Depends on: the other batches of Part 1.
 Covers: NF-TST-03
 
-- [ ] K-1.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
-- [ ] K-1.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [x] K-1.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [x] K-1.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
 - [ ] K-1.4.3 chore (repo): Open the Part 1 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 1 done-when list except the User check lines.
 
 Done when:
 
-- [ ] The check scripts exist with fixture tests (documents, IDs, contrast, licences, pins, commit scopes, PROGRESS.md length).
+- [x] The check scripts exist with fixture tests (documents, IDs, contrast, licences, pins, commit scopes, PROGRESS.md length).
 - [ ] CI runs build, tests against PostgreSQL, licence audit, vulnerability audit and secret scan, with pinned actions and read-only permissions.
 - [ ] The five schemas and five roles exist and each role can reach only its own schema.
 - [ ] The web shell renders the banner, header and footer on every page and the MarketplaceClient fake passes the contract suite.
