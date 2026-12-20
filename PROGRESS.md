@@ -1,10 +1,9 @@
 # PROGRESS.md
 
 Replace lines, never append. 25 lines or fewer (NF-DOC-03, NF-DOC-06).
-
-Last completed Part: Part 4 (orders, web cart and checkout), built and reviewed (D-62, APPROVED). Part 5 (trust) is NOT built: HARD STOP (SPEC.md 14 rule 3).
-Branch: `part-5-datasets-fix` (parser fix, K-5.2.1). Pull request: number pending owner (not opened from the sandbox).
-HARD STOP: `datasets-check.yml` ran once by hand on main. Rows and source URLs were ok for all 4 datasets. The licence was "none" for fancyzhx/amazon_polarity and uci/228, so the script read the wrong place. This pull request changes how `scripts/check-datasets.mjs` reads the licence (and prints key names when it is missing). The real responses are still unverified. K-5.2.1 is unticked.
+Last completed Part: Part 4 (orders) is built and reviewed (D-62). Part 5 (trust) is NOT built: it stopped at the dataset check gate (SPEC.md 14 rule 3). The dataset check workflow and its two fixes (pull requests #7 and #8) are in progress.
+Branch: `part-5-uci-fix` (UCI licence from the page, K-5.2.1). Pull request: #8.
+HARD STOP: `datasets-check.yml` ran by hand on main after the first fix. Three rows were ok (deepset, amazon_polarity, civil_comments). uci/228 rows and source were ok, but the UCI API (`/api/dataset?id=228`) has no licence field. This pull request reads the licence from the page HTML (`parseUciPageLicence`) for uci/228 only. Whether the sentence is in the raw HTML is unverified: if not, the row stays DIFF and prints the HTML length and whether "CC BY" appears. Part 5 is still not built. K-5.2.1 is unticked.
 Next step: merge this pull request, run `datasets-check.yml` again by hand and read the table (and any "licence missing" line). Build batch 5.2 only if all four rows are ok. If a licence differs, decide DATA.md and D-16 again.
 
 Open problems: tests that only GitHub Actions can run (`ci.yml` has never run):
@@ -17,4 +16,4 @@ Part 3 (D-59), Optional: `catalog-service.ts:497-505` edit leaves listing pendin
 Parts 1 and 2 Optional: web size cap, `web.ts:6` throws on invalid WEB_ORIGIN, `account-routes.ts:37` last X-Forwarded-For entry, identity attempt limit after validation, no SIGTERM in identity, whole Cookie header forwarded, global turbopack alias, no test for the identity pool error listener.
 
 Decisions: D-62 review of Part 4, D-63 dataset re-check workflow and hard stop.
-Verified here: `npm run check`, `npm run test:unit` (102 tests). Not run: workflow, script against the real sites, python tests (no pydantic).
+Verified here: `npm run check`, `npm run test:unit` (106 tests). Not run: workflow, script against the real sites, python tests (no pydantic).

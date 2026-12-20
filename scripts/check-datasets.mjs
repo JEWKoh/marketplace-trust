@@ -73,6 +73,22 @@ export function parseUciPayload(payload) {
   return { license, rows };
 }
 
+const UCI_PAGE_URL = "https://archive.ics.uci.edu/dataset/228/sms+spam+collection";
+
+/** html: the page https://archive.ics.uci.edu/dataset/228/sms+spam+collection. Reads the short licence name from the sentence "... Creative Commons ... (CC BY 4.0) license". Returns null when the page has no such sentence. Whether the raw HTML has the sentence is not verified. */
+export function parseUciPageLicence(html) {
+  if (typeof html !== "string") return null;
+  const text = html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  const match = /licensed under an? Creative Commons[^()]*\(\s*(CC[^()]*?)\s*\)\s*licen[cs]e/i.exec(text);
+  return match ? match[1] : null;
+}
+
+/** The diagnostic line when the page HTML has no licence sentence. Prints the HTML length and whether "CC BY" appears, nothing else of the page. */
+export function describePageLicenceMissing(html) {
+  const text = typeof html === "string" ? html : "";
+  return `licence not found in the page HTML: needs a manual check (HTML length ${text.length}, contains "CC BY": ${text.includes("CC BY")})`;
+}
+
 /** One diagnostic line for a response without a licence: top-level key names, and any key (at any depth up to 3) whose name contains "licen" or "cc", with its value. No other values are printed. */
 export function describeLicenceKeys(payload) {
   const top = payload && typeof payload === "object" ? Object.keys(payload) : [];
@@ -120,7 +136,13 @@ async function fetchActual(expected) {
   if (expected.id === "uci/228") {
     const payload = await getJson("https://archive.ics.uci.edu/api/dataset?id=228");
     const parsed = parseUciPayload(payload);
-    return { ...parsed, urlStatus, diagnostic: parsed.license === null ? describeLicenceKeys(payload) : undefined };
+    if (parsed.license !== null) return { ...parsed, urlStatus };
+    const apiDiagnostic = describeLicenceKeys(payload);
+    const response = await fetch(UCI_PAGE_URL, { redirect: "follow" });
+    if (!response.ok) throw new Error(`${UCI_PAGE_URL} answered ${response.status}`);
+    const html = await response.text();
+    const license = parseUciPageLicence(html);
+    return { ...parsed, license, urlStatus, diagnostic: license === null ? `${apiDiagnostic}; ${describePageLicenceMissing(html)}` : undefined };
   }
   const card = await getJson(`https://huggingface.co/api/datasets/${expected.id}`);
   const size = await getJson(`https://datasets-server.huggingface.co/size?dataset=${encodeURIComponent(expected.id)}`);
