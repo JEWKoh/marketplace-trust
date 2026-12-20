@@ -1,4 +1,4 @@
-"""NF-CI-03: the training workflow uploads artifacts and commits nothing."""
+"""NF-CI-03: the training workflow uploads artifacts. Only the publish-models job may commit and push (D-70)."""
 import re
 from pathlib import Path
 
@@ -23,8 +23,21 @@ def test_t_ci_004_an_upload_artifact_step_exists() -> None:
     assert uses, "train.yml has no actions/upload-artifact step"
 
 
-def test_t_ci_004_no_commit_or_push_step_exists() -> None:
-    text = "\n".join(steps())
+def job(name: str) -> str:
+    """The lines of one job, from its two-space key to the next job key."""
+    lines = steps()
+    start = next((i for i, line in enumerate(lines) if line == f"  {name}:"), None)
+    assert start is not None, f"train.yml has no job {name}"
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"^ {2}[A-Za-z0-9_-]+:\s*$", lines[i])), len(lines))
+    return "\n".join(lines[start:end])
+
+
+def without_publish_job() -> str:
+    return "\n".join(steps()).replace(job("publish-models"), "")
+
+
+def test_t_ci_004_no_commit_or_push_step_exists_outside_publish_models() -> None:
+    text = without_publish_job()
     for pattern in FORBIDDEN:
         assert re.search(pattern, text) is None, f"train.yml matches the forbidden pattern {pattern}"
 
@@ -34,6 +47,51 @@ def test_t_ci_004_every_action_is_pinned_to_a_commit_sha() -> None:
     assert references, "train.yml uses no action"
     for reference in references:
         assert re.fullmatch(r"[^@\s]+@[0-9a-f]{40}", reference), f"not pinned: {reference}"
+
+
+def test_t_ci_005_train_job_is_read_only() -> None:
+    train = job("train")
+    assert not re.search(r":\s*write\b|write-all", train)
+    top = "\n".join(steps()).split("jobs:")[0]
+    assert re.search(r"^permissions:\n  contents: read$", top, re.M)
+
+
+def test_t_ci_005_publish_models_job_shape() -> None:
+    text = job("publish-models")
+    assert re.search(r"^    needs: train$", text, re.M)
+    assert "inputs.publish_models" in text and "!inputs.record_checksums" in text
+    assert re.search(r"^    if: \$\{\{ inputs\.publish_models && !inputs\.record_checksums \}\}$", text, re.M)
+    assert re.search(r"^    permissions:\n      contents: write$", text, re.M)
+    assert re.search(r"publish_models:\n(?:.*\n)*?        default: false", "\n".join(steps()))
+
+
+def test_t_ci_005_only_publish_models_has_write_permission() -> None:
+    assert not re.search(r":\s*write\b|write-all", without_publish_job())
+    assert re.search(r"contents:\s*write\b", job("publish-models"))
+    assert len(re.findall(r":\s*write\b", "\n".join(steps()))) == 1
+
+
+def test_t_ci_005_publish_models_never_pushes_to_main() -> None:
+    text = job("publish-models")
+    assert 'BRANCH="models-${GITHUB_RUN_ID}"' in text
+    assert re.search(r'if \[ "\$BRANCH" = "main" \]', text)
+    assert re.search(r'git push origin "\$BRANCH"', text)
+    guard = text.index('"$BRANCH" = "main"')
+    assert guard < text.index("git push"), "the main guard must come before the push"
+    assert "exit 1" in text[guard:text.index("git push")]
+
+
+def test_t_ci_005_no_force_flag_with_git_push() -> None:
+    for line in steps():
+        if re.search(r"\bgit\s+push\b", line):
+            assert not re.search(r"--force|--force-with-lease|\s-f\b|\s\+\S", line), line
+
+
+def test_t_ci_005_every_uses_line_has_a_sha_and_a_version_comment() -> None:
+    uses = [line for line in WORKFLOW.read_text(encoding="utf-8").splitlines() if re.match(r"^\s*(?:-\s*)?uses:", line)]
+    assert len(uses) >= 6
+    for line in uses:
+        assert re.fullmatch(r"\s*(?:-\s*)?uses:\s*[^@\s]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", line), line
 
 
 def test_t_ci_004_it_uploads_metrics_and_models() -> None:

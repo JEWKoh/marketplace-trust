@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkNoMergeOrPush, collectWorkflowFiles } from "../../scripts/check-workflows.mjs";
+import { checkNoMergeOrPush, checkPermissions, collectWorkflowFiles } from "../../scripts/check-workflows.mjs";
 import { repoRoot } from "../helpers/repo-root.js";
 
 describe("only the owner merges (NF-AUT-03)", () => {
@@ -27,5 +27,33 @@ describe("only the owner merges (NF-AUT-03)", () => {
     const files = collectWorkflowFiles(repoRoot);
     expect(files.some((f: { path: string }) => f.path.startsWith("scripts/"))).toBe(true);
     expect(checkNoMergeOrPush(files).failures).toEqual([]);
+  });
+});
+
+describe("the one write exception (D-70)", () => {
+  const TRAIN = ".github/workflows/train.yml";
+  const job = (extra: string): string =>
+    `permissions:\n  contents: read\njobs:\n  train:\n    steps: []\n  publish-models:\n    permissions:\n      contents: write\n    steps:\n      - run: |\n          git push origin "$BRANCH"${extra}\n`;
+
+  it("T-AUT-006 train.yml may push the BRANCH variable and hold contents write in publish-models only", () => {
+    expect(checkNoMergeOrPush([{ path: TRAIN, text: job("") }]).ok).toBe(true);
+    expect(checkPermissions([{ path: TRAIN, text: job("") }]).ok).toBe(true);
+  });
+
+  it("T-AUT-006 the same text in another file, or any other push, is refused", () => {
+    expect(checkNoMergeOrPush([{ path: ".github/workflows/other.yml", text: job("") }]).ok).toBe(false);
+    expect(checkPermissions([{ path: ".github/workflows/other.yml", text: job("") }]).ok).toBe(false);
+    expect(checkNoMergeOrPush([{ path: TRAIN, text: job('\n          git push origin main') }]).ok).toBe(false);
+    expect(checkNoMergeOrPush([{ path: TRAIN, text: job('\n          git push --force origin "$BRANCH"') }]).ok).toBe(false);
+    expect(checkNoMergeOrPush([{ path: TRAIN, text: job('\n          gh pr merge 1') }]).ok).toBe(false);
+  });
+
+  it("T-AUT-006 write permission in the train job or at the top level is refused", () => {
+    const top = job("").replace("permissions:\n  contents: read", "permissions:\n  contents: write");
+    expect(checkPermissions([{ path: TRAIN, text: top }]).ok).toBe(false);
+    const inTrain = job("").replace("  train:\n", "  train:\n    permissions:\n      contents: write\n");
+    expect(checkPermissions([{ path: TRAIN, text: inTrain }]).ok).toBe(false);
+    const other = job("").replace("      contents: write", "      pull-requests: write");
+    expect(checkPermissions([{ path: TRAIN, text: other }]).ok).toBe(false);
   });
 });
