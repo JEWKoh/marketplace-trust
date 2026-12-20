@@ -1,12 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { AppError } from "../domain/errors.js";
 import { pictures } from "../domain/pictures.js";
-import type { Category, IdentityClient, ItemStatus, ListingPatch, ListingRecord, ListingRepository, Page, ScoreDecision, Scorer, SessionUser, Sort } from "../domain/ports.js";
+import type { Category, IdentityClient, ItemStatus, ListingPatch, ListingRecord, ListingRepository, ModerationClient, Page, ScoreDecision, Scorer, SessionUser, Sort } from "../domain/ports.js";
 import { scoreDecision } from "../domain/schemas.js";
 import { canTransition } from "../domain/status.js";
 
 export const listingPageSize = 12;
 export const homeFeedSize = 8;
+/** Most listings one resend run handles. The rest wait for the next run. */
+export const resendBatchSize = 50;
+const queueTextLimit = 2000;
+const trustUnavailable = "trust_unavailable";
 
 export interface ListingCard {
   id: string;
@@ -83,13 +87,17 @@ export class CatalogService {
   private readonly listings: ListingRepository;
   private readonly identity: IdentityClient;
   private readonly scorer: Scorer;
+  private readonly moderation: ModerationClient;
   private readonly now: () => Date;
+  private readonly warn: (code: string) => void;
 
-  constructor(deps: { listings: ListingRepository; identity: IdentityClient; scorer: Scorer; now: () => Date }) {
+  constructor(deps: { listings: ListingRepository; identity: IdentityClient; scorer: Scorer; moderation: ModerationClient; now: () => Date; warn?: (code: string) => void }) {
     this.listings = deps.listings;
     this.identity = deps.identity;
     this.scorer = deps.scorer;
+    this.moderation = deps.moderation;
     this.now = deps.now;
+    this.warn = deps.warn ?? (() => undefined);
   }
 
   /** Asks identity who the cookie belongs to. E_UNAUTHENTICATED when there is no session, E_UPSTREAM when identity fails. */
@@ -167,7 +175,7 @@ export class CatalogService {
       ...input,
       createdAt: this.now(),
     });
-    return toDetail(await this.scoreAndSet(saved));
+    return toDetail(await this.scoreAndQueue(saved));
   }
 
   async update(session: SessionUser, id: string, patch: ListingPatch): Promise<ListingDetail> {
@@ -178,7 +186,7 @@ export class CatalogService {
     if (patch.categorySlug !== undefined) await this.requireCategory(patch.categorySlug);
     const revised = await this.listings.revise(row.id, patch, "published");
     if (revised === null) throw new AppError("E_CONFLICT");
-    return toDetail(await this.scoreAndSet(revised));
+    return toDetail(await this.scoreAndQueue(revised));
   }
 
   /** Archiving is the seller's choice and is not a status. A repeat answers success. */
@@ -219,6 +227,59 @@ export class CatalogService {
     if (row === null) throw new AppError("E_NOT_FOUND");
     if (row.sellerId === session.userId) return row;
     throw new AppError(isPublic(row) ? "E_FORBIDDEN" : "E_NOT_FOUND");
+  }
+
+  /** Scores the listing, sets the final status, and sends a held or blocked one to moderation. */
+  private async scoreAndQueue(pending: ListingRecord): Promise<ListingRecord> {
+    const done = await this.scoreAndSet(pending);
+    return (await this.enqueue(done)) ?? done;
+  }
+
+  /**
+   * Sends a held or blocked listing to moderation and marks it queued. When moderation does not take it the
+   * listing stays held, not queued, and `resendDue` tries again. Never throws.
+   */
+  private async enqueue(row: ListingRecord): Promise<ListingRecord | null> {
+    if (row.queued || (row.status !== "held" && row.status !== "blocked")) return null;
+    // Trust has not decided yet. The listing waits for the next resend, which scores it again first.
+    if (row.holdReason === trustUnavailable) return null;
+    try {
+      await this.moderation.submit({
+        sourceType: "listing",
+        sourceId: row.id,
+        text: `${row.title}\n${row.description}`.slice(0, queueTextLimit),
+        status: row.status,
+        reason: row.holdReason ?? "none",
+        priority: "normal",
+      });
+      return await this.listings.markQueued(row.id, row.status);
+    } catch {
+      this.warn("moderation_unavailable"); // a code only, never the listing text
+      return null;
+    }
+  }
+
+  /**
+   * Runs every 60 seconds (queue-timer.ts). A listing held with trust_unavailable is scored again first. A
+   * listing that trust still cannot score stays as it is and is not sent. Everything else that moderation
+   * has not got yet is sent. After the first listing that trust cannot score, the run does not ask trust
+   * again, so an outage cannot make one run last longer than its 60 second interval. The state is in the database, so a restart loses nothing (F-CAT-09 R3, R4).
+   */
+  async resendDue(): Promise<void> {
+    let trustDown = false;
+    for (const row of await this.listings.listUnqueued(resendBatchSize)) {
+      let current: ListingRecord | null = row;
+      if (row.status === "held" && row.holdReason === trustUnavailable) {
+        if (trustDown) continue;
+        const decision = await this.decide(row);
+        if (decision.status === "held" && decision.holdReason === trustUnavailable) {
+          trustDown = true;
+          continue;
+        }
+        current = await this.listings.transition(row.id, "held", decision.status, decision.holdReason);
+      }
+      if (current !== null) await this.enqueue(current);
+    }
   }
 
   /** Asks the scorer and keeps the item held when it fails or answers something that is not a decision (NF-ZT-05). */

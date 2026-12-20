@@ -2,7 +2,7 @@
 # Every scenario has exactly one F-ID or NF-ID tag and one T-ID tag (D-14, checked by scripts/check-docs.mjs rules).
 # The F-CAT scenarios come first, in the order of design.md. The web page scenarios (F-WEB-03 to F-WEB-08, F-WEB-21)
 # belong to the web feature file of batch 3.3. T-SEC-006 is an API test here because Playwright cannot run in the
-# sandbox (DECISIONS.md D-54). The timer that sends held items to moderation is not part of Part 3 (DECISIONS.md D-56).
+# sandbox (DECISIONS.md D-54). The F-CAT-09 scenarios at the end belong to Part 5 (batch 5.5, DECISIONS.md D-67).
 
 Feature: Catalog service, categories, listings, search and seed data
 
@@ -425,3 +425,39 @@ Feature: Catalog service, categories, listings, search and seed data
     Given invalid listing bodies
     When they are posted
     Then the row count is unchanged
+
+  @F-CAT-09 @T-CAT-025
+  Scenario: Allow publishes
+    Given a fake trust that allows
+    When a seller creates a listing
+    Then status is published
+
+  @F-CAT-09 @T-CAT-026
+  Scenario: Flag holds and queues
+    Given a fake trust that flags
+    When a seller creates a listing
+    Then status is held and one queue item was sent
+
+  @F-CAT-09 @T-CAT-027
+  Scenario: Trust down holds
+    Given a trust that refuses connections
+    When a seller creates a listing
+    Then status is held and the listing is not in search
+
+  @F-CAT-09 @T-CAT-028
+  Scenario: Slow trust holds
+    Given a trust that answers after 2500 ms
+    When a seller creates a listing
+    Then status is held after 2000 ms
+
+  @F-CAT-09 @T-CAT-029
+  Scenario: Invalid trust response holds
+    Given a trust that returns a body failing the schema
+    When a seller creates a listing
+    Then status is held
+
+  @F-CAT-09 @T-CAT-030
+  Scenario: Moderation down keeps held and retries
+    Given trust flags and moderation is down
+    When 60 seconds pass on a fake clock
+    Then the item is sent again and the listing stays held

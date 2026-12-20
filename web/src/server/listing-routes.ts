@@ -51,6 +51,14 @@ export function createListingRoutes(deps: Deps = {}) {
   }
 
   return {
+    /** Reads one listing for its owner. Catalog shows a held or blocked listing to its owner only. */
+    get: async (request: Request, rawId: string): Promise<Response> => {
+      const id = idOf(rawId);
+      if (id instanceof Response) return id;
+      const cookie = sessionCookie(request);
+      if (cookie instanceof Response) return cookie;
+      return answer(await catalog().getListing(id, cookie));
+    },
     create: guard(async (request) => {
       const cookie = sessionCookie(request);
       if (cookie instanceof Response) return cookie;

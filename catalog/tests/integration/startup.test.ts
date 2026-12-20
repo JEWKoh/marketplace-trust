@@ -1,6 +1,6 @@
 import type { AddressInfo } from "node:net";
 import { describe, expect, it } from "vitest";
-import { catalogTokenVariables, identityTokenVariable, loadConfig } from "../../src/config/env.js";
+import { catalogTokenVariables, identityTokenVariable, loadConfig, moderationTokenVariable, trustTokenVariable } from "../../src/config/env.js";
 import { main } from "../../src/main.js";
 import { listen } from "../../src/server.js";
 import { buildTestApp } from "../helpers/test-app.js";
@@ -14,7 +14,7 @@ function io() {
 
 describe("startup fails closed (NF-ZT-06)", () => {
   it("T-ZT-011: [catalog] a missing token stops the start with code 1 and names the variable", async () => {
-    for (const name of [...catalogTokenVariables, identityTokenVariable]) {
+    for (const name of [...catalogTokenVariables, identityTokenVariable, trustTokenVariable, moderationTokenVariable]) {
       const env = validEnv();
       delete env[name];
       const sink = io();

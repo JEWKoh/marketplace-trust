@@ -55,6 +55,20 @@ export class MemoryListingRepository implements ListingRepository {
     return { ...row };
   }
 
+  async listUnqueued(limit: number): Promise<ListingRecord[]> {
+    return this.rows
+      .filter((r) => !r.queued && (r.status === "held" || r.status === "blocked"))
+      .slice(0, limit)
+      .map((r) => ({ ...r }));
+  }
+
+  async markQueued(id: string, status: ItemStatus): Promise<ListingRecord | null> {
+    const row = this.rows.find((r) => r.id === id);
+    if (row === undefined || row.status !== status || row.queued) return null;
+    row.queued = true;
+    return { ...row };
+  }
+
   async archive(id: string): Promise<ListingRecord | null> {
     const row = this.rows.find((r) => r.id === id);
     if (row === undefined) return null;

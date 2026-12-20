@@ -11,11 +11,10 @@ export const catalogTokenVariables = [
   "TOKEN_MODERATION_TO_CATALOG",
 ] as const;
 
-/**
- * The only token catalog sends in Part 3. Trust and moderation do not exist yet, so their tokens are
- * not read. K-5.5.2 adds them (DECISIONS.md D-56).
- */
+/** The three tokens catalog sends (SPEC.md sections 6.3 and 15). The seed script needs the identity token only. */
 export const identityTokenVariable = "TOKEN_CATALOG_TO_IDENTITY";
+export const trustTokenVariable = "TOKEN_CATALOG_TO_TRUST";
+export const moderationTokenVariable = "TOKEN_CATALOG_TO_MODERATION";
 
 const variableOf: Record<Caller, (typeof catalogTokenVariables)[number]> = {
   web: "TOKEN_WEB_TO_CATALOG",
@@ -50,6 +49,10 @@ export interface Config extends SeedSettings {
   host: string;
   port: number;
   tokens: Record<Caller, string>;
+  trustUrl: string;
+  trustToken: string;
+  moderationUrl: string;
+  moderationToken: string;
 }
 
 function required(env: Env, name: string): string {
@@ -89,7 +92,15 @@ export function loadConfig(env: Env): Config {
   if (host !== listenHost) throw new ConfigError("HOST", `must be ${listenHost}`);
   const settings = loadSeedSettings(env);
   const tokens = {} as Record<Caller, string>;
+  const trustUrl = requiredUrl(env, "TRUST_URL");
+  const moderationUrl = requiredUrl(env, "MODERATION_URL");
+  const trustToken = requiredToken(env, trustTokenVariable);
+  const moderationToken = requiredToken(env, moderationTokenVariable);
   const seen = new Set<string>([settings.identityToken]);
+  for (const [name, value] of [[trustTokenVariable, trustToken], [moderationTokenVariable, moderationToken]] as const) {
+    if (seen.has(value)) throw new ConfigError(name, "must differ from the other tokens");
+    seen.add(value);
+  }
   for (const caller of callers) {
     const name = variableOf[caller];
     const value = requiredToken(env, name);
@@ -97,5 +108,5 @@ export function loadConfig(env: Env): Config {
     seen.add(value);
     tokens[caller] = value;
   }
-  return { ...settings, host, port: listenPort, tokens };
+  return { ...settings, host, port: listenPort, tokens, trustUrl, trustToken, moderationUrl, moderationToken };
 }

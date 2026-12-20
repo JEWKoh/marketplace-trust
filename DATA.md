@@ -1,8 +1,10 @@
 # DATA.md: datasets, sampling and synthetic data
 
-Status: planning stage. No dataset has been downloaded and no model has been trained. This file records what the training workflow will use and what is known about each source.
+Status: planning stage, dataset gate passed (see the record below). No dataset has been downloaded and no model has been trained. This file records what the training workflow will use and what is known about each source.
 
-Important: on 2026-12-20 the authoring sandbox could not reach huggingface.co or archive.ics.uci.edu (HTTP 403 from the sandbox proxy). On 2026-12-21 the owner's assistant looked at each of the four dataset pages by web search. Facts taken from those search results are marked "Checked 2026-12-21 by the owner's assistant (web search result of the page, not a download)" with the URL. They are not downloads, and no file was opened. Every other statement about these sources stays "Not verified:". The first task of the trust Part (K-5.2.1, batch 5.2 in `.kiro/specs/part-5-trust/tasks.md`) re-checks each page from a GitHub Actions runner, records the URL, licence, date, row counts and the exact file, and stops the work if a licence differs from this file.
+Important: on 2026-12-20 the authoring sandbox could not reach huggingface.co or archive.ics.uci.edu (HTTP 403 from the sandbox proxy). On 2026-12-21 the owner's assistant looked at each of the four dataset pages by web search. Facts taken from those search results are marked "Checked 2026-12-21 by the owner's assistant (web search result of the page, not a download)" with the URL. They are not downloads, and no file was opened. Every other statement about these sources stays "Not verified:". The first task of the trust Part (K-5.2.1, batch 5.2 in `.kiro/specs/part-5-trust/tasks.md`) re-checks each page from a GitHub Actions runner and stops the work if a licence or a row count differs from this file. Exact files and checksums stay Not verified until a training run has seen them.
+
+Dataset gate record (K-5.2.1): on 2026-12-21, after pull requests #7 and #8 were merged, the owner ran the `datasets-check` workflow (`.github/workflows/datasets-check.yml`) by hand from the Actions tab on `main`. Its output was: deepset/prompt-injections ok, fancyzhx/amazon_polarity ok, google/civil_comments ok, uci/228 ok, and the line "Every claim in DATA.md matches". This result was supplied by the owner. It was not re-run and not seen in the authoring sandbox, which still cannot reach huggingface.co or archive.ics.uci.edu. It covers the licence and row-count claims of section 1 only. Checksums, exact files and labels stay Not verified.
 
 Datasets are downloaded by the training workflow in GitHub Actions into a runner temporary folder. They are never committed, unless a file is tiny and clearly licensed (none is planned). Models derived from a dataset carry its attribution in NOTICE.md. File checksums are recorded here by K-5.2.1 once the files have been seen. Not verified: every checksum (none exists yet).
 
@@ -97,3 +99,11 @@ Then each order is labelled fraud with that probability, and 2 percent of labels
 - Error rates across groups were not measured.
 - Metrics on the held-out test sets describe these datasets only. They are quoted in the README only from `metrics.json`, which the training workflow produces.
 - A model that does not beat its trivial baseline is reported as a negative result.
+
+## 8. File checksums
+
+The training workflow checks every downloaded file against a line of this form, and stops if a line is missing or the hash differs (it never skips the check):
+
+`- checksum <local file name>: sha256 <64 hex digits>`
+
+Not verified: no checksum is recorded yet, because no file has been seen. To fill this in, start `train.yml` by hand with `record_checksums` set, read the printed lines, check that the files are the ones named in sections 2 to 5, and record the lines here in a separate commit. Until then a normal run of `train.yml` fails at its first step with a message that names the missing files. The source URLs in `trust/training/datasets.py` and the column names are Not verified as well.

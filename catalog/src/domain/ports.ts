@@ -84,6 +84,10 @@ export interface ListingRepository {
   searchPublished(filter: SearchFilter): Promise<Page<ListingRecord>>;
   /** Newest first. "public" is published and not archived, "own" is every row of the seller. */
   listBySeller(sellerId: string, scope: "public" | "own", page: number, pageSize: number): Promise<Page<ListingRecord>>;
+  /** Held and blocked listings that moderation has not got yet, oldest first (design.md section 2.4). */
+  listUnqueued(limit: number): Promise<ListingRecord[]>;
+  /** Sets queued while the status is still `status` and queued is still false. Null otherwise. */
+  markQueued(id: string, status: ItemStatus): Promise<ListingRecord | null>;
   /** Adds the missing categories and listings in one transaction, as published. Returns how many were new. */
   saveSeed(categories: Category[], listings: SeedListing[]): Promise<{ categories: number; listings: number }>;
   ping(): Promise<void>;
@@ -114,7 +118,22 @@ export interface ScoreDecision {
   holdReason: string | null;
 }
 
-/** Decides what happens to a listing after it is saved. Part 3 has one implementation that allows everything (D-25). */
+/** Decides what happens to a listing after it is saved. The implementation asks trust (F-CAT-09). */
 export interface Scorer {
   score(input: { title: string; description: string }): Promise<ScoreDecision>;
+}
+
+/** What moderation needs to know about a held or blocked listing. `text` is a copy of at most 2000 characters. */
+export interface QueueItem {
+  sourceType: "listing";
+  sourceId: string;
+  text: string;
+  status: "held" | "blocked";
+  reason: string;
+  priority: "normal" | "low";
+}
+
+/** Sends a queue item to moderation. Throws an AppError (E_UPSTREAM) when moderation does not take it. */
+export interface ModerationClient {
+  submit(item: QueueItem): Promise<void>;
 }

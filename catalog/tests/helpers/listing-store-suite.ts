@@ -84,6 +84,26 @@ export function listingStoreSuite(name: string, open: () => Promise<StoreUnderTe
       await expect(listings.ping()).resolves.toBeUndefined();
     });
 
+    it(`T-CAT-030: [catalog] ${name} lists held and blocked rows that are not queued and marks them queued`, async () => {
+      const { listings } = await store();
+      const base = { sellerId: "queue-seller", sellerName: "Queue Seller", description: "d", priceCents: 1000, categorySlug: "home", pictureKey: "mug" };
+      const at = (n: number): Date => new Date(Date.UTC(2026, 0, 1, 0, n));
+      for (const [n, to] of [[1, "held"], [2, "blocked"], [3, "published"]] as const) {
+        await listings.insertPending({ ...base, id: newId(200 + n), title: `Queue ${n}`, createdAt: at(n) });
+        await listings.transition(newId(200 + n), "pending", to, to === "published" ? null : "spam_model");
+      }
+      await listings.insertPending({ ...base, id: newId(204), title: "Queue 4", createdAt: at(4) });
+      const due = await listings.listUnqueued(10);
+      expect(due.map((r) => r.id)).toEqual([newId(201), newId(202)]);
+      expect(await listings.listUnqueued(1)).toHaveLength(1);
+      expect(await listings.markQueued(newId(201), "blocked")).toBeNull();
+      expect(await listings.markQueued(newId(203), "held")).toBeNull();
+      expect(await listings.markQueued(newId(201), "held")).toMatchObject({ id: newId(201), queued: true, status: "held" });
+      expect((await listings.listUnqueued(10)).map((r) => r.id)).toEqual([newId(202)]);
+      await listings.transition(newId(201), "held", "published", null);
+      expect((await listings.findById(newId(201)))?.queued).toBe(false);
+    });
+
     it(`T-SEC-003: [catalog] ${name} treats injection strings as data`, async () => {
       const t = await store();
       const seller = signedIn(t.harness, "seller", "Injection Seller");

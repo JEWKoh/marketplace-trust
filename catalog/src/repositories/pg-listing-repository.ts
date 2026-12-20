@@ -52,6 +52,15 @@ const findSql = `
   FROM listings l JOIN categories c ON c.slug = l.category_slug
   WHERE l.id = $1`;
 
+/** Held and blocked listings that moderation has not got yet. A fixed text, only the limit is a parameter. */
+const unqueuedSql = `
+  SELECT l.id, l.seller_id, l.seller_name, l.title, l.description, l.price_cents, l.category_slug, c.name AS category_name,
+         l.picture_key, l.status, l.hold_reason, l.archived, l.queued, l.created_at, l.updated_at
+  FROM listings l JOIN categories c ON c.slug = l.category_slug
+  WHERE l.queued = false AND l.status IN ('held', 'blocked')
+  ORDER BY l.updated_at ASC, l.id ASC
+  LIMIT $1`;
+
 /**
  * Published, not archived listings that match the filter. One statement: the CTE `matched` holds the filter,
  * `counted` the total, and the page is cut from `matched` in the order asked for. The sort name is compared
@@ -144,6 +153,16 @@ export class PgListingRepository implements ListingRepository {
 
   async transition(id: string, from: ItemStatus, to: ItemStatus, holdReason: string | null): Promise<ListingRecord | null> {
     const result = await this.pool.query("UPDATE listings SET status = $3, hold_reason = $4, queued = false, updated_at = now() WHERE id = $1 AND status = $2", [id, from, to, holdReason]);
+    return result.rowCount === 0 ? null : this.findById(id);
+  }
+
+  async listUnqueued(limit: number): Promise<ListingRecord[]> {
+    const result = await this.pool.query<ListingRow>(unqueuedSql, [limit]);
+    return result.rows.map(toRecord);
+  }
+
+  async markQueued(id: string, status: ItemStatus): Promise<ListingRecord | null> {
+    const result = await this.pool.query("UPDATE listings SET queued = true WHERE id = $1 AND status = $2 AND queued = false", [id, status]);
     return result.rowCount === 0 ? null : this.findById(id);
   }
 

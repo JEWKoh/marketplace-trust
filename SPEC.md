@@ -255,40 +255,40 @@ Service: repo. Depends on: Part 4 pull request open.
 Service: trust. Depends on: 5.1.
 Covers: F-TRU-10, NF-CI-03, NF-ML-01
 
-- [ ] K-5.2.1 test (trust): Feature file and failing tests for the training pipeline and metrics.json.
-- [ ] K-5.2.2 feat (trust): Implement the training pipeline and metrics.json so that the tests pass.
+- [x] K-5.2.1 test (trust): Feature file and failing tests for the training pipeline and metrics.json.
+- [x] K-5.2.2 feat (trust): Implement the training pipeline and metrics.json so that the tests pass.
 
 #### Batch 5.3: Trust text scoring API and plain model evaluation
 
 Service: trust. Depends on: 5.2.
 Covers: F-TRU-01..F-TRU-06, F-TRU-08, F-TRU-09, NF-SEC-01, NF-SEC-03..NF-SEC-05, NF-SEC-10, NF-DAT-04, NF-COD-01, NF-COD-04, NF-OBS-01..NF-OBS-03, NF-ZT-01..NF-ZT-04, NF-ZT-06, NF-SEC-15, NF-SEC-17
 
-- [ ] K-5.3.1 test (trust): Feature file and failing tests for the text scoring API and the plain model evaluation.
-- [ ] K-5.3.2 feat (trust): Implement the text scoring API and the plain model evaluation so that the tests pass.
+- [x] K-5.3.1 test (trust): Feature file and failing tests for the text scoring API and the plain model evaluation.
+- [x] K-5.3.2 feat (trust): Implement the text scoring API and the plain model evaluation so that the tests pass.
 
 #### Batch 5.4: Injection red-team list and report
 
 Service: trust. Depends on: 5.3.
 Covers: F-TRU-11
 
-- [ ] K-5.4.1 test (trust): Feature file and failing tests for the red-team list and report.
-- [ ] K-5.4.2 feat (trust): Implement the red-team list and report so that the tests pass.
+- [x] K-5.4.1 test (trust): Feature file and failing tests for the red-team list and report.
+- [x] K-5.4.2 feat (trust): Implement the red-team list and report so that the tests pass.
 
 #### Batch 5.5: Catalog wired to trust and the moderation client, fail-safe
 
 Service: catalog. Depends on: 5.3.
 Covers: F-CAT-09
 
-- [ ] K-5.5.1 test (catalog): Feature file and failing tests for trust scoring, the moderation client with its fake, and the fail-safe path; delete the PublishAllScorer.
-- [ ] K-5.5.2 feat (catalog): Implement trust scoring, the moderation client with its fake, and the fail-safe path; delete the PublishAllScorer so that the tests pass.
+- [x] K-5.5.1 test (catalog): Feature file and failing tests for trust scoring, the moderation client with its fake, and the fail-safe path; delete the PublishAllScorer.
+- [x] K-5.5.2 feat (catalog): Implement trust scoring, the moderation client with its fake, and the fail-safe path; delete the PublishAllScorer so that the tests pass.
 
 #### Batch 5.6: Web status words for held and blocked listings
 
 Service: web. Depends on: 5.5.
 Covers: F-WEB-11, NF-ST-02
 
-- [ ] K-5.6.1 test (web): Feature file and failing tests for the status words on the seller dashboard.
-- [ ] K-5.6.2 feat (web): Implement the status words on the seller dashboard so that the tests pass.
+- [x] K-5.6.1 test (web): Feature file and failing tests for the status words on the seller dashboard.
+- [x] K-5.6.2 feat (web): Implement the status words on the seller dashboard so that the tests pass.
 
 #### Batch 5.7: Part 5 coverage and scan report
 
@@ -303,8 +303,8 @@ Done when:
 
 - [ ] Five JSON models and metrics.json are produced by the training workflow as artifacts and the parity test passes on every test row.
 - [ ] The trust API passes its contract and role tests and the red-team report exists with its misses listed.
-- [ ] Catalog uses trust and the catalog PublishAllScorer is deleted.
-- [ ] With trust stopped, a new listing is held and is invisible to other users, and its owner sees the word Under review.
+- [x] Catalog uses trust and the catalog PublishAllScorer is deleted.
+- [x] With trust stopped, a new listing is held and is invisible to other users, and its owner sees the word Under review.
 - [ ] User check: read metrics.json from the workflow artifacts.
 - [ ] User check: stop trust and create a listing.
 

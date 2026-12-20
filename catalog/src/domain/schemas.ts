@@ -67,6 +67,24 @@ export const scoreDecision = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("blocked"), holdReason: z.string().min(1).max(60) }),
 ]);
 
+const probability = z.number().min(0).max(1);
+const trustDecision = z.enum(["allow", "flag", "block"]);
+/** Reason codes of trust for text (SPEC.md section 5.6). Lowercase, never E_ codes. */
+const textReason = z.string().regex(/^(none|injection_rule_[a-z0-9_]+|injection_model|toxicity_model|spam_model|rating_text_mismatch)$/);
+
+/** The answer of POST /v1/text/score. A copy of contracts/trust/text-score.schema.ts, checked against the same examples (NF-CON-01). */
+export const textScoreResponse = z.strictObject({
+  checks: z.array(z.strictObject({ name: z.string().min(1).max(40), score: probability, decision: trustDecision, reason: textReason })),
+  decision: trustDecision,
+  reason: textReason,
+  sentiment: z.strictObject({ label: z.enum(["positive", "mixed", "negative"]), pPositive: probability }).optional(),
+  disagreement: z.boolean().optional(),
+  queuePriority: z.enum(["normal", "low"]).nullable(),
+});
+
+/** Moderation answers 2xx with the queue item. Part 7 fixes its shape, catalog only needs to know it is an object. */
+export const queueItemResponse = z.looseObject({});
+
 const sessionUser = z.strictObject({
   userId: z.string().min(1).max(64),
   role: z.enum(["buyer", "seller", "moderator"]),

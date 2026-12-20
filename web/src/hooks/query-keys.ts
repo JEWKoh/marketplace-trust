@@ -15,4 +15,5 @@ export const queryKeys = {
   moderationQueue: resource("moderation-queue"),
   inbox: resource("inbox"),
   reviewStatus: resource("review-status"),
+  ownedItemStatus: resource("owned-item-status"),
 };

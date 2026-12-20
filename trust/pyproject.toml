@@ -1,0 +1,6 @@
+[project]
+name = "marketplace-trust-service"
+version = "0.0.0"
+description = "Trust service: text and order scoring, and the training pipeline (Part 5)"
+requires-python = ">=3.11"
+license = "MIT"
