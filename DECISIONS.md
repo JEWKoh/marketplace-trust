@@ -565,4 +565,4 @@ Every rule of the owner's later working-method block (how to work, layout of the
 - Whether a Kiro session can find the previous Part's pull request and run /code-review-and-quality on it in the sandbox (D-41, rule 4).
 - The catalog migration and queries on a real PostgreSQL server (checked only on PGlite, D-56); `catalog/tests/integration/database.test.ts` first runs in GitHub Actions.
 - The orders migration and queries on a real PostgreSQL server (checked only on PGlite, D-61); `orders/tests/integration/database.test.ts` first runs in GitHub Actions.
-- The dataset licences, row counts and source URLs in DATA.md, and the `datasets-check` workflow and its API field assumptions (D-63); the workflow has never run.
+- The dataset licences, row counts and source URLs in DATA.md, and the `datasets-check` workflow and its API field assumptions (D-63). Update: the owner reports the workflow ran by hand on `main` on 2026-12-21 with all four rows ok; this was not seen in the sandbox. Checksums and exact files stay not verified.
