@@ -271,8 +271,8 @@ Covers: F-TRU-01..F-TRU-06, F-TRU-08, F-TRU-09, NF-SEC-01, NF-SEC-03..NF-SEC-05,
 Service: trust. Depends on: 5.3.
 Covers: F-TRU-11
 
-- [ ] K-5.4.1 test (trust): Feature file and failing tests for the red-team list and report.
-- [ ] K-5.4.2 feat (trust): Implement the red-team list and report so that the tests pass.
+- [x] K-5.4.1 test (trust): Feature file and failing tests for the red-team list and report.
+- [x] K-5.4.2 feat (trust): Implement the red-team list and report so that the tests pass.
 
 #### Batch 5.5: Catalog wired to trust and the moderation client, fail-safe
 
