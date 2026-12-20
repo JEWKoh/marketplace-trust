@@ -1,0 +1,32 @@
+{
+  "request": [
+    { "context": "listing", "text": "Handmade ceramic mug, 300 ml, dishwasher safe." },
+    { "context": "message", "text": "Is this still available?" },
+    { "context": "review", "text": "Arrived quickly and works well.", "stars": 5 }
+  ],
+  "response": [
+    {
+      "checks": [
+        { "name": "injection", "score": 0.02, "decision": "allow", "reason": "none" },
+        { "name": "toxicity", "score": 0.01, "decision": "allow", "reason": "none" }
+      ],
+      "decision": "allow",
+      "reason": "none",
+      "queuePriority": null
+    },
+    {
+      "checks": [{ "name": "injection", "score": 0.6, "decision": "flag", "reason": "injection_rule_ignore_previous" }],
+      "decision": "flag",
+      "reason": "injection_rule_ignore_previous",
+      "queuePriority": "normal"
+    },
+    {
+      "checks": [],
+      "decision": "allow",
+      "reason": "rating_text_mismatch",
+      "sentiment": { "label": "negative", "pPositive": 0.12 },
+      "disagreement": true,
+      "queuePriority": "low"
+    }
+  ]
+}

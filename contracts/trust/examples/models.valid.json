@@ -1,0 +1,11 @@
+{
+  "response": [
+    { "models": [] },
+    {
+      "models": [
+        { "name": "injection", "version": "1", "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" },
+        { "name": "sentiment", "version": "1", "sha256": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210" }
+      ]
+    }
+  ]
+}

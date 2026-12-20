@@ -1,0 +1,3 @@
+{
+  "fsevents": "Optional, macOS only file watching binary pulled in by the Vite tooling. Never installed on the Linux runners (DECISIONS.md section 4, rule 4)."
+}

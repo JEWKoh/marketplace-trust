@@ -21,7 +21,7 @@ It does not score text, compute prices or totals, decide roles or store anything
 | Path | Content | Batch |
 |---|---|---|
 | contracts/ | `<service>/<endpoint>.schema.ts` (zod), `examples/<endpoint>.valid.json`, `<endpoint>.invalid.json`, `errors.ts` (E_ codes defined once) | 1.1 |
-| scripts/ | `licence-audit.mjs`, `secret-scan.mjs`, `contrast-check.mjs`, `check-docs.mjs`, `check-readme-proof.mjs`, `check-commit-scope.mjs`, `check-boundaries.mjs` (SQL, any, sleeps, imports, service URLs, dynamic code, folder rules), `check-pr-body.mjs` (pull request description) | 1.1 |
+| scripts/ | `licence-audit.mjs`, `secret-scan.mjs`, `contrast-check.mjs`, `check-docs.mjs`, `check-readme-proof.mjs`, `check-commit-scope.mjs`, `check-boundaries.mjs` (SQL, any, sleeps, imports, service URLs, dynamic code, folder rules), `check-pr-body.mjs` (pull request description), `check-workflows.mjs` (workflow rules, D-51), `install-scripts.json` (install scripts with a reason) | 1.1 |
 | db/ | `setup.sql` (schemas and roles, passwords from psql variables), `README` section for local use | 1.2 |
 | .github/workflows/ | `ci.yml`, `train.yml`, `e2e.yml` | 1.2, 5.2, 9.2 |
 | tests/e2e/ | Playwright flows and axe checks | 9.2 |

@@ -1,0 +1,39 @@
+{
+  "name": "marketplace-trust-platform",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Repository-level checks, contracts and database setup for marketplace-trust",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:python": "python -m pytest tests/unit",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:contrast": "node scripts/contrast-check.mjs",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "check:licences": "node scripts/licence-audit.mjs .",
+    "check:readme": "node scripts/check-readme-proof.mjs",
+    "check:workflows": "node scripts/check-workflows.mjs",
+    "check:commits": "node scripts/check-commit-scope.mjs",
+    "check": "npm run check:docs && npm run check:contrast && npm run check:boundaries && npm run check:licences && npm run check:readme && npm run check:workflows && npm run check:secrets",
+    "check:secrets": "node scripts/secret-scan.mjs"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "pg": "8.23.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

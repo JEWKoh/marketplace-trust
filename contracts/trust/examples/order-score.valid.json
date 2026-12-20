@@ -1,0 +1,26 @@
+{
+  "request": [
+    {
+      "order_total_cents": 4500,
+      "item_count": 2,
+      "max_quantity": 1,
+      "account_age_days": 120,
+      "orders_last_24h": 0,
+      "hour_utc": 14,
+      "country_changed": 0
+    },
+    {
+      "order_total_cents": 9900000,
+      "item_count": 10,
+      "max_quantity": 10,
+      "account_age_days": 0,
+      "orders_last_24h": 6,
+      "hour_utc": 3,
+      "country_changed": 1
+    }
+  ],
+  "response": [
+    { "score": 0.04, "decision": "allow", "reason": "none", "thresholds": { "flag": 0.35, "block": 0.9 } },
+    { "score": 0.93, "decision": "block", "reason": "fraud_high", "thresholds": { "flag": 0.35, "block": 0.9 } }
+  ]
+}

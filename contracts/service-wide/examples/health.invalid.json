@@ -1,0 +1,9 @@
+{
+  "response": [
+    {},
+    { "status": "degraded" },
+    { "status": "ok", "uptime": 12 },
+    { "status": "ok", "version": "1.0.0" },
+    "ok"
+  ]
+}
