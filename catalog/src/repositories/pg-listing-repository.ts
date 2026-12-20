@@ -130,14 +130,14 @@ export class PgListingRepository implements ListingRepository {
     return row ? toRecord(row) : null;
   }
 
-  async revise(id: string, patch: ListingPatch): Promise<ListingRecord | null> {
+  async revise(id: string, patch: ListingPatch, from: ItemStatus): Promise<ListingRecord | null> {
     const result = await this.pool.query(
       `UPDATE listings SET
          title = COALESCE($2, title), description = COALESCE($3, description), price_cents = COALESCE($4, price_cents),
          category_slug = COALESCE($5, category_slug), picture_key = COALESCE($6, picture_key),
          status = 'pending', hold_reason = NULL, queued = false, updated_at = now()
-       WHERE id = $1`,
-      [id, patch.title ?? null, patch.description ?? null, patch.priceCents ?? null, patch.categorySlug ?? null, patch.pictureKey ?? null],
+       WHERE id = $1 AND status = $7`,
+      [id, patch.title ?? null, patch.description ?? null, patch.priceCents ?? null, patch.categorySlug ?? null, patch.pictureKey ?? null, from],
     );
     return result.rowCount === 0 ? null : this.findById(id);
   }

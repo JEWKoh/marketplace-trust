@@ -173,9 +173,11 @@ export class CatalogService {
   async update(session: SessionUser, id: string, patch: ListingPatch): Promise<ListingDetail> {
     requireSeller(session);
     const row = await this.ownedBy(session, id);
+    // Only a published listing can be edited. Blocked and held leave only through moderation (SPEC.md section 5.5).
+    if (row.status !== "published" || row.archived) throw new AppError("E_CONFLICT");
     if (patch.categorySlug !== undefined) await this.requireCategory(patch.categorySlug);
-    const revised = await this.listings.revise(row.id, patch);
-    if (revised === null) throw new AppError("E_NOT_FOUND");
+    const revised = await this.listings.revise(row.id, patch, "published");
+    if (revised === null) throw new AppError("E_CONFLICT");
     return toDetail(await this.scoreAndSet(revised));
   }
 

@@ -75,8 +75,8 @@ export interface ListingRepository {
   listCategories(): Promise<Category[]>;
   insertPending(input: NewListing): Promise<ListingRecord>;
   findById(id: string): Promise<ListingRecord | null>;
-  /** Applies the fields and puts the listing back to pending with no reason. Null when it does not exist. */
-  revise(id: string, patch: ListingPatch): Promise<ListingRecord | null>;
+  /** Applies the fields and puts the listing back to pending with no reason, only while its status is still `from`. Null when it is missing or has moved on. */
+  revise(id: string, patch: ListingPatch, from: ItemStatus): Promise<ListingRecord | null>;
   /** Changes the status only while it is still `from`. Null when the listing is missing or has moved on. */
   transition(id: string, from: ItemStatus, to: ItemStatus, holdReason: string | null): Promise<ListingRecord | null>;
   archive(id: string): Promise<ListingRecord | null>;

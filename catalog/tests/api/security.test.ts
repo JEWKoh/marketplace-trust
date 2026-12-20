@@ -55,10 +55,11 @@ describe("input, limits and errors (NF-SEC-01 to NF-SEC-05, NF-SEC-15, NF-SEC-17
         }
       }
     }
+    const editable = await createListing(t, seller, { title: "Still published" });
     const userRows: { method: "get" | "post" | "patch"; path: string; body?: unknown; by: Record<string, number> }[] = [
       { method: "post", path: "/v1/listings", body: validListing, by: { seller: 201, buyer: 403, moderator: 403, none: 401 } },
       { method: "get", path: "/v1/me/listings", by: { seller: 200, buyer: 403, moderator: 403, none: 401 } },
-      { method: "patch", path: `/v1/listings/${made.id}`, body: { title: "Again" }, by: { seller: 200, buyer: 403, moderator: 403, none: 401 } },
+      { method: "patch", path: `/v1/listings/${editable.id}`, body: { title: "Again" }, by: { seller: 200, buyer: 403, moderator: 403, none: 401 } },
       { method: "post", path: `/v1/listings/${made.id}/archive`, by: { seller: 200, buyer: 403, moderator: 403, none: 401 } },
     ];
     const cookies: Record<string, string | undefined> = { seller: seller.cookie, buyer: buyer.cookie, moderator: moderator.cookie, none: undefined };
