@@ -179,13 +179,13 @@ Covers: NF-TST-03
 
 - [x] K-3.4.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
 - [x] K-3.4.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
-- [x] K-3.4.3 chore (repo): Open the Part 3 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 3 done-when list except the User check lines.
+- [ ] K-3.4.3 chore (repo): Open the Part 3 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 3 done-when list except the User check lines.
 
 Done when:
 
-- [x] A visitor can browse, search, filter, sort, open a product and a seller profile.
-- [x] A seller can create, edit, archive and list own listings, and everything is published.
-- [x] The 12 SVG pictures and the seed data (4 categories, 12 listings) exist.
+- [ ] A visitor can browse, search, filter, sort, open a product and a seller profile.
+- [ ] A seller can create, edit, archive and list own listings, and everything is published.
+- [ ] The 12 SVG pictures and the seed data (4 categories, 12 listings) exist.
 - [ ] With identity stopped, the home page and a product page still load.
 - [ ] User check: search for a word from a seeded title and open the product.
 - [ ] User check: create a listing as a seller and see it on the dashboard.
