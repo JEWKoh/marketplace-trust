@@ -3,12 +3,12 @@ import type { Express } from "express";
 import request from "supertest";
 import type { Test } from "supertest";
 import { callers, type Caller } from "../../src/config/env.js";
-import type { ListingRepository, Role, Scorer } from "../../src/domain/ports.js";
+import type { ListingRepository, ModerationClient, Role, Scorer } from "../../src/domain/ports.js";
 import { createApp } from "../../src/routes/app.js";
-import { PublishAllScorer } from "../../src/services/publish-all-scorer.js";
 import { CatalogService } from "../../src/services/catalog-service.js";
 import { seedCategories } from "../../src/domain/seed-data.js";
 import { FakeIdentity } from "./fake-identity.js";
+import { FakeModeration } from "./fake-moderation.js";
 import { MemoryListingRepository } from "./memory-listings.js";
 
 export interface Harness {
@@ -17,6 +17,8 @@ export interface Harness {
   logs: string[];
   listings: ListingRepository;
   identity: FakeIdentity;
+  moderation: FakeModeration;
+  service: CatalogService;
   clock: { now: number };
 }
 
@@ -29,6 +31,7 @@ export interface BuildOptions {
   limits?: { addressMax?: number; clientIpMax?: number };
   checkDatabase?: () => Promise<void>;
   scorer?: Scorer;
+  moderation?: ModerationClient;
   listings?: (store: MemoryListingRepository) => ListingRepository;
 }
 
@@ -44,14 +47,15 @@ export function assembleApp(listings: ListingRepository, options: BuildOptions =
   const clock = { now: 1_800_000_000_000 };
   const identity = new FakeIdentity();
   const scorerCalls: { title: string; description: string }[] = [];
-  const inner = options.scorer ?? new PublishAllScorer();
+  const moderation = new FakeModeration();
+  const inner: Scorer = options.scorer ?? { score: async () => ({ status: "published", holdReason: null }) };
   const scorer: Scorer = {
     score: async (input) => {
       scorerCalls.push(input);
       return inner.score(input);
     },
   };
-  const service = new CatalogService({ listings, identity, scorer, now: () => new Date(clock.now) });
+  const service = new CatalogService({ listings, identity, scorer, moderation: options.moderation ?? moderation, now: () => new Date(clock.now) });
   const app = createApp({
     config: { tokens },
     service,
@@ -60,7 +64,7 @@ export function assembleApp(listings: ListingRepository, options: BuildOptions =
     now: () => clock.now,
     ...(options.limits ? { limits: options.limits } : {}),
   });
-  return { app, tokens, logs, listings, identity, clock, scorerCalls };
+  return { app, tokens, logs, listings, identity, moderation, service, clock, scorerCalls };
 }
 
 /** The app on top of the memory fakes. The 4 categories are present, as after the seed script. */

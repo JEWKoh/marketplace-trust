@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { callers, catalogTokenVariables, ConfigError, identityTokenVariable, loadConfig, loadSeedSettings } from "../../src/config/env.js";
+import { callers, catalogTokenVariables, ConfigError, identityTokenVariable, loadConfig, loadSeedSettings, moderationTokenVariable, trustTokenVariable } from "../../src/config/env.js";
 import { clientIpOf } from "../../src/routes/client-ip.js";
 import { readRepoFile, repoRoot } from "../../../tests/helpers/repo-root.js";
 import { validEnv } from "../helpers/env.js";
@@ -29,7 +29,7 @@ describe("tokens and configuration (NF-ZT-02, NF-ZT-06)", () => {
     expect(row.receives).toHaveLength(4);
     expect([...catalogTokenVariables].sort()).toEqual([...row.receives].sort());
     expect(callers).toEqual(["web", "community", "orders", "moderation"]);
-    expect(row.sends).toContain(identityTokenVariable);
+    expect(row.sends).toEqual(expect.arrayContaining([identityTokenVariable, trustTokenVariable, moderationTokenVariable]));
     const used = new Set<string>();
     for (const file of listSource(path.join(repoRoot, "catalog", "src"))) {
       for (const match of fs.readFileSync(file, "utf8").matchAll(/TOKEN_[A-Z]+_TO_[A-Z]+/g)) used.add(match[0]);
@@ -41,7 +41,7 @@ describe("tokens and configuration (NF-ZT-02, NF-ZT-06)", () => {
   });
 
   it("T-ZT-011: [catalog] a missing variable is named and no value is in the message", () => {
-    for (const name of [...catalogTokenVariables, identityTokenVariable, "DATABASE_URL", "IDENTITY_URL"]) {
+    for (const name of [...catalogTokenVariables, identityTokenVariable, trustTokenVariable, moderationTokenVariable, "DATABASE_URL", "IDENTITY_URL", "TRUST_URL", "MODERATION_URL"]) {
       const env = validEnv();
       delete env[name];
       let error: unknown;
@@ -67,6 +67,21 @@ describe("tokens and configuration (NF-ZT-02, NF-ZT-06)", () => {
     const short = validEnv();
     short["TOKEN_CATALOG_TO_IDENTITY"] = "short";
     expect(() => loadConfig(short)).toThrow(/TOKEN_CATALOG_TO_IDENTITY/);
+    for (const name of [trustTokenVariable, moderationTokenVariable]) {
+      expect(() => loadConfig({ ...validEnv(), [name]: "short" }), name).toThrow(new RegExp(name));
+    }
+    const same = validEnv();
+    same[trustTokenVariable] = same[moderationTokenVariable];
+    expect(() => loadConfig(same)).toThrow(/must differ/);
+  });
+
+  it("T-CAT-025: [catalog] the trust and moderation settings are read for the service and not for the seed", () => {
+    const config = loadConfig(validEnv());
+    expect(config.trustUrl).toBe("http://127.0.0.1:4006");
+    expect(config.moderationUrl).toBe("http://127.0.0.1:4005");
+    expect(() => loadConfig({ ...validEnv(), TRUST_URL: "not a url" })).toThrow(/TRUST_URL/);
+    expect(() => loadConfig({ ...validEnv(), MODERATION_URL: "not a url" })).toThrow(/MODERATION_URL/);
+    expect(() => loadSeedSettings({ DATABASE_URL: "postgresql://x", IDENTITY_URL: "http://127.0.0.1:4001", TOKEN_CATALOG_TO_IDENTITY: "i".repeat(40) })).not.toThrow();
   });
 
   it("T-ZT-012: [catalog] a bad identity URL and a foreign host are refused", () => {
