@@ -3,7 +3,7 @@
 Replace lines, never append. 25 lines or fewer (NF-DOC-03, NF-DOC-06).
 
 Last completed Part: none fully. Part 1 (platform) is built; K-1.1.x, K-1.4.1 and K-1.4.2 are ticked.
-Branch: `part-1-platform`. Pull request: number unknown, not yet opened by this session (K-1.4.3 stays unticked until it is).
+Branch: `part-1-platform`. Pull request: #2 (https://github.com/JEWKoh/marketplace-trust/pull/2), open into `main`.
 
 Next step: start the next session with the senior review of the Part 1 pull request (batch 2.1), then Part 2 batch 2.2.
 
