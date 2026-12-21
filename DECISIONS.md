@@ -529,6 +529,11 @@ Decided: (1) Reviewed community (service, routes, PostgreSQL repositories, migra
 Options: change `transition` in the repository to take the queued flag (rejected, larger change, more files); leave it (rejected, a decided item would come back to the queue).
 Why: security and correctness first, then the smaller change.
 
+### D-83 Part 7 documents self-review (autonomy rule 1)
+Decided: (1) `requirements.md` and `design.md` of Part 7 were read against SPEC.md sections 5, 6, 7.6 and 9, FRAMEWORK.md and the existing contracts. Found and fixed: "planning only" status line; the error lists of `GET /v1/queue`, `GET /v1/queue/{id}`, `POST /v1/queue/{id}/decision` and `GET /v1/audit` lacked E_VALIDATION, E_UNAUTHENTICATED and E_UPSTREAM (identity down, SPEC.md Part 7); the shape of the queue item, the decision body and the 201 or 200 answer were not written down; the claim of another source service was not tied to the owners' existing clients, which send no `sourceService`. (2) The source service always comes from the token. A body `sourceService` is optional and must equal it, and the source type must belong to it (catalog: listing, community: message and review, orders: order), otherwise E_FORBIDDEN. (3) A failed owner call, an owner body that fails its schema and an owner status other than the one asked for all keep the item open with E_UPSTREAM. (4) No audit entry is written for a failed owner call (F-MOD-03 R3). (5) T-MOD-012 needs a real PostgreSQL role and runs only in GitHub Actions. (6) Contract files for the moderation endpoints are added under `contracts/moderation/`. No conflict with SPEC.md was found, so no priority rule was needed.
+Options: store a rejected-attempt audit entry (rejected, R3 says no closing entry and the spec has no outcome list); let a body name the source service freely (rejected, NF-ZT-03).
+Why: security and correctness first, then the smaller change.
+
 ## 6. Carry-over rules table (D-29)
 
 Every rule in the earlier patterns block is listed. "N/A" means not applicable here, with the reason.

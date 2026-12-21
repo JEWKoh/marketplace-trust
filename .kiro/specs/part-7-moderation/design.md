@@ -24,10 +24,10 @@ A queue item holds a copy of the text it needs, the check scores and the reason.
 |---|---|---|---|---|---|---|
 | GET | /health | anyone | none | HealthResponse | none | NF-OBS-02 |
 | POST | /internal/v1/queue | catalog, community, orders | QueueItemSubmit | QueueItem | E_SERVICE_AUTH, E_FORBIDDEN, E_VALIDATION | F-MOD-01, F-MOD-05 |
-| GET | /v1/queue | web with moderator session | QueueQuery (page) | QueuePage | E_UNAUTHENTICATED, E_FORBIDDEN | F-MOD-02 |
-| GET | /v1/queue/{id} | web with moderator session | none | QueueItem | E_NOT_FOUND, E_FORBIDDEN | F-MOD-02 |
-| POST | /v1/queue/{id}/decision | web with moderator session | Decision (decision approve or reject, note up to 500 characters) | QueueItem | E_VALIDATION, E_CONFLICT, E_UPSTREAM, E_FORBIDDEN | F-MOD-03 |
-| GET | /v1/audit | web with moderator session | page | AuditPage | E_FORBIDDEN | F-MOD-04 |
+| GET | /v1/queue | web with moderator session | QueueQuery (page) | QueuePage | E_VALIDATION, E_UNAUTHENTICATED, E_FORBIDDEN, E_UPSTREAM | F-MOD-02 |
+| GET | /v1/queue/{id} | web with moderator session | none | QueueItem | E_VALIDATION, E_UNAUTHENTICATED, E_FORBIDDEN, E_NOT_FOUND, E_UPSTREAM | F-MOD-02 |
+| POST | /v1/queue/{id}/decision | web with moderator session | Decision (decision approve or reject, note up to 500 characters) | QueueItem | E_VALIDATION, E_UNAUTHENTICATED, E_FORBIDDEN, E_NOT_FOUND, E_CONFLICT, E_UPSTREAM | F-MOD-03 |
+| GET | /v1/audit | web with moderator session | page | AuditPage | E_VALIDATION, E_UNAUTHENTICATED, E_FORBIDDEN, E_UPSTREAM | F-MOD-04 |
 
 ### 2.2 Errors
 
@@ -56,6 +56,8 @@ A queue item holds a copy of the text it needs, the check scores and the reason.
 Schema `moderation`, role `moderation_svc`. Tables `queue_items` and `audit_log`. The role has `INSERT` and `SELECT` on `audit_log` and no `UPDATE` or `DELETE`. Closing an item and writing its audit entry happen in one transaction after the owner confirmed. If the process stops between the owner call and the transaction, the item stays open and a retry gets the owner's idempotent success.
 
 Queue order: open items, priority `normal` before `low`, oldest first.
+
+Shapes (D-83). The owner posts `{ sourceType, sourceId (uuid), text (1 to 2000), status (held, blocked or published), reason, priority, checks (optional, numbers 0 to 1) }` and may add `sourceService`, which must equal the token's service. The source service is always taken from the token. A queue item answers `{ id, sourceService, sourceType, sourceId, ownerStatus, priority, status, text, checks, reason, createdAt, decidedAt, decidedBy, note }`. A decision body is `{ decision: approve or reject, note (optional, up to 500) }`. Closing and the audit entry run in one transaction. No closing audit entry is written when the owner call fails.
 
 ### 2.5 Web pages for this Part
 

@@ -1,6 +1,6 @@
 # Part 7: Moderation with queue page: requirements
 
-Requirements follow FRAMEWORK.md section 2.1. Contracts, error codes, constants and the zero trust tables are defined once in SPEC.md and are not repeated here. Status: planning only, nothing is built.
+Requirements follow FRAMEWORK.md section 2.1. Contracts, error codes, constants and the zero trust tables are defined once in SPEC.md and are not repeated here. Status: self-reviewed against SPEC.md, FRAMEWORK.md and the contracts at the start of the Part 7 build (D-83).
 
 Part 7: Moderation with queue page.
 
@@ -12,7 +12,8 @@ When a service it calls is down: If an owner service is down when a moderator de
 
 - R1. WHEN an owning service posts a queue item THE system SHALL store a copy of the text it needs, the scores, the reason, the priority and the owner status, and return the item id.
 - R2. WHEN the same owner, type and source id arrive again THE system SHALL return the existing item and change nothing.
-- R3. IF the token belongs to catalog THEN THE system SHALL accept only source service catalog, and likewise for community and orders.
+- R3. IF the token belongs to catalog THEN THE system SHALL accept only source service catalog, and likewise for community and orders. IF the body names another source service, or a source type that the token's service does not own (listing for catalog, message and review for community, order for orders), THEN THE system SHALL return E_FORBIDDEN and store nothing.
+- R4. WHEN a new item is stored THE system SHALL return 201, and WHEN the item already exists THE system SHALL return 200.
 
 Out of scope: nothing beyond what the lines above state.
 
@@ -20,7 +21,7 @@ Out of scope: nothing beyond what the lines above state.
 
 - R1. WHEN a moderator asks for the queue THE system SHALL return open items, normal priority first, then low, oldest first, 20 per page.
 - R2. WHEN a moderator opens an item THE system SHALL return the text copy, scores and reason.
-- R3. IF the caller is not a moderator THEN THE system SHALL return E_FORBIDDEN, or E_UNAUTHENTICATED without a session.
+- R3. IF the caller is not a moderator THEN THE system SHALL return E_FORBIDDEN, or E_UNAUTHENTICATED without a session, or E_UPSTREAM when identity does not answer.
 
 Out of scope: nothing beyond what the lines above state.
 
@@ -30,6 +31,7 @@ Out of scope: nothing beyond what the lines above state.
 - R2. WHEN the owner confirms THE system SHALL close the item, store the note (up to 500 characters) and write an audit entry in the same transaction.
 - R3. IF the owner call fails THEN THE system SHALL keep the item open, write no closing audit entry and return E_UPSTREAM so the moderator can retry.
 - R4. WHEN the item is already closed THE system SHALL return E_CONFLICT.
+- R5. IF the owner answers with a body that fails its schema, or with another status than the one asked for, THEN THE system SHALL treat it as not confirmed (R3).
 
 Out of scope: nothing beyond what the lines above state.
 
