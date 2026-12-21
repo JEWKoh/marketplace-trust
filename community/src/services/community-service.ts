@@ -234,7 +234,9 @@ export class CommunityService {
     const reason = status === "published" ? null : row.holdReason;
     const changed = await this.messages.transition(row.id, row.status, status, reason);
     if (changed === null) throw new AppError("E_CONFLICT");
-    return { id: changed.id, status: changed.status, holdReason: changed.holdReason };
+    // Moderation made this decision, so it knows the message. Without the flag the resend would send a rejected message again.
+    const known = (await this.messages.markQueued(changed.id, changed.status)) ?? changed;
+    return { id: known.id, status: known.status, holdReason: known.holdReason };
   }
 
   /**
