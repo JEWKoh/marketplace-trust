@@ -1,0 +1,7 @@
+{
+  "05-review-published-low-priority-queue": "The 5 star review with negative text is in the queue at low priority.",
+  "07-message-injection-guard": "The injection guard held the message.",
+  "08-spam-listing-held": "The spam listing was held and the buyer could not see it (Status: Not published).",
+  "09-fraud-order-synthetic-result": "The synthetic fraud model did not hold the order (Status: Confirmed).",
+  "10-trust-stopped-listing-held": "With trust stopped, the new listing was held."
+}
