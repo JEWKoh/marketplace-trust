@@ -13,7 +13,17 @@ import { HttpModerationClient as CommunityModerationClient } from "../../communi
 import { listen as listenCommunity } from "../../community/src/server.js";
 import type { Scorer as CommunityScorer } from "../../community/src/domain/ports.js";
 import { MemoryMessageRepository } from "../../community/tests/helpers/memory-messages.js";
-import { assembleApp as assembleCommunity, call as callCommunity, listingOf, sendMessage, signedIn as communityUser, threadPath } from "../../community/tests/helpers/test-app.js";
+import {
+  assembleApp as assembleCommunity,
+  call as callCommunity,
+  listingOf,
+  reviewsPath,
+  sendMessage,
+  signedIn as communityUser,
+  threadPath,
+  writeReview,
+} from "../../community/tests/helpers/test-app.js";
+import { MemoryReviewRepository } from "../../community/tests/helpers/memory-reviews.js";
 import { HttpOwnerClient } from "../../moderation/src/repositories/http-owner-client.js";
 import { listen as listenModeration } from "../../moderation/src/server.js";
 import { assembleApp as assembleModeration, call as callModeration, decisionPath, signedIn as moderationUser } from "../../moderation/tests/helpers/test-app.js";
@@ -35,6 +45,8 @@ const catalogScorer: CatalogScorer = {
 
 const communityScorer: CommunityScorer = {
   score: async (input) => {
+    if (input.context === "review" && input.text.includes("MISMATCH")) return { status: "published", holdReason: null, disagreement: true };
+    if (input.context === "review" && input.text.includes("HOLD")) return { status: "held", holdReason: "toxicity_model" };
     if (input.text.includes("BLOCK")) return { status: "blocked", holdReason: "toxicity_model" };
     if (input.text.includes("HOLD")) return { status: "held", holdReason: "spam_model" };
     return { status: "published", holdReason: null };
@@ -59,7 +71,7 @@ const catalogStore = new MemoryListingRepository();
 catalogStore.categories.push(...seedCategories);
 const catalogT = assembleCatalog(catalogStore, { scorer: catalogScorer, moderation: lazyCatalog as never });
 const communityStore = new MemoryMessageRepository();
-const communityT = assembleCommunity(communityStore, { scorer: communityScorer, moderation: lazyCommunity as never });
+const communityT = assembleCommunity(communityStore, { scorer: communityScorer, moderation: lazyCommunity as never }, new MemoryReviewRepository());
 
 const servers: Server[] = [];
 let catalogUrl = "";
@@ -236,6 +248,31 @@ describe("owners use the real moderation service (NF-FS-01, NF-FS-02)", () => {
     const retried = await callModeration(moderationT, "post", decisionPath(item.id), { cookie: moderator.cookie, body: { decision: "approve" } });
     expect(retried.status).toBe(200);
     expect((await callCatalog(catalogT, "get", `/v1/listings/${listing.id}`, { cookie: buyerOfCatalog.cookie })).status).toBe(200);
+  });
+});
+
+describe("reviews reach the real queue (F-COM-08, F-COM-09)", () => {
+  it("T-FS-001: [integration] a held review and a published review whose stars and text disagree reach the real queue, and a decision changes their status", async () => {
+    const mug = listingOf(communityT, sellerOfCommunity);
+    const held = await writeReview(communityT, buyerOfCommunity, mug, "HOLD this review", 4);
+    expect(held.status).toBe("held");
+    const other = communityUser(communityT, "buyer", "Carl Buyer");
+    const mismatch = await writeReview(communityT, other, mug, "MISMATCH great but I hate it", 5);
+    expect(mismatch.status).toBe("published");
+    const items = (await callModeration(moderationT, "get", "/v1/queue", { cookie: moderator.cookie })).body.items as { id: string; sourceId: string; sourceType: string; priority: string; ownerStatus: string }[];
+    const heldItem = items.find((i) => i.sourceId === held.id);
+    const mismatchItem = items.find((i) => i.sourceId === mismatch.id);
+    expect(heldItem).toMatchObject({ sourceType: "review", priority: "normal", ownerStatus: "held" });
+    expect(mismatchItem).toMatchObject({ sourceType: "review", priority: "low", ownerStatus: "published" });
+    // Before the decision only the published review is public.
+    expect((await callCommunity(communityT, "get", reviewsPath(mug.id))).body.items.map((r: { id: string }) => r.id)).toEqual([mismatch.id]);
+    expect((await callModeration(moderationT, "post", decisionPath(heldItem?.id ?? ""), { cookie: moderator.cookie, body: { decision: "approve" } })).status).toBe(200);
+    expect((await callModeration(moderationT, "post", decisionPath(mismatchItem?.id ?? ""), { cookie: moderator.cookie, body: { decision: "reject", note: "Misleading" } })).status).toBe(200);
+    const visible = (await callCommunity(communityT, "get", reviewsPath(mug.id))).body.items.map((r: { id: string }) => r.id);
+    expect(visible).toEqual([held.id]);
+    const submits = lazyCommunity.submits;
+    await communityT.service.resendDue();
+    expect(lazyCommunity.submits).toBe(submits);
   });
 });
 
