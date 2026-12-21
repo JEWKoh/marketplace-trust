@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { gotoWithRetry } from "./page-helpers.js";
+import { clickAndSettle, gotoWithRetry, waitForHydration } from "./page-helpers.js";
 
 // Helpers for the proof script (SPEC.md section 23). Runs in GitHub Actions only (SPEC.md section 11).
 export interface ProofStep {
@@ -44,12 +44,17 @@ export function recordOutcome(step: number, outcome: string): void {
 
 export async function addToCart(page: Page, search: string, title: string): Promise<void> {
   await gotoWithRetry(page, `/search?q=${encodeURIComponent(search)}`);
-  await page.getByRole("link", { name: title }).click();
-  await page.getByRole("button", { name: "Add to cart" }).click();
+  await clickAndSettle(page, page.getByRole("link", { name: title }));
+  // A click before React has attached to the button does nothing, so wait for that first (D-99).
+  const add = page.getByRole("button", { name: "Add to cart" });
+  await waitForHydration(add);
+  await add.click();
 }
 
 export async function checkout(page: Page, fullName: string): Promise<void> {
   await gotoWithRetry(page, "/checkout");
+  // The form state is client state: text typed before hydration is lost (D-99).
+  await waitForHydration(page.getByRole("button", { name: "Place order" }));
   await page.getByLabel(/^Full name/).fill(fullName);
   await page.getByLabel(/^Address line/).fill("12 Demo Street");
   await page.getByLabel(/^City/).fill("Sampletown");
@@ -61,6 +66,7 @@ export async function checkout(page: Page, fullName: string): Promise<void> {
 
 export async function becomeSeller(page: Page): Promise<void> {
   await gotoWithRetry(page, "/become-seller");
+  await waitForHydration(page.getByRole("button", { name: "Become a seller" }));
   await page.getByRole("button", { name: "Become a seller" }).click();
   // The click posts, then the page reloads at /become-seller (BecomeSellerPanel). Wait for that page, or the next goto aborts it.
   await expect(page.getByText("Your account is already a seller account.")).toBeAttached();
@@ -68,6 +74,7 @@ export async function becomeSeller(page: Page): Promise<void> {
 
 export async function createListing(page: Page, title: string, description: string): Promise<void> {
   await gotoWithRetry(page, "/sell");
+  await waitForHydration(page.getByRole("button", { name: "Create listing" }));
   await page.getByLabel(/^Title/).fill(title);
   await page.getByLabel(/^Description/).fill(description);
   await page.getByLabel(/^Price/).fill("18.00");

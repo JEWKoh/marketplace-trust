@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isProblemView, maxReloads, minGapMs, paceDelayMs, problemMessage, problemWaitSeconds } from "../e2e/page-retry.js";
+import { clickMaxAttempts, clickMessage, clickWaitSeconds, isRateLimitView, isProblemView, maxReloads, minGapMs, paceDelayMs, problemMessage, problemWaitSeconds } from "../e2e/page-retry.js";
 import { readRepoFile } from "../helpers/repo-root.js";
 
 describe("the web problem view is detected by its heading (D-98)", () => {
@@ -110,5 +110,69 @@ describe("proof script steps 4 and 12 (D-98)", () => {
   it("T-TST-004 step 12 runs the work of four axe tests in one test, so it is marked slow (three times the test timeout)", () => {
     expect(proof()).toMatch(/test\.slow\(\)/);
     expect(readRepoFile("tests/e2e/playwright.config.ts")).toMatch(/timeout: 150_000/);
+  });
+});
+
+describe("a click that leads to a page is guarded against the 429 view (D-99)", () => {
+  it("T-WEB-007 takes only the Too many attempts heading for the rate limit view", () => {
+    expect(isRateLimitView(["Too many attempts"])).toBe(true);
+    expect(isRateLimitView([" Too many attempts "])).toBe(true);
+    expect(isRateLimitView(["Not available"])).toBe(false);
+    expect(isRateLimitView(["Welcome to Marketplace Trust"])).toBe(false);
+    expect(isRateLimitView([])).toBe(false);
+  });
+
+  it("T-WEB-007 clicks at most 4 times and waits Retry-After, or 20 s when the page shows none", () => {
+    expect(clickMaxAttempts).toBe(4);
+    expect(clickWaitSeconds("7")).toBe(7);
+    expect(clickWaitSeconds("500")).toBe(60);
+    for (const value of [undefined, null, "", "soon"]) expect(clickWaitSeconds(value), String(value)).toBe(20);
+  });
+
+  it("T-WEB-007 names the page and the cause when the view stays", () => {
+    const message = clickMessage("/p/1", "Stoneware Mug", clickMaxAttempts);
+    expect(message).toContain("/p/1");
+    expect(message).toContain("Stoneware Mug");
+    expect(message).toContain("4 clicks");
+    expect(message).toMatch(/429|rate limit/i);
+  });
+
+  it("T-WEB-007 keeps every click on a link in the specs and helpers behind clickAndSettle, and the helper in page-helpers.ts", () => {
+    expect(readRepoFile("tests/e2e/page-helpers.ts")).toMatch(/export async function clickAndSettle\b/);
+    for (const file of ["axe-pages.ts", "catalog-pages.spec.ts", "inbox-pages.spec.ts", "orders-pages.spec.ts", "proof-helpers.ts", "proof-script.spec.ts", "review-pages.spec.ts"]) {
+      const body = readRepoFile(`tests/e2e/${file}`).split("\n").filter((line) => !/^\s*\/\//.test(line)).join("\n");
+      expect(body, file).not.toMatch(/getByRole\("link"[^\n]*\)\.click\(\)/);
+    }
+  });
+});
+
+describe("T-A11Y-003, T-WEB-012 and T-WEB-038 wait for the page and name one row (D-99)", () => {
+  it("T-A11Y-003 waits for the heading and for Loading to leave main before it reads the links and presses Tab", () => {
+    const body = readRepoFile("tests/e2e/web-shell.spec.ts");
+    const start = body.indexOf("T-A11Y-003");
+    const block = body.slice(start, body.indexOf("T-A11Y-004"));
+    const wait = block.indexOf("Welcome to Marketplace Trust");
+    expect(wait).toBeGreaterThan(-1);
+    expect(block).toMatch(/getByRole\("main"\)[^\n]*not\.toContainText\("Loading"\)/);
+    expect(wait).toBeLessThan(block.indexOf("allInnerTexts"));
+    expect(wait).toBeLessThan(block.indexOf("keyboard.press"));
+  });
+
+  it("T-WEB-038 selects the order row by listing and buyer, and keeps the address check", () => {
+    const body = readRepoFile("tests/e2e/orders-pages.spec.ts");
+    const block = body.slice(body.indexOf("T-WEB-038"), body.indexOf("T-WEB-051"));
+    expect(block).toMatch(/hasText: "Bea Buyer"/);
+    expect(block).not.toMatch(/getByRole\("row", \{ name: \/Stoneware Mug\/ \}\)\)/);
+    expect(block).toMatch(/getByText\("Sampletown"\)\)\.toHaveCount\(0\)/);
+  });
+
+  it("T-WEB-012 waits for hydration, for the typed value and for q=mug in the address before it checks focus", () => {
+    const body = readRepoFile("tests/e2e/catalog-pages.spec.ts");
+    const block = body.slice(body.indexOf("T-WEB-012"), body.indexOf("T-WEB-013"));
+    expect(block).toMatch(/waitForHydration/);
+    expect(block).toMatch(/toHaveValue\("mug"\)/);
+    expect(block).toMatch(/toHaveURL\(\/\[\?&\]q=mug/);
+    expect(block.indexOf("toHaveURL")).toBeGreaterThan(block.indexOf('press("Enter")'));
+    expect(block.indexOf("toBeFocused")).toBeGreaterThan(block.indexOf("toHaveURL"));
   });
 });

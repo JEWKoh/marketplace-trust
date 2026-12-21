@@ -37,6 +37,10 @@ test.describe("web shell in a real browser (F-WEB-01, NF-A11Y-02, NF-A11Y-04)", 
   test("T-A11Y-003 focus follows the visual order and every stop shows a ring", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
+    // The page streams in behind the "Loading" skeleton. Wait for the real content first: when it replaces the skeleton, the focused
+    // element is replaced and focus falls back to the body (D-99).
+    await expect(page.getByRole("heading", { level: 1, name: "Welcome to Marketplace Trust" })).toBeVisible();
+    await expect(page.getByRole("main")).not.toContainText("Loading");
     // The home page is HomeView: after the header come the category links, then one title link per listing card, then the footer.
     const categoryLinks = await page.locator('nav[aria-label="Categories"] a').allInnerTexts();
     const titleLinks = await page.locator("article.product-card h3 a").allInnerTexts();
