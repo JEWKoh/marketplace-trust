@@ -66,6 +66,24 @@ describe("e2e failure output (D-97)", () => {
     expect(readRepoFile(".gitignore")).toMatch(/^tests\/e2e\/\.auth\/$/m);
   });
 
+  it("T-DOC-006 uploads the service logs folder as service-logs, also after a failure, and never the env file (D-98)", () => {
+    const uploads = code().match(/uses: actions\/upload-artifact@[0-9a-f]{40}[\s\S]*?(?=\n {6}- |\n\S|$)/g) ?? [];
+    const step = uploads.find((candidate) => /name: service-logs\b/.test(candidate));
+    expect(step).toBeDefined();
+    expect(step).toMatch(/uses: actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/);
+    expect(text()).toMatch(/- name: [^\n]*\n {8}if: \$\{\{ !cancelled\(\) \}\}\n {8}uses: actions\/upload-artifact@[0-9a-f]{40} # v[\d.]+\n {8}with:\n {10}name: service-logs\n/);
+    expect(step).toMatch(/path: \$\{\{ runner\.temp \}\}\/service-logs\n/);
+    expect(step).toMatch(/if-no-files-found: warn/);
+    // The run time tokens are in $RUNNER_TEMP/e2e.env, one level above the uploaded folder, and the folder only receives the log files.
+    expect(step).not.toMatch(/e2e\.env|runner\.temp \}\}\/?\n|\*/);
+    expect(code()).toMatch(/env_file="\$RUNNER_TEMP\/e2e\.env"/);
+    expect(code()).toMatch(/logs="\$RUNNER_TEMP\/service-logs"/);
+    const writes = code().match(/> "\$logs\/[^"]+"/g) ?? [];
+    expect(writes.length).toBeGreaterThanOrEqual(7);
+    for (const write of writes) expect(write, write).toMatch(/\.log"$/);
+    expect(code()).not.toMatch(/> "\$logs\/[^"]*e2e\.env/);
+  });
+
   it("T-WEB-006 stays under the identity limit of 5 sign-ins and 5 sign-ups per minute: one setup run, one worker", () => {
     const body = config();
     expect(body).toMatch(/workers: 1/);
