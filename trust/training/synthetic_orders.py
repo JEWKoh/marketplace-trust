@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 SEED = 42
-ORDER_COUNT = 20000
+ORDER_COUNT = 200000
 FRAUD_RATE = 0.03  # share of fraud labels in the output, before and after the label noise
 LABEL_NOISE = 0.02  # share of all labels flipped at random after labelling, half each way
 
