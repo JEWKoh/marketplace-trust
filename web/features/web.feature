@@ -427,3 +427,33 @@ Feature: Web shell, shared UI, state and the MarketplaceClient
     Given a seller with reviews
     When the seller opens the dashboard
     Then a table of 8 weeks is shown
+
+  @F-WEB-10 @T-WEB-023
+  Scenario: Moderator approves
+    Given an open item
+    When the moderator approves with a note
+    Then the item leaves the open list
+
+  @F-WEB-10 @T-WEB-024
+  Scenario: Rejected change rolls back
+    Given a client that rejects the decision
+    When the moderator approves
+    Then the row returns and an error is announced
+
+  @F-WEB-10 @T-WEB-025
+  Scenario: Buyer is forbidden
+    Given a buyer session
+    When the buyer opens the queue page
+    Then the forbidden page is shown
+
+  @NF-ST-04 @T-ST-004
+  Scenario: Rollback announced
+    Given a rejected edit
+    When the response arrives
+    Then the old value returns and the status region has the error
+
+  @NF-ZT-11 @T-ZT-020
+  Scenario: Direct call is refused
+    Given a buyer session
+    When the decision endpoint is called directly
+    Then status is 403 E_FORBIDDEN

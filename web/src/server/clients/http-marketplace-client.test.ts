@@ -225,3 +225,74 @@ describe("http MarketplaceClient, review calls (F-WEB-17..F-WEB-19)", () => {
     expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).createReview("sid=abc", { listingId, stars: 5, body: "Lovely" })).toEqual({ kind: "error", error: { code: "E_FORBIDDEN", message: "You are not allowed to do this." } });
   });
 });
+
+describe("http MarketplaceClient, moderation calls (F-WEB-10)", () => {
+  const item = {
+    id: "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+    sourceService: "catalog",
+    sourceType: "listing",
+    sourceId: "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+    ownerStatus: "held",
+    priority: "normal",
+    status: "open",
+    text: "Cheap watches",
+    checks: { spam: 0.93 },
+    reason: "spam_model",
+    createdAt: "2026-12-20T18:28:20.833Z",
+    decidedAt: null,
+    decidedBy: null,
+    note: null,
+  };
+
+  function recorder(answer: () => Response) {
+    const seen: { url: URL; headers: Headers; method: string; body: unknown }[] = [];
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      seen.push({ url: new URL(String(input)), headers: new Headers(init?.headers), method: init?.method ?? "GET", body: init?.body === undefined ? undefined : JSON.parse(String(init.body)) });
+      return answer();
+    }) as unknown as typeof fetch;
+    return { fetchImpl, seen };
+  }
+
+  const env = { ...urls, TOKEN_WEB_TO_MODERATION: "m".repeat(32) };
+
+  it("T-WEB-023 the queue, an item decision and the audit log use their paths, the moderation token and the cookie", async () => {
+    const answers: unknown[] = [
+      { items: [item], page: 2, pageSize: 20, total: 21 },
+      { ...item, status: "approved", decidedAt: "2026-12-20T18:40:00.000Z", decidedBy: "u-moderator-1", note: "Fine" },
+      { items: [], page: 1, pageSize: 20, total: 0 },
+    ];
+    let call = 0;
+    const { fetchImpl, seen } = recorder(() => Response.json(answers[call++]));
+    const client = createHttpMarketplaceClient({ fetchImpl, env });
+    expect((await client.getModerationQueue("sid=abc", 2)).kind).toBe("ok");
+    expect(await client.decideQueueItem("sid=abc", item.id, { decision: "approve", note: "Fine" }, { clientIp: "203.0.113.9" })).toMatchObject({ kind: "ok", data: { status: "approved" } });
+    expect((await client.getModerationAudit("sid=abc")).kind).toBe("ok");
+    expect(seen.map((entry) => [entry.method, entry.url.origin + entry.url.pathname + entry.url.search])).toEqual([
+      ["GET", "http://moderation.invalid:5/v1/queue?page=2"],
+      ["POST", `http://moderation.invalid:5/v1/queue/${item.id}/decision`],
+      ["GET", "http://moderation.invalid:5/v1/audit"],
+    ]);
+    expect(seen[1]!.body).toEqual({ decision: "approve", note: "Fine" });
+    for (const entry of seen) {
+      expect(entry.headers.get("authorization")).toBe(`Bearer ${"m".repeat(32)}`);
+      expect(entry.headers.get("x-user-cookie")).toBe("sid=abc");
+    }
+    expect(seen[1]!.headers.get("x-client-ip")).toBe("203.0.113.9");
+  });
+
+  it("NF-ZT-08 a queue item with an extra field, a wrong priority or a page of 21 items is unavailable", async () => {
+    const client = (body: unknown) => createHttpMarketplaceClient({ fetchImpl: recorder(() => Response.json(body)).fetchImpl, env });
+    expect(await client({ items: [{ ...item, owner: "x" }], page: 1, pageSize: 20, total: 1 }).getModerationQueue("sid=abc")).toEqual({ kind: "unavailable" });
+    expect(await client({ items: [{ ...item, priority: "urgent" }], page: 1, pageSize: 20, total: 1 }).getModerationQueue("sid=abc")).toEqual({ kind: "unavailable" });
+    expect(await client({ items: Array.from({ length: 21 }, () => item), page: 1, pageSize: 20, total: 21 }).getModerationQueue("sid=abc")).toEqual({ kind: "unavailable" });
+  });
+
+  it("F-WEB-10 an error body of moderation is an error result and a missing token is unavailable", async () => {
+    const { fetchImpl } = recorder(() => Response.json({ error: { code: "E_UPSTREAM", message: "The change could not be applied. The item is still open.", requestId: "6f1c6d62-9d56-4d4b-8d3e-1f2f6e2a9b11" } }, { status: 503 }));
+    expect(await createHttpMarketplaceClient({ fetchImpl, env }).decideQueueItem("sid=abc", item.id, { decision: "reject" })).toEqual({
+      kind: "error",
+      error: { code: "E_UPSTREAM", message: "The change could not be applied. The item is still open." },
+    });
+    expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).getModerationQueue("sid=abc")).toEqual({ kind: "unavailable" });
+  });
+});
