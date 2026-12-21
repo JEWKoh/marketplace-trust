@@ -68,3 +68,58 @@ def build_fraud_model(model_dir: Path) -> dict[str, object]:
     document, _ = train_fraud_model(generate_orders(42, 20000), 42)
     write_model(document, model_dir / "fraud.json")
     return document
+
+
+# ---- decision-tree fraud files (D-93). Built by hand, so the tests do not depend on the code that exports a trained tree.
+FRAUD_FEATURES = ["order_total_cents", "item_count", "max_quantity", "account_age_days", "orders_last_24h", "hour_utc", "country_changed"]
+
+
+def fraud_document(nodes: list[dict[str, object]], flag: float = 0.05) -> dict[str, object]:
+    """A complete fraud.json (format 2) around the given nodes."""
+    return {
+        "format_version": 2,
+        "kind": "fraud",
+        "name": "fraud",
+        "model_type": "decision_tree",
+        "feature_names": list(FRAUD_FEATURES),
+        "nodes": nodes,
+        "thresholds": {"flag": flag, "block": 0.9},
+        "training": {"dataset_files": ["synthetic-orders-seed-42"], "train_size": 12000, "test_size": 4000, "seed": 42},
+    }
+
+
+def small_tree() -> list[dict[str, object]]:
+    """account_age_days <= 6.5: a leaf of 0.2, else a leaf of 0.01. Index 3 is account_age_days."""
+    return [{"feature": 3, "threshold": 6.5, "left": 1, "right": 2}, {"probability": 0.2}, {"probability": 0.01}]
+
+
+def leaf_tree(probability: float) -> list[dict[str, object]]:
+    """A tree that is one leaf: every order gets the same score."""
+    return [{"probability": probability}]
+
+
+def chain_tree(depth: int) -> list[dict[str, object]]:
+    """A tree of the given depth: at every level the left child is a leaf and the right child goes one level deeper."""
+    nodes: list[dict[str, object]] = []
+    for level in range(depth):
+        index = 2 * level
+        nodes.append({"feature": 0, "threshold": 100.5 + level, "left": index + 1, "right": index + 2})
+        nodes.append({"probability": 0.01 * (level + 1)})
+    nodes.append({"probability": 0.5})
+    return nodes
+
+
+def walk_leaf(nodes: list[dict[str, object]], order: dict[str, int]) -> int:
+    """The index of the leaf an order reaches. A second, independent reading of the file format: `<=` goes left."""
+    index = 0
+    while "probability" not in nodes[index]:
+        node = nodes[index]
+        index = node["left"] if order[FRAUD_FEATURES[node["feature"]]] <= node["threshold"] else node["right"]  # type: ignore[index,assignment]
+    return index
+
+
+def depth_of(nodes: list[dict[str, object]], index: int = 0) -> int:
+    node = nodes[index]
+    if "probability" in node:
+        return 0
+    return 1 + max(depth_of(nodes, node["left"]), depth_of(nodes, node["right"]))  # type: ignore[arg-type]

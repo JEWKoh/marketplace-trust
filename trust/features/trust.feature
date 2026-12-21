@@ -411,6 +411,19 @@ Feature: Trust service, training pipeline and metrics.json
     When costs are computed
     Then hold-nothing and hold-everything costs are reported
 
+  # Part 8, batch 8.7: the fraud model is a depth-limited decision tree (D-93, K-8.7.4).
+  @F-TRU-13 @T-TRU-036
+  Scenario: Depth is chosen on validation
+    Given the seeded orders
+    When the tree is trained for depth 2 to 6
+    Then the depth with the lowest validation cost is stored, every depth is listed in metrics.json and the test rows play no part in the choice
+
+  @F-TRU-13 @T-TRU-037
+  Scenario: Score is bounded by the leaves
+    Given an order far outside the training range
+    When it is scored
+    Then the score is not above the largest leaf value of the model file
+
   # Part 8, batch 8.3: the order scoring endpoint (K-8.3.1).
   @F-TRU-07 @T-TRU-017
   Scenario: Risky order is flagged

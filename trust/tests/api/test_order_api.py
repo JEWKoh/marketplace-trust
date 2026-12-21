@@ -8,6 +8,8 @@ Implementation contract for K-8.3.2:
   The reason is `fraud_cost_threshold` for flag, `fraud_high` for block and `none` for allow.
 - `src.domain.model_file.load_fraud_model(path)` loads and validates `fraud.json`; the service does not start
   without it (`ModelFileError`).
+Since K-8.7.4 (D-93) the fraud model is a decision tree: the file holds `nodes` instead of coefficients, a score is a leaf
+value, and the committed model never reaches the block threshold 0.9. Tests that need a block use a one-leaf tree.
 """
 import json
 import math
@@ -19,6 +21,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app_helpers import bearer, make_client
+from model_fixtures import chain_tree, fraud_document, leaf_tree, walk_leaf
 from src.domain.model_file import ModelFileError
 from trust_models import OrderScoreResponse
 
@@ -132,14 +135,10 @@ def test_t_sec_005_only_orders_may_score_an_order(env: dict[str, str]) -> None:
     assert client.post("/v1/orders/score", json=TYPICAL).status_code == 401
 
 
-# The thresholds are applied as written: a model with no weights gives one constant score.
+# The thresholds are applied as written: a tree that is one leaf gives one constant score.
 def constant_model_dir(source: Path, target: Path, probability: float, flag: float) -> Path:
     shutil.copytree(source, target)
-    document = json.loads((source / "fraud.json").read_text(encoding="utf-8"))
-    document["coef"] = [0.0] * len(document["coef"])
-    document["intercept"] = math.log(probability / (1 - probability))
-    document["thresholds"] = {"flag": flag, "block": 0.9}
-    (target / "fraud.json").write_text(json.dumps(document), encoding="utf-8")
+    (target / "fraud.json").write_text(json.dumps(fraud_document(leaf_tree(probability), flag)), encoding="utf-8")
     return target
 
 
@@ -172,22 +171,26 @@ def test_t_tru_017_a_score_exactly_at_the_stored_threshold_is_flagged(env: dict[
     "change",
     [
         lambda d: d.pop("feature_names"),
+        lambda d: d.pop("nodes"),
         lambda d: d.update(kind="text"),
         lambda d: d.update(name="spam"),
         lambda d: d.update(extra_field=1),
-        lambda d: d.update(format_version=2),
-        lambda d: d["coef"].pop(),
-        lambda d: d["mean"].append(1.0),
-        lambda d: d["scale"].__setitem__(0, 0.0),
-        lambda d: d["scale"].__setitem__(0, -1.0),
-        lambda d: d["coef"].__setitem__(0, 1e999),
-        lambda d: d.update(intercept="high"),
+        lambda d: d.update(format_version=1),
+        lambda d: d.update(model_type="logistic_regression"),
+        lambda d: d.update(coef=[0.1] * 7),
         lambda d: d.update(feature_names=["order_total_cents"] * 7),
         lambda d: d.update(feature_names=["a", "b", "c", "d", "e", "f", "g"]),
         lambda d: d.update(thresholds={"flag": 0.0, "block": 0.9}),
         lambda d: d.update(thresholds={"flag": 0.95, "block": 0.9}),
         lambda d: d.update(thresholds={"flag": 0.2, "block": 0.5}),
         lambda d: d.update(thresholds={"flag": 0.2}),
+        # a malformed tree: a missing child, a cycle, a probability outside 0 to 1, a depth over the limit
+        lambda d: d.update(nodes=[{"feature": 3, "threshold": 6.5, "left": 1}, {"probability": 0.2}]),
+        lambda d: d.update(nodes=[{"feature": 3, "threshold": 6.5, "left": 1, "right": 0}, {"probability": 0.2}]),
+        lambda d: d.update(nodes=[{"feature": 3, "threshold": 6.5, "left": 1, "right": 2}, {"probability": 1.5}, {"probability": 0.1}]),
+        lambda d: d.update(nodes=[{"feature": 3, "threshold": 6.5, "left": 1, "right": 2}, {"probability": 0.2}, {"probability": -0.5}]),
+        lambda d: d.update(nodes=chain_tree(7)),
+        lambda d: d["nodes"][0].update(threshold=1e999),
     ],
 )
 def test_t_tru_020_an_invalid_fraud_model_file_stops_the_start(env: dict[str, str], fixture_model_dir: Path, tmp_path: Path, change: Any) -> None:
@@ -208,12 +211,21 @@ def test_t_tru_020_a_missing_fraud_model_file_stops_the_start(env: dict[str, str
         make_client({**env, "MODEL_DIR": str(models)})
 
 
-def test_t_tru_022_the_service_gives_the_probability_of_the_training_code(api: Any, fixture_model_dir: Path) -> None:
-    """Parity of the loaded model with the numbers in the file for a spread of orders (the training run checks scikit-learn)."""
+def test_t_tru_022_the_service_gives_the_leaf_value_of_the_file(api: Any, fixture_model_dir: Path) -> None:
+    """The service answers with the leaf an order reaches in the file (read here by a second, independent walker)."""
     document = json.loads((fixture_model_dir / "fraud.json").read_text(encoding="utf-8"))
-    for order in (RISKY, TYPICAL, {**TYPICAL, "order_total_cents": 0, "hour_utc": 0}, {**RISKY, "order_total_cents": 100000000}):
-        z = document["intercept"] + sum(
-            c * (order[n] - m) / s for n, m, s, c in zip(document["feature_names"], document["mean"], document["scale"], document["coef"])
-        )
-        expected = 1 / (1 + math.exp(-z))
-        assert post(api, order).json()["score"] == pytest.approx(expected, abs=1e-9)
+    orders = (RISKY, TYPICAL, {**TYPICAL, "order_total_cents": 0, "hour_utc": 0}, {**RISKY, "order_total_cents": 100000000}, {**TYPICAL, "account_age_days": 0})
+    for order in orders:
+        expected = document["nodes"][walk_leaf(document["nodes"], order)]["probability"]
+        assert post(api, order).json()["score"] == pytest.approx(expected, abs=1e-12)
+
+
+def test_t_tru_037_an_order_far_outside_the_training_range_scores_no_higher_than_the_largest_leaf(api: Any, fixture_model_dir: Path) -> None:
+    """The contract example of an extreme order (total 9,900,000, ten items) no longer scores about 1.0 (D-90 item 6, D-93)."""
+    document = json.loads((fixture_model_dir / "fraud.json").read_text(encoding="utf-8"))
+    largest = max(node["probability"] for node in document["nodes"] if "probability" in node)
+    extreme = {"order_total_cents": 9900000, "item_count": 10, "max_quantity": 10, "account_age_days": 0, "orders_last_24h": 6, "hour_utc": 3, "country_changed": 1}
+    for order in (extreme, {**extreme, "order_total_cents": 100000000, "orders_last_24h": 1000}):
+        data = post(api, order).json()
+        OrderScoreResponse.model_validate(data)
+        assert data["score"] <= largest
