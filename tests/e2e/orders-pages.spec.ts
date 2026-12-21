@@ -21,7 +21,10 @@ test.describe("cart, checkout and orders (F-WEB-13..F-WEB-16)", () => {
     await signUp(page, "Cleo Checkout");
     await addMugToCart(page);
     await page.getByRole("link", { name: /^Cart, 1 item/ }).click();
-    await expect(page.getByText("Stoneware Mug")).toBeAttached();
+    // The product page also shows "Stoneware Mug" (breadcrumb, h1, status region), so wait for the cart page first, then look in its table.
+    await expect(page).toHaveURL(/\/cart$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Your cart" })).toBeAttached();
+    await expect(page.getByRole("table", { name: "Items in your cart" }).getByRole("link", { name: "Stoneware Mug" })).toBeAttached();
     await page.getByRole("link", { name: "Checkout" }).click();
     await expect(page.getByText("Demo payment, no card needed")).toBeAttached();
     await page.getByLabel(/^Full name/).fill("Cleo Checkout");

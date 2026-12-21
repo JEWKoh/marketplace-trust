@@ -86,3 +86,14 @@ describe("every page load of the e2e specs goes through the helper (D-98)", () =
     expect(body).toMatch(/paceMs/);
   });
 });
+
+describe("T-WEB-034 waits for the cart page before it asserts on it (D-98)", () => {
+  it("T-WEB-034 checks the cart URL and looks in the cart table, not for text that the product page also shows", () => {
+    const body = readRepoFile("tests/e2e/orders-pages.spec.ts");
+    const start = body.indexOf("T-WEB-034");
+    const block = body.slice(start, body.indexOf("T-WEB-036"));
+    expect(block).toMatch(/toHaveURL\(\/\\\/cart\$\/\)/);
+    expect(block).toMatch(/getByRole\("table", \{ name: "Items in your cart" \}\)\.getByRole\("link", \{ name: "Stoneware Mug" \}\)/);
+    expect(block).not.toMatch(/getByText\("Stoneware Mug"\)/);
+  });
+});
