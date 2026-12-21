@@ -778,3 +778,10 @@ Noticed, not changed: see the pull request description.
 Verified: all of it was run once in a copy of the repository with a real PostgreSQL 18.4, the seven services and Chrome (flows 38 passed, proof 17 passed, with the 65 s wait between them, on a fresh database). The result is not yet confirmed in GitHub Actions.
 Options: widen the tolerance (rejected); a `.first()` on the status text (rejected, it would hide a second match).
 Why: correctness first, then the smaller change.
+
+### D-103 Fix: short UI words and column headers do not wrap, only long text does (Part 9, after the e2e run on main), K-9.2.6
+
+Decided: (1) The proof screenshots showed four words broken in the middle: the header button "Search" ("Sear / ch"), the queue table headers ("Sour ce", "Priorit y"), the row header "Review" ("Revie / w") and the badge "Block" ("Bloc / k"). (2) Three CSS edits in `web/src/app/globals.css`: the header search field may shrink (`min-width: 0`) and its button keeps one line (`white-space: nowrap`); `.chip` gets `white-space: nowrap`; at 768 px and wider the `.listing-table` column headers and the row header get `white-space: nowrap`, so the text column takes the squeeze. Below 768 px the table is already stacked. (3) A CSS rule cannot be unit tested, so no unit test was added; no test was weakened, skipped or deleted, no limit changed.
+Verified: in a copy with the real stack and Chrome at 1280, 1024, 768 and 320 px (no sideways scroll, every header on one line), then flows 38 passed, proof 17 passed, web unit tests 384 passed on a fresh database. Not yet confirmed in GitHub Actions.
+Options: wider table columns or smaller font (rejected, they only move the break); `overflow-wrap: normal` on the whole table (rejected, long text could overflow).
+Why: correctness first, then the smaller change.
