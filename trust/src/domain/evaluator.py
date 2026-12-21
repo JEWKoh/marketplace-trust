@@ -49,3 +49,26 @@ class TextModel:
             return 1.0 / (1.0 + math.exp(-z))
         e = math.exp(z)
         return e / (1.0 + e)
+
+
+class FraudModel:
+    """Plain logistic regression on standardised numbers. It reproduces scikit-learn's probability (F-TRU-08)."""
+
+    def __init__(
+        self,
+        feature_names: Sequence[str],
+        mean: Sequence[float],
+        scale: Sequence[float],
+        coef: Sequence[float],
+        intercept: float,
+    ) -> None:
+        self.feature_names = tuple(feature_names)
+        self._terms = tuple(zip(self.feature_names, mean, scale, coef))
+        self._intercept = intercept
+
+    def probability(self, features: Mapping[str, float]) -> float:
+        z = self._intercept + sum(c * (features[name] - m) / s for name, m, s, c in self._terms)
+        if z >= 0:
+            return 1.0 / (1.0 + math.exp(-z))
+        e = math.exp(z)
+        return e / (1.0 + e)

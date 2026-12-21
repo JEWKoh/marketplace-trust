@@ -67,7 +67,7 @@ The README states: fraud metrics measure how well a model recovers rules that th
 
 ### 6.1 Documented generator rules (to be matched by the code and checked by a test, F-TRU-12)
 
-Output: 20,000 orders with seed 42, identical bytes for the same seed. Fraud rate 3 percent. Label noise 2 percent: after labelling, 2 percent of labels are flipped at random.
+Output: 20,000 orders with seed 42, identical bytes for the same seed. Fraud rate 3 percent. Label noise 2 percent: after labelling, 2 percent of all labels are flipped at random, half from fraud to genuine and half from genuine to fraud, so the fraud rate stays at 3 percent (D-89).
 
 Features and how they are drawn:
 
@@ -92,7 +92,7 @@ Fraud rule: the fraud probability is the logistic function of a score. The score
 | `hour_utc` from 0 to 5 | 0.9 |
 | `max_quantity` of 5 or more | 0.8 |
 
-Then each order is labelled fraud with that probability, and 2 percent of labels are flipped. These numbers are the documented rules. A change to the generator needs a change here in the same commit.
+Then each order is labelled fraud with that probability, and 2 percent of the labels are flipped as described above. These numbers are the documented rules. A change to the generator needs a change here in the same commit.
 
 ## 7. What the models do not show
 

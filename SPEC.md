@@ -443,8 +443,8 @@ Service: repo. Depends on: Part 7 pull request open.
 Service: trust. Depends on: 8.1.
 Covers: F-TRU-12, F-TRU-13
 
-- [ ] K-8.2.1 test (trust): Feature file and failing tests for the synthetic generator, the fraud model and the cost table.
-- [ ] K-8.2.2 feat (trust): Implement the synthetic generator, the fraud model and the cost table so that the tests pass.
+- [x] K-8.2.1 test (trust): Feature file and failing tests for the synthetic generator, the fraud model and the cost table.
+- [x] K-8.2.2 feat (trust): Implement the synthetic generator, the fraud model and the cost table so that the tests pass.
 
 #### Batch 8.3: Trust fraud scoring endpoint
 
