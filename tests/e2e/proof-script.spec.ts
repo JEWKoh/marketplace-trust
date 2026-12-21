@@ -11,7 +11,7 @@ import { addToCart, becomeSeller, checkout, createListing, proofShot, proofSteps
 test.describe.configure({ mode: "serial" });
 
 test.describe("T-TST-004 the proof script, 12 steps in order (NF-TST-04, NF-DOC-05)", () => {
-  test("the steps file has 12 steps in order", () => {
+  test("proof-steps.json has the 12 steps in order", () => {
     expect(proofSteps().map((s) => s.step)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   });
 

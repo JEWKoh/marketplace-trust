@@ -1,0 +1,62 @@
+[
+  {
+    "step": 1,
+    "name": "01-browse-home-category-search",
+    "what": "A visitor browses the home page and a category and searches with a filter"
+  },
+  {
+    "step": 2,
+    "name": "02-sign-in-seeded-buyer",
+    "what": "Sign in as the seeded buyer"
+  },
+  {
+    "step": 3,
+    "name": "03-cart-and-demo-checkout",
+    "what": "Add two products to the cart and check out with the demo payment"
+  },
+  {
+    "step": 4,
+    "name": "04-review-five-stars-negative-text",
+    "what": "Write a review with 5 stars and clearly negative text"
+  },
+  {
+    "step": 5,
+    "name": "05-review-published-low-priority-queue",
+    "what": "The review stays published and lands in the moderator queue at low priority"
+  },
+  {
+    "step": 6,
+    "name": "06-moderator-decisions-and-audit-log",
+    "what": "Sign in as the seeded moderator, decide two queue items and open the audit log"
+  },
+  {
+    "step": 7,
+    "name": "07-message-injection-guard",
+    "what": "Send a message that contains a prompt-injection sentence. It is held and queued by the injection guard"
+  },
+  {
+    "step": 8,
+    "name": "08-spam-listing-held",
+    "what": "A seller creates a listing with spam text. It is held and the buyer cannot see it"
+  },
+  {
+    "step": 9,
+    "name": "09-fraud-order-under-review-synthetic",
+    "what": "Place an order with features that the synthetic fraud model scores high. The buyer sees Under review. Caption: synthetic data"
+  },
+  {
+    "step": 10,
+    "name": "10-trust-stopped-listing-held",
+    "what": "Stop trust and create a listing. It stays held (fail safe, D-09)"
+  },
+  {
+    "step": 11,
+    "name": "11-internal-call-without-token-401",
+    "what": "Call an internal endpoint without a token. The answer is 401 E_SERVICE_AUTH (zero trust)"
+  },
+  {
+    "step": 12,
+    "name": "12-axe-all-pages-three-widths",
+    "what": "Run axe on every page of UIUX.md at 320, 768 and 1280 px and report violations"
+  }
+]

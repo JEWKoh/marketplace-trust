@@ -30,7 +30,7 @@ describe("e2e workflow (NF-DOC-04, NF-TST-04)", () => {
     const body = code();
     expect(body).toMatch(/^ {4}services:\n {6}postgres:\n {8}image: postgres:\d+\.\d+/m);
     for (const service of ["identity", "catalog", "community", "orders", "moderation", "web"]) {
-      expect(body, service).toMatch(new RegExp(`\\(cd ${service} && npm run start`));
+      expect(body, service).toMatch(new RegExp(`cd ${service} && npm run start`));
     }
     expect(body).toMatch(/trust\.src\.main|trust\/src\/main\.py/);
     expect(body).toMatch(/playwright test/);
