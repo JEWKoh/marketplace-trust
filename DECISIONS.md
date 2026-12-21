@@ -524,6 +524,11 @@ Decided: (1) Coverage was measured with `@vitest/coverage-v8` per package. Commu
 Options: add tests to raise the service number with the PG repositories (rejected, NF-TST-03); upgrade packages (forbidden, section 21).
 Why: records what was measured and what was not. Not verified: coverage of the PostgreSQL repositories, Playwright specs, pip-audit, python trust tests (pydantic missing).
 
+### D-82 Senior review of the Part 6 pull requests #16 and #17 (batch 7.1)
+Decided: (1) Reviewed community (service, routes, PostgreSQL repositories, migrations) and the web message and review routes against SPEC.md sections 5, 6 and 9, from the merge commits with `git diff`. Baseline before the fix: root `npm run typecheck` passes, community 151 tests pass, `database.test.ts` skipped (no PostgreSQL). (2) Required, fixed: `community/src/services/community-service.ts` `setMessageStatus` (about line 191): the repository `transition` clears `queued`, so a held message that moderation rejected became blocked and unqueued, and `resendDue` sent it to moderation again, which would reopen a decided item once the real queue exists. Now `markQueued` follows the decision, as reviews already do. Test T-COM-040 (commit before the fix). (3) Optional, not fixed: the findings already listed in PROGRESS.md (orders, catalog). Optional: `setMessageStatus` and `setReviewStatus` are near copies. Nit: none recorded. No Critical finding. (4) Not reviewed line by line: the web components and CSS of Part 6.
+Options: change `transition` in the repository to take the queued flag (rejected, larger change, more files); leave it (rejected, a decided item would come back to the queue).
+Why: security and correctness first, then the smaller change.
+
 ## 6. Carry-over rules table (D-29)
 
 Every rule in the earlier patterns block is listed. "N/A" means not applicable here, with the reason.

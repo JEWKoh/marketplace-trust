@@ -381,8 +381,8 @@ Done when:
 
 Service: repo. Depends on: Part 6 pull request open.
 
-- [ ] K-7.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 6 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
-- [ ] K-7.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+- [x] K-7.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 6 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [x] K-7.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
 
 #### Batch 7.2: Moderation service
 
