@@ -1,11 +1,11 @@
-# Scenarios for Part 6 batch 6.2, community messages. Source: .kiro/specs/part-6-community/design.md sections 3.2 and 4.1.
+# Scenarios for Part 6 batches 6.2 and 6.4, community messages and product reviews. Source: .kiro/specs/part-6-community/design.md sections 3.2 and 4.1.
 # Every scenario has exactly one F-ID or NF-ID tag and one T-ID tag (D-14, checked by scripts/check-docs.mjs rules).
 # The F-COM-01 to F-COM-03 and F-COM-10 scenarios come first. The reviews and sentiment scenarios (F-COM-04 to
-# F-COM-09, F-COM-11) are added in batch 6.4. T-SEC-006 is an API test here because Playwright cannot run in the
+# F-COM-09, F-COM-11) were added in batch 6.4. T-SEC-006 is an API test here because Playwright cannot run in the
 # sandbox (DECISIONS.md D-54). T-COM-009 to T-COM-013 run on the fakes. The PostgreSQL-only tests are in
 # community/tests/integration/database.test.ts and run in GitHub Actions only.
 
-Feature: Community service, messages, inbox and internal status
+Feature: Community service, messages, inbox, reviews, sentiment and internal status
 
   @F-COM-01 @T-COM-001
   Scenario: Buyer sends a message
@@ -96,6 +96,126 @@ Feature: Community service, messages, inbox and internal status
     Given a held message
     When the web token tries to set published
     Then status is 403 E_FORBIDDEN
+
+  @F-COM-04 @T-COM-014
+  Scenario: Eligible buyer reviews
+    Given a buyer with a confirmed order
+    When the buyer posts 4 stars and text
+    Then status is 201 with a status
+
+  @F-COM-04 @T-COM-015
+  Scenario: No order no review
+    Given a buyer without an order
+    When the buyer posts a review
+    Then status is 403 E_FORBIDDEN
+
+  @F-COM-04 @T-COM-016
+  Scenario: One review per listing
+    Given a buyer who already reviewed
+    When the buyer posts again
+    Then status is 409 E_CONFLICT
+
+  @F-COM-04 @T-COM-017
+  Scenario: Orders unavailable refuses
+    Given an orders service that is down
+    When a review is posted
+    Then status is 503 E_UPSTREAM and nothing is saved
+
+  @F-COM-05 @T-COM-018
+  Scenario: Only published reviews
+    Given one published and one held review
+    When a visitor lists reviews
+    Then only the published one is returned
+
+  @F-COM-05 @T-COM-019
+  Scenario: Negative label stays visible
+    Given a published review labelled negative
+    When a visitor lists reviews
+    Then the review is returned with label negative
+
+  @F-COM-06 @T-COM-020
+  Scenario: Summary numbers
+    Given 6 published reviews with 5 positive and 1 negative
+    When a visitor asks for the summary
+    Then count is 6 and positive share is 5 of 6
+
+  @F-COM-06 @T-COM-021
+  Scenario: Few reviews note
+    Given 3 published reviews
+    When a visitor asks for the summary
+    Then fewReviews is true
+
+  @F-COM-06 @T-COM-022
+  Scenario: Empty summary
+    Given no reviews
+    When a visitor asks for the summary
+    Then counts are 0 and the share is absent
+
+  @F-COM-07 @T-COM-023
+  Scenario: Seller summary
+    Given reviews on two listings of one seller
+    When a visitor asks for the seller summary
+    Then the counts cover both listings
+
+  @F-COM-07 @T-COM-024
+  Scenario: Trend has 8 weeks
+    Given reviews in 3 of the last 8 weeks
+    When the seller asks for the trend
+    Then 8 entries are returned and empty weeks have count 0
+
+  @F-COM-07 @T-COM-025
+  Scenario: Trend is private
+    Given a signed-in buyer
+    When the buyer asks for a seller's trend
+    Then status is 403 E_FORBIDDEN
+
+  @F-COM-08 @T-COM-026
+  Scenario: Disagreement queues at low priority
+    Given a fake trust that returns allow with disagreement
+    When a review is posted
+    Then the review is published and a low-priority item was sent
+
+  @F-COM-08 @T-COM-027
+  Scenario: Rejection blocks the review
+    Given a published review with a low-priority item
+    When moderation sets blocked
+    Then the review disappears from the list
+
+  @F-COM-09 @T-COM-028
+  Scenario: Flag holds a review
+    Given a fake trust that flags
+    When a review is posted
+    Then status is held and one queue item was sent
+
+  @F-COM-09 @T-COM-029
+  Scenario: Trust down holds a review
+    Given a trust that refuses connections
+    When a review is posted
+    Then status is held and the list does not show it
+
+  @F-COM-09 @T-COM-030
+  Scenario: Slow trust holds a review
+    Given a trust that answers after 2500 ms
+    When a review is posted
+    Then status is held after 2000 ms
+
+  @F-COM-09 @T-COM-031
+  Scenario: Invalid trust body holds a review
+    Given a trust body that fails the schema
+    When a review is posted
+    Then status is held
+
+  @F-COM-11 @T-COM-034
+  Scenario: Seed creates 8 reviews
+    Given seeded sellers, buyers, listings and orders
+    When the seed runs
+    Then 8 reviews exist and one has a low-priority queue item
+
+  @F-COM-11 @T-COM-035
+  Scenario: Seed twice
+    Given the seed has run
+    When it runs again
+    Then the count is still 8
 
   @NF-SEC-01 @T-SEC-001
   Scenario: Unknown field is rejected
