@@ -1,6 +1,6 @@
-"""Plain TF-IDF and logistic regression evaluation that reproduces scikit-learn's probability (F-TRU-08).
+"""Plain evaluation that reproduces scikit-learn's probability (F-TRU-08): TF-IDF with logistic regression for text, a decision tree for fraud.
 
-It follows TfidfVectorizer: lower case, token pattern, word pairs, optional sublinear term frequency, idf, L2 norm.
+The text model follows TfidfVectorizer: lower case, token pattern, word pairs, optional sublinear term frequency, idf, L2 norm.
 """
 import math
 import re
@@ -51,24 +51,25 @@ class TextModel:
         return e / (1.0 + e)
 
 
-class FraudModel:
-    """Plain logistic regression on standardised numbers. It reproduces scikit-learn's probability (F-TRU-08)."""
+class FraudTree:
+    """A decision tree on the seven order features. The score is the value of the leaf an order reaches (D-93).
 
-    def __init__(
-        self,
-        feature_names: Sequence[str],
-        mean: Sequence[float],
-        scale: Sequence[float],
-        coef: Sequence[float],
-        intercept: float,
-    ) -> None:
+    It reproduces scikit-learn's `predict_proba` of a fitted DecisionTreeClassifier (F-TRU-08): an order goes to the
+    left child when the value of the node's feature is at or below the node's threshold, else to the right child.
+    `nodes` come from a checked file: a list of `{feature, threshold, left, right}` inner nodes and `{probability}` leaves.
+    The tree is walked from nodes[0]. Because every value comes from a leaf, a score never leaves the range of the leaf values.
+    """
+
+    def __init__(self, feature_names: Sequence[str], nodes: Sequence[Mapping[str, float]]) -> None:
         self.feature_names = tuple(feature_names)
-        self._terms = tuple(zip(self.feature_names, mean, scale, coef))
-        self._intercept = intercept
+        self._nodes = tuple(nodes)
 
     def probability(self, features: Mapping[str, float]) -> float:
-        z = self._intercept + sum(c * (features[name] - m) / s for name, m, s, c in self._terms)
-        if z >= 0:
-            return 1.0 / (1.0 + math.exp(-z))
-        e = math.exp(z)
-        return e / (1.0 + e)
+        index = 0
+        for _ in range(len(self._nodes)):  # a checked tree reaches a leaf in at most its depth, so this bound is never hit
+            node = self._nodes[index]
+            if "probability" in node:
+                return float(node["probability"])
+            value = features[self.feature_names[int(node["feature"])]]
+            index = int(node["left"] if value <= node["threshold"] else node["right"])
+        raise ValueError("the tree has no leaf on this path")
