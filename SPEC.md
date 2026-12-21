@@ -406,22 +406,22 @@ Service: web. Depends on: 7.2.
 Covers: F-WEB-10, NF-ZT-11, NF-ST-04
 
 - [x] K-7.4.1 test (web): Feature file and failing tests for the moderator queue page, decisions and audit view.
-- [x] K-7.4.2 feat (web): Implement the moderator queue page, decisions and audit view so that the tests pass.
+- [ ] K-7.4.2 feat (web): Implement the moderator queue page, decisions and audit view so that the tests pass.
 
 #### Batch 7.5: Part 7 coverage and scan report
 
 Service: repo. Depends on: the other batches of Part 7.
 Covers: NF-TST-03
 
-- [ ] K-7.5.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
-- [ ] K-7.5.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [x] K-7.5.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [x] K-7.5.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
 - [ ] K-7.5.3 chore (repo): Open the Part 7 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 7 done-when list except the User check lines.
 
 Done when:
 
-- [ ] A moderator can work the queue, approve one item and reject another, and the audit log shows both.
-- [ ] Held listings, messages and reviews from the earlier Parts reach the real queue and a decision changes their status.
-- [ ] With moderation stopped, new items stay held and are resent every 60 seconds.
+- [x] A moderator can work the queue, approve one item and reject another, and the audit log shows both.
+- [x] Held listings, messages and reviews from the earlier Parts reach the real queue and a decision changes their status.
+- [x] With moderation stopped, new items stay held and are resent every 60 seconds.
 - [ ] User check: sign in as the seeded moderator and decide an item.
 - [ ] User check: stop moderation and read the held status words.
 

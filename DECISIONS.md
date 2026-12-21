@@ -549,6 +549,11 @@ Decided: (1) Pages `/moderation` and `/moderation/audit`, feature folder `web/sr
 Options: refetch the queue after each decision through a GET route (rejected, a larger surface for no requirement); a table-less card layout (rejected, the table keeps the pattern of the inbox).
 Why: smaller change and security first.
 
+### D-87 Part 7 coverage and scan report (batch 7.5)
+Decided: (1) Coverage was measured with `@vitest/coverage-v8` per package. Moderation (unit, api and integration with fakes, 82 tests; `database.test.ts` excluded, no PostgreSQL): domain 100 percent lines, routes (API handlers) 100 percent lines (96.5 statements), service 100 percent lines (97.2 statements). Targets 90 and 80 are met. Not covered here: `pg-queue-repository.ts`, `main.ts`, `migrate.ts`, which run only in GitHub Actions. Web: whole package 95.8 percent lines; moderation components 90.9 to 100 percent lines (target 70). Untested behaviour in web: the "No decisions yet" state and the page links of the audit view, and the "sign-in not available" wording of the notices. (2) `npm audit --json` found 0 vulnerabilities in the root, web, identity, catalog, community, orders and moderation packages. `pip-audit` is not installed here and was not run. No package was upgraded. The licence audit passed for all seven packages. (3) What ran only in GitHub Actions: `moderation/tests/integration/database.test.ts` (including T-MOD-012, the real role that cannot UPDATE or DELETE the audit log) and the PostgreSQL store suite, the other `database.test.ts` files, `tests/e2e/moderation-pages.spec.ts` (T-WEB-023, T-WEB-025), and `ci.yml` on these commits. Not run here: `python -m pytest trust/tests`. (4) K-7.4.2 stays unticked because two of its tests (T-WEB-023, T-WEB-025) are Playwright specs that ran nowhere yet, as K-6.3.2 and K-6.5.2 in Part 6. K-7.5.3 stays unticked until the pull request is opened. All `User check:` lines are unticked.
+Options: add tests for the audit empty state only to raise a number (rejected, NF-TST-03).
+Why: it records what was measured and what was not.
+
 ## 6. Carry-over rules table (D-29)
 
 Every rule in the earlier patterns block is listed. "N/A" means not applicable here, with the reason.
