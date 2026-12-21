@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { followsVisually, type FocusBox } from "./reading-order.js";
 
 const widths = [320, 768, 1280] as const;
 const uuid = "6f1c6d62-9d56-4d4b-8d3e-1f2f6e2a9b11";
@@ -43,26 +44,27 @@ test.describe("web shell in a real browser (F-WEB-01, NF-A11Y-02, NF-A11Y-04)", 
     expect(titleLinks.length).toBeGreaterThan(0);
     const expected = ["Skip to main content", "Marketplace Trust", "Search the shop", "Search", "Cart, 0 items", "Sign in", ...categoryLinks.map((name) => name.trim()), ...titleLinks.map((name) => name.trim()), "About this demo", "Limitations", "Data attribution"];
     const seen: string[] = [];
-    const boxes: Array<[number, number]> = [];
+    const boxes: FocusBox[] = [];
     for (let step = 0; step < expected.length; step += 1) {
       await page.keyboard.press("Tab");
       seen.push(await focusedName(page));
       const ring = await page.evaluate(() => {
         const style = getComputedStyle(document.activeElement as Element);
         const box = (document.activeElement as Element).getBoundingClientRect();
-        return { width: style.outlineWidth, style: style.outlineStyle, offset: style.outlineOffset, top: Math.round(box.top), left: Math.round(box.left) };
+        return { width: style.outlineWidth, style: style.outlineStyle, offset: style.outlineOffset, top: box.top, height: box.height, left: box.left };
       });
       expect(ring.style, seen.at(-1)).not.toBe("none");
       expect(ring.width, seen.at(-1)).toBe("3px");
       expect(ring.offset, seen.at(-1)).toBe("2px");
-      boxes.push([ring.top, ring.left]);
+      boxes.push({ top: ring.top, height: ring.height, left: ring.left });
     }
     expect(seen).toEqual(expected);
     // Reading order: a stop is never above the previous one by more than a row, and never left of it on the same row going back.
+    // Rows are told apart by the vertical centres of the boxes, because the header row centres controls of different heights (D-98).
     for (let i = 1; i < boxes.length; i += 1) {
-      const [top, left] = boxes[i] as [number, number];
-      const [prevTop, prevLeft] = boxes[i - 1] as [number, number];
-      expect(top > prevTop - 4 && (top > prevTop + 4 || left >= prevLeft), `${expected[i]} follows ${expected[i - 1]} visually`).toBe(true);
+      const prev = boxes[i - 1] as FocusBox;
+      const next = boxes[i] as FocusBox;
+      expect(followsVisually(prev, next), `${expected[i]} follows ${expected[i - 1]} visually: ${JSON.stringify({ prev, next })}`).toBe(true);
     }
   });
 
