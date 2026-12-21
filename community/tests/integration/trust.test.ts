@@ -223,8 +223,10 @@ describe("messages scored by trust (F-COM-03)", () => {
     const warnings: string[] = [];
     const service = new CommunityService({
       messages: t.messages,
+      reviews: t.reviews,
       identity: t.identity,
       catalog: t.catalog,
+      orders: t.orders,
       scorer: scorerOf(fakeTrust(flag).fetchImpl),
       moderation: t.moderation,
       now: () => new Date(t.clock.now),

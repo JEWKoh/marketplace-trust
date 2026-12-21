@@ -4,12 +4,22 @@ import type {
   ClientResult,
   CallContext,
   CreateListingInput,
+  CreateReviewInput,
+  Message,
+  MessagePage,
+  SendMessageInput,
+  ThreadPage,
   ListingDetail,
   ListingPage,
   MarketplaceClient,
   Order,
   OrderPage,
   OwnListingPage,
+  Review,
+  ReviewEligibility,
+  ReviewPage,
+  ReviewSummary,
+  SentimentTrend,
   PlaceOrderInput,
   SellerOrderPage,
   Pictures,
@@ -23,11 +33,20 @@ type FakeOptions = {
   unavailable?: readonly ServiceName[] | "all";
   /** The listings the fake catalog starts with. The default is the 12 seeded ones. */
   listings?: readonly FakeListing[];
+  /** The status that the fake gives every new message. Community decides it through trust in the real system. */
+  messageStatus?: Message["status"];
+  /** Reviews that exist at the start. The buyer id is the fake's private owner of the review and never leaves it. */
+  reviews?: readonly (Review & { buyerId: string })[];
+  /** The status that the fake gives every new review. */
+  reviewStatus?: Review["status"];
 };
 
 const pageSize = 12;
 const orderPageSize = 20;
 const homeSize = 8;
+const messagePageSize = 20;
+const reviewPageSize = 10;
+const weekMs = 7 * 24 * 60 * 60 * 1000;
 
 const refuse = (code: "E_NOT_FOUND" | "E_FORBIDDEN" | "E_UNAUTHENTICATED", message: string): ClientResult<never> => ({ kind: "error", error: { code, message } });
 const notFound = (): ClientResult<never> => refuse("E_NOT_FOUND", "We could not find that.");
@@ -50,10 +69,17 @@ export class FakeMarketplaceClient implements MarketplaceClient {
   private readonly unavailable: readonly ServiceName[] | "all";
   private listings: FakeListing[];
   private orders: (Order & { buyerId: string })[] = [];
+  private messages: Message[] = [];
+  private readonly messageStatus: Message["status"];
+  private reviews: (Review & { buyerId: string })[];
+  private readonly reviewStatus: Review["status"];
 
   constructor(options: FakeOptions = {}) {
     this.unavailable = options.unavailable ?? [];
     this.listings = [...(options.listings ?? fakeListings)];
+    this.messageStatus = options.messageStatus ?? "published";
+    this.reviews = [...(options.reviews ?? [])];
+    this.reviewStatus = options.reviewStatus ?? "published";
   }
 
   private down(service: ServiceName): boolean {
@@ -227,6 +253,175 @@ export class FakeMarketplaceClient implements MarketplaceClient {
           createdAt: order.createdAt,
         }));
       return { kind: "ok", data: { items: mine.slice((page - 1) * orderPageSize, page * orderPageSize), page, pageSize: orderPageSize, total: mine.length } };
+    });
+  }
+
+  private messageCall<T>(name: string, answer: () => ClientResult<T>): Promise<ClientResult<T>> {
+    this.calls.push(name);
+    return Promise.resolve(this.down("community") ? { kind: "unavailable" } : answer());
+  }
+
+  /** The messages that a user may see: only the participants of a thread, the other side's messages only when published (NF-FS-01). */
+  private visibleTo(user: string): Message[] {
+    return this.messages.filter((message) => {
+      const sellerId = this.listings.find((listing) => listing.id === message.listingId)?.sellerId;
+      const participant = message.buyerId === user || sellerId === user;
+      return participant && (message.senderId === user || message.status === "published");
+    });
+  }
+
+  sendMessage(cookie: string, input: SendMessageInput, _context?: CallContext): Promise<ClientResult<Message>> {
+    return this.messageCall("sendMessage", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      const listing = this.listings.find((candidate) => candidate.id === input.listingId && candidate.status === "published" && !candidate.archived);
+      if (listing === undefined) return notFound();
+      let buyerId = user;
+      if (listing.sellerId === user) {
+        const known = input.buyerId !== undefined && this.messages.some((m) => m.listingId === listing.id && m.buyerId === input.buyerId && m.status === "published");
+        if (input.buyerId === undefined || !known) return refuse("E_FORBIDDEN", "You are not allowed to do this.");
+        buyerId = input.buyerId;
+      } else if (input.buyerId !== undefined && input.buyerId !== user) {
+        return refuse("E_FORBIDDEN", "You are not allowed to do this.");
+      }
+      const message: Message = {
+        id: crypto.randomUUID(),
+        listingId: listing.id,
+        buyerId,
+        senderId: user,
+        body: input.body,
+        status: this.messageStatus,
+        createdAt: new Date(Date.UTC(2026, 0, 1) + this.messages.length * 1000).toISOString(),
+      };
+      this.messages.push(message);
+      return { kind: "ok", data: message };
+    });
+  }
+
+  getInbox(cookie: string, page = 1): Promise<ClientResult<ThreadPage>> {
+    return this.messageCall("getInbox", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      const last = new Map<string, Message>();
+      for (const message of this.visibleTo(user)) last.set(`${message.listingId}/${message.buyerId}`, message);
+      const threads = [...last.values()]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map((lastMessage) => ({
+          listingId: lastMessage.listingId,
+          buyerId: lastMessage.buyerId,
+          sellerId: this.listings.find((listing) => listing.id === lastMessage.listingId)?.sellerId ?? "",
+          lastMessage,
+        }));
+      return { kind: "ok", data: { items: threads.slice((page - 1) * messagePageSize, page * messagePageSize), page, pageSize: messagePageSize, total: threads.length } };
+    });
+  }
+
+  getThread(cookie: string, listingId: string, buyerId: string, page = 1): Promise<ClientResult<MessagePage>> {
+    return this.messageCall("getThread", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      const shown = this.visibleTo(user).filter((message) => message.listingId === listingId && message.buyerId === buyerId);
+      if (shown.length === 0) return notFound();
+      return { kind: "ok", data: { items: shown.slice((page - 1) * messagePageSize, page * messagePageSize), page, pageSize: messagePageSize, total: shown.length } };
+    });
+  }
+
+  private reviewCall<T>(name: string, answer: () => ClientResult<T>): Promise<ClientResult<T>> {
+    this.calls.push(name);
+    return Promise.resolve(this.down("community") ? { kind: "unavailable" } : answer());
+  }
+
+  private publishedReviews(scope: (review: Review) => boolean): (Review & { buyerId: string })[] {
+    return this.reviews.filter((review) => review.status === "published" && scope(review)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  private summaryOf(rows: readonly Review[]): ReviewSummary {
+    const count = rows.length;
+    const labelled = (label: string): number => rows.filter((row) => row.sentimentLabel === label).length;
+    const positive = labelled("positive");
+    return {
+      count,
+      ...(count === 0 ? {} : { averageStars: Math.round((rows.reduce((sum, row) => sum + row.stars, 0) / count) * 10) / 10 }),
+      positive,
+      mixed: labelled("mixed"),
+      negative: labelled("negative"),
+      ...(count === 0 ? {} : { positiveShare: positive / count }),
+      fewReviews: count < 5,
+    };
+  }
+
+  private sellerOf(listingId: string): string | undefined {
+    return this.listings.find((listing) => listing.id === listingId)?.sellerId;
+  }
+
+  getListingReviews(listingId: string, page = 1): Promise<ClientResult<ReviewPage>> {
+    return this.reviewCall("getListingReviews", () => {
+      const rows = this.publishedReviews((review) => review.listingId === listingId).map(({ buyerId: _buyerId, ...review }) => review);
+      return { kind: "ok", data: { items: rows.slice((page - 1) * reviewPageSize, page * reviewPageSize), page, pageSize: reviewPageSize, total: rows.length } };
+    });
+  }
+
+  getListingReviewSummary(listingId: string): Promise<ClientResult<ReviewSummary>> {
+    return this.reviewCall("getListingReviewSummary", () => ({ kind: "ok", data: this.summaryOf(this.publishedReviews((review) => review.listingId === listingId)) }));
+  }
+
+  getSellerReviewSummary(sellerId: string): Promise<ClientResult<ReviewSummary>> {
+    return this.reviewCall("getSellerReviewSummary", () => ({ kind: "ok", data: this.summaryOf(this.publishedReviews((review) => this.sellerOf(review.listingId) === sellerId)) }));
+  }
+
+  private eligibilityOf(user: string, listingId: string): ReviewEligibility {
+    if (!this.orders.some((order) => order.buyerId === user && order.lines.some((line) => line.listingId === listingId))) return { eligible: false, reason: "no_order" };
+    if (this.reviews.some((review) => review.listingId === listingId && review.buyerId === user)) return { eligible: false, reason: "already_reviewed" };
+    return { eligible: true, reason: "ok" };
+  }
+
+  getReviewEligibility(cookie: string, listingId: string): Promise<ClientResult<ReviewEligibility>> {
+    return this.reviewCall("getReviewEligibility", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      return { kind: "ok", data: this.eligibilityOf(user, listingId) };
+    });
+  }
+
+  createReview(cookie: string, input: CreateReviewInput, _context?: CallContext): Promise<ClientResult<Review>> {
+    return this.reviewCall("createReview", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      const eligibility = this.eligibilityOf(user, input.listingId);
+      if (eligibility.reason === "already_reviewed") return { kind: "error", error: { code: "E_CONFLICT", message: "You have already reviewed this item." } };
+      if (!eligibility.eligible) return refuse("E_FORBIDDEN", "You are not allowed to do this.");
+      const review: Review & { buyerId: string } = {
+        id: crypto.randomUUID(),
+        listingId: input.listingId,
+        buyerId: user,
+        authorName: "Fake Buyer",
+        stars: input.stars,
+        body: input.body,
+        sentimentLabel: this.reviewStatus === "published" ? (input.stars >= 4 ? "positive" : input.stars === 3 ? "mixed" : "negative") : null,
+        status: this.reviewStatus,
+        createdAt: new Date().toISOString(),
+      };
+      this.reviews.push(review);
+      const { buyerId: _buyerId, ...shown } = review;
+      return { kind: "ok", data: shown };
+    });
+  }
+
+  getSentimentTrend(cookie: string, sellerId: string): Promise<ClientResult<SentimentTrend>> {
+    return this.reviewCall("getSentimentTrend", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      if (user !== sellerId) return refuse("E_FORBIDDEN", "You are not allowed to do this.");
+      const now = new Date();
+      const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - ((now.getUTCDay() + 6) % 7) * 24 * 60 * 60 * 1000;
+      const mine = this.publishedReviews((review) => this.sellerOf(review.listingId) === sellerId);
+      const weeks = Array.from({ length: 8 }, (_, index) => {
+        const start = monday - (7 - index) * weekMs;
+        const inWeek = mine.filter((review) => Date.parse(review.createdAt) >= start && Date.parse(review.createdAt) < start + weekMs);
+        const positive = inWeek.filter((review) => review.sentimentLabel === "positive").length;
+        return { weekStart: new Date(start).toISOString().slice(0, 10), count: inWeek.length, ...(inWeek.length === 0 ? {} : { positiveShare: positive / inWeek.length }) };
+      });
+      return { kind: "ok", data: { weeks } };
     });
   }
 

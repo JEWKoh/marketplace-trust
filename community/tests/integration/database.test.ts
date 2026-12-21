@@ -6,7 +6,9 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runMigrations } from "../../src/migrate.js";
 import { PgMessageRepository } from "../../src/repositories/pg-message-repository.js";
+import { PgReviewRepository } from "../../src/repositories/pg-review-repository.js";
 import { messageStoreSuite } from "../helpers/message-store-suite.js";
+import { reviewStoreSuite } from "../helpers/review-store-suite.js";
 import { assembleApp } from "../helpers/test-app.js";
 
 // Needs a PostgreSQL server. CI provides one (a service container).
@@ -121,6 +123,34 @@ describe("migration runner (NF-DAT-03)", () => {
       await client.end();
     }
   });
+
+  it("T-DAT-005: [community] the community migration creates product_reviews with its checks and one review per buyer and listing", async () => {
+    const schema = await migratedSchema();
+    const client = await adminClient();
+    try {
+      const tables = await client.query<{ table_name: string }>("SELECT table_name FROM information_schema.tables WHERE table_schema = $1 AND table_name <> 'schema_migrations' ORDER BY table_name", [schema]);
+      expect(tables.rows.map((r) => r.table_name)).toContain("product_reviews");
+      const insert = (overrides: { id?: string; buyer?: string; stars?: number; body?: string; status?: string; label?: string | null; p?: number | null } = {}): Promise<unknown> =>
+        client.query(
+          `INSERT INTO "${schema}".product_reviews (id, listing_id, seller_id, buyer_id, author_name, stars, body, sentiment_label, p_positive, status)
+           VALUES ($1, '7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e', 's', $2, 'Bea', $3, $4, $5, $6, $7)`,
+          [overrides.id ?? "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e", overrides.buyer ?? "b", overrides.stars ?? 4, overrides.body ?? "Fine", overrides.label ?? null, overrides.p ?? null, overrides.status ?? "pending"],
+        );
+      await expect(insert({ stars: 0 })).rejects.toThrow();
+      await expect(insert({ stars: 6 })).rejects.toThrow();
+      await expect(insert({ body: "" })).rejects.toThrow();
+      await expect(insert({ body: "a".repeat(1001) })).rejects.toThrow();
+      await expect(insert({ status: "confirmed" })).rejects.toThrow();
+      await expect(insert({ label: "neutral" })).rejects.toThrow();
+      await expect(insert({ p: 1.5 })).rejects.toThrow();
+      await expect(insert({ buyer: "" })).rejects.toThrow();
+      await expect(insert({ stars: 5, body: "a".repeat(1000), label: "positive", p: 0.9, status: "published" })).resolves.toBeDefined();
+      await expect(insert({ id: "4f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e" })).rejects.toThrow(/unique|duplicate/i);
+      await expect(insert({ id: "4f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e", buyer: "other" })).resolves.toBeDefined();
+    } finally {
+      await client.end();
+    }
+  });
 });
 
 let pool: pg.Pool | undefined;
@@ -130,4 +160,12 @@ messageStoreSuite("PostgreSQL", async () => {
   pool = new pg.Pool({ connectionString: adminUrl, options: `-c search_path=${schema}` });
   const messages = new PgMessageRepository(pool);
   return { harness: assembleApp(messages), messages, close: async () => pool?.end() };
+});
+
+let reviewPool: pg.Pool | undefined;
+
+reviewStoreSuite("PostgreSQL", async () => {
+  const schema = await migratedSchema();
+  reviewPool = new pg.Pool({ connectionString: adminUrl, options: `-c search_path=${schema}` });
+  return { reviews: new PgReviewRepository(reviewPool), close: async () => reviewPool?.end() };
 });

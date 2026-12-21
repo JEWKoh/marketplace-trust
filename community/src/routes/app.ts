@@ -1,17 +1,19 @@
 import { randomUUID } from "node:crypto";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
-import type { ZodType } from "zod";
+import { z, type ZodType } from "zod";
 import type { Caller } from "../config/env.js";
 import { AppError, errorStatus, safeMessages, type ErrorCode } from "../domain/errors.js";
 import { formatLogLine } from "../domain/log.js";
 import type { Role, SessionUser } from "../domain/ports.js";
 import { RateLimiter, type LimitResult } from "../domain/rate-limiter.js";
-import { idParam, pageQuery, sendMessageRequest, statusRequest, threadParams } from "../domain/schemas.js";
+import { createReviewRequest, idParam, pageQuery, sellerParam, sendMessageRequest, statusRequest, threadParams } from "../domain/schemas.js";
 import type { CommunityService } from "../services/community-service.js";
 import { clientIpOf } from "./client-ip.js";
 import { authenticate } from "./service-auth.js";
 
 const bodyLimitBytes = 16384;
+/** Endpoints without a query take none. An unknown parameter is E_VALIDATION (NF-SEC-01). */
+const emptyQuery = z.strictObject({});
 const cookieCap = 4096;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -179,6 +181,77 @@ export function createApp(deps: AppDeps): Express {
       },
     },
     {
+      method: "post",
+      path: "/v1/reviews",
+      callers: ["web"],
+      userEndpoint: true,
+      session: true,
+      handle: async ({ req, res, session }) => {
+        const input = validate(createReviewRequest, readJson(req));
+        res.status(201).json(await service.createReview(required(session), input));
+      },
+    },
+    {
+      method: "get",
+      path: "/v1/listings/:id/review-eligibility",
+      callers: ["web"],
+      userEndpoint: true,
+      session: true,
+      handle: async ({ req, res, session }) => {
+        const id = validate(idParam, req.params["id"]);
+        validate(emptyQuery, queryOf(req));
+        res.status(200).json(await service.eligibility(required(session), id));
+      },
+    },
+    {
+      method: "get",
+      path: "/v1/listings/:id/reviews",
+      callers: ["web"],
+      userEndpoint: true,
+      session: false,
+      handle: async ({ req, res }) => {
+        const id = validate(idParam, req.params["id"]);
+        const query = validate(pageQuery, queryOf(req));
+        res.status(200).json(await service.listReviews(id, query.page ?? 1));
+      },
+    },
+    {
+      method: "get",
+      path: "/v1/listings/:id/review-summary",
+      callers: ["web"],
+      userEndpoint: true,
+      session: false,
+      handle: async ({ req, res }) => {
+        const id = validate(idParam, req.params["id"]);
+        validate(emptyQuery, queryOf(req));
+        res.status(200).json(await service.summaryOfListing(id));
+      },
+    },
+    {
+      method: "get",
+      path: "/v1/sellers/:id/review-summary",
+      callers: ["web"],
+      userEndpoint: true,
+      session: false,
+      handle: async ({ req, res }) => {
+        const id = validate(sellerParam, req.params["id"]);
+        validate(emptyQuery, queryOf(req));
+        res.status(200).json(await service.summaryOfSeller(id));
+      },
+    },
+    {
+      method: "get",
+      path: "/v1/sellers/:id/sentiment-trend",
+      callers: ["web"],
+      userEndpoint: true,
+      session: true,
+      handle: async ({ req, res, session }) => {
+        const id = validate(sellerParam, req.params["id"]);
+        validate(emptyQuery, queryOf(req));
+        res.status(200).json(await service.trend(required(session), id));
+      },
+    },
+    {
       method: "patch",
       path: "/internal/v1/messages/:id/status",
       callers: ["moderation"],
@@ -196,11 +269,10 @@ export function createApp(deps: AppDeps): Express {
       callers: ["moderation"],
       userEndpoint: false,
       session: false,
-      handle: async ({ req }) => {
-        validate(idParam, req.params["id"]);
-        validate(statusRequest, readJson(req));
-        // Reviews are added in batch 6.4. Until then no review exists.
-        throw new AppError("E_NOT_FOUND");
+      handle: async ({ req, res }) => {
+        const id = validate(idParam, req.params["id"]);
+        const change = validate(statusRequest, readJson(req));
+        res.status(200).json(await service.setReviewStatus(id, change.status));
       },
     },
   ];

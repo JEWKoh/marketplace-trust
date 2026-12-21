@@ -3,11 +3,15 @@ import type { Scorer } from "../../src/domain/ports.js";
 import type { MemoryMessageRepository } from "../helpers/memory-messages.js";
 import { buildTestApp, call, listingOf, replyAs, sendMessage, signedIn, threadPath, type BuildOptions } from "../helpers/test-app.js";
 import { messageStoreSuite } from "../helpers/message-store-suite.js";
+import { reviewStoreSuite } from "../helpers/review-store-suite.js";
+import { MemoryReviewRepository } from "../helpers/memory-reviews.js";
 
 messageStoreSuite("memory fake", async () => {
   const t = buildTestApp();
   return { harness: t, messages: t.store, close: async () => {} };
 });
+
+reviewStoreSuite("memory fake", async () => ({ reviews: new MemoryReviewRepository(), close: async () => {} }));
 
 describe("health (NF-OBS-02)", () => {
   it("T-OBS-004: [community] health answers 503 when the database does not answer", async () => {

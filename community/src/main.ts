@@ -6,8 +6,10 @@ import { runMigrations } from "./migrate.js";
 import { HttpCatalogClient } from "./repositories/http-catalog-client.js";
 import { HttpIdentityClient } from "./repositories/http-identity-client.js";
 import { HttpModerationClient } from "./repositories/http-moderation-client.js";
+import { HttpOrdersClient } from "./repositories/http-orders-client.js";
 import { HttpTrustScorer } from "./repositories/http-trust-scorer.js";
 import { PgMessageRepository } from "./repositories/pg-message-repository.js";
+import { PgReviewRepository } from "./repositories/pg-review-repository.js";
 import { createApp } from "./routes/app.js";
 import { listen } from "./server.js";
 import { CommunityService } from "./services/community-service.js";
@@ -48,8 +50,10 @@ export async function main(env: Env, io: Output): Promise<{ code: number; server
   const messages = new PgMessageRepository(pool);
   const service = new CommunityService({
     messages,
+    reviews: new PgReviewRepository(pool),
     identity: new HttpIdentityClient({ baseUrl: config.identityUrl, token: config.identityToken }),
     catalog: new HttpCatalogClient({ baseUrl: config.catalogUrl, token: config.catalogToken }),
+    orders: new HttpOrdersClient({ baseUrl: config.ordersUrl, token: config.ordersToken }),
     scorer: new HttpTrustScorer({ baseUrl: config.trustUrl, token: config.trustToken }),
     moderation: new HttpModerationClient({ baseUrl: config.moderationUrl, token: config.moderationToken }),
     now: () => new Date(),
@@ -63,8 +67,8 @@ export async function main(env: Env, io: Output): Promise<{ code: number; server
     now: () => Date.now(),
   });
   const server = await listen(app, { host: config.host, port: config.port });
-  // Held messages are scored again and sent to moderation every 60 seconds (F-COM-03, D-67).
-  const stopTimer = startQueueTimer(service, { onError: () => io.err("community: the resend of held messages failed") });
+  // Held messages and reviews are scored again and sent to moderation every 60 seconds (F-COM-03, F-COM-09, D-67).
+  const stopTimer = startQueueTimer(service, { onError: () => io.err("community: the resend of held messages and reviews failed") });
   server.once("close", () => {
     stopTimer();
     void pool.end();

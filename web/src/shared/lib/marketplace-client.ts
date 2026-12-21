@@ -9,6 +9,18 @@ import type { requestSchema as createRequest } from "../../../../contracts/catal
 import type { listingDetail, listingPage, ownListingPage, sortField } from "../../../../contracts/catalog/listing-fields";
 import type { requestSchema as updateRequest } from "../../../../contracts/catalog/listing-update.schema";
 import type { responseSchema as picturesSchema } from "../../../../contracts/catalog/pictures.schema";
+import type {
+  createReviewSchema,
+  messagePageSchema,
+  messageSchema,
+  reviewEligibilitySchema,
+  reviewPageSchema,
+  reviewSchema,
+  reviewSummarySchema,
+  sendMessageSchema,
+  sentimentTrendSchema,
+  threadPageSchema,
+} from "./community-fields";
 import type { ErrorCode } from "../../../../contracts/errors";
 import type { requestSchema as placeOrderRequest } from "../../../../contracts/orders/order-create.schema";
 import type { order, orderPage, sellerOrderPage } from "../../../../contracts/orders/order-fields";
@@ -81,5 +93,40 @@ export interface OrdersClient {
   getSellerOrders(cookie: string, page?: number): Promise<ClientResult<SellerOrderPage>>;
 }
 
+export type Message = z.infer<typeof messageSchema>;
+export type ThreadPage = z.infer<typeof threadPageSchema>;
+export type MessagePage = z.infer<typeof messagePageSchema>;
+export type SendMessageInput = z.infer<typeof sendMessageSchema>;
+
+/**
+ * The community use cases of web for messages (F-WEB-12). Every call needs the session cookie of the visitor.
+ * Community decides who may write and who sees what (NF-SEC-03), web only shows the answer.
+ */
+export interface CommunityClient {
+  sendMessage(cookie: string, input: SendMessageInput, context?: CallContext): Promise<ClientResult<Message>>;
+  getInbox(cookie: string, page?: number): Promise<ClientResult<ThreadPage>>;
+  getThread(cookie: string, listingId: string, buyerId: string, page?: number): Promise<ClientResult<MessagePage>>;
+}
+
+export type Review = z.infer<typeof reviewSchema>;
+export type ReviewPage = z.infer<typeof reviewPageSchema>;
+export type ReviewSummary = z.infer<typeof reviewSummarySchema>;
+export type ReviewEligibility = z.infer<typeof reviewEligibilitySchema>;
+export type SentimentTrend = z.infer<typeof sentimentTrendSchema>;
+export type CreateReviewInput = z.infer<typeof createReviewSchema>;
+
+/**
+ * The community use cases of web for reviews (F-WEB-17 to F-WEB-19). Reads of reviews and summaries need no session.
+ * Eligibility, creating and the trend need the session cookie. Community decides who may review and who sees the trend.
+ */
+export interface ReviewsClient {
+  getListingReviews(listingId: string, page?: number): Promise<ClientResult<ReviewPage>>;
+  getListingReviewSummary(listingId: string): Promise<ClientResult<ReviewSummary>>;
+  getSellerReviewSummary(sellerId: string): Promise<ClientResult<ReviewSummary>>;
+  getReviewEligibility(cookie: string, listingId: string): Promise<ClientResult<ReviewEligibility>>;
+  createReview(cookie: string, input: CreateReviewInput, context?: CallContext): Promise<ClientResult<Review>>;
+  getSentimentTrend(cookie: string, sellerId: string): Promise<ClientResult<SentimentTrend>>;
+}
+
 /** Feature interfaces are added here as their Parts are built. */
-export interface MarketplaceClient extends ServiceHealthClient, CatalogClient, OrdersClient {}
+export interface MarketplaceClient extends ServiceHealthClient, CatalogClient, OrdersClient, CommunityClient, ReviewsClient {}

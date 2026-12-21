@@ -3,21 +3,25 @@ import type { Express } from "express";
 import request from "supertest";
 import type { Test } from "supertest";
 import { callers, type Caller } from "../../src/config/env.js";
-import type { CatalogListing, MessageRepository, ModerationClient, Role, Scorer } from "../../src/domain/ports.js";
+import type { CatalogListing, MessageRepository, ModerationClient, ReviewRepository, Role, Scorer } from "../../src/domain/ports.js";
 import { createApp } from "../../src/routes/app.js";
 import { CommunityService } from "../../src/services/community-service.js";
 import { FakeCatalog } from "./fake-catalog.js";
 import { FakeIdentity } from "./fake-identity.js";
 import { FakeModeration } from "./fake-moderation.js";
+import { FakeOrders } from "./fake-orders.js";
 import { MemoryMessageRepository } from "./memory-messages.js";
+import { MemoryReviewRepository } from "./memory-reviews.js";
 
 export interface Harness {
   app: Express;
   tokens: Record<Caller, string>;
   logs: string[];
   messages: MessageRepository;
+  reviews: ReviewRepository;
   identity: FakeIdentity;
   catalog: FakeCatalog;
+  orders: FakeOrders;
   moderation: FakeModeration;
   service: CommunityService;
   clock: { now: number };
@@ -31,6 +35,7 @@ export interface ScorerInput {
 
 export interface TestApp extends Harness {
   store: MemoryMessageRepository;
+  reviewStore: MemoryReviewRepository;
   scorerCalls: ScorerInput[];
 }
 
@@ -40,6 +45,7 @@ export interface BuildOptions {
   scorer?: Scorer;
   moderation?: ModerationClient;
   messages?: (store: MemoryMessageRepository) => MessageRepository;
+  reviews?: (store: MemoryReviewRepository) => ReviewRepository;
 }
 
 /** Tokens are made fresh for every app (NF-ZT-07). */
@@ -48,12 +54,13 @@ export function makeTokens(): Record<Caller, string> {
 }
 
 /** The app on top of any message store: the memory fake or PostgreSQL. Identity, catalog and moderation are always fakes. */
-export function assembleApp(messages: MessageRepository, options: BuildOptions = {}): Harness & { scorerCalls: ScorerInput[] } {
+export function assembleApp(messages: MessageRepository, options: BuildOptions = {}, reviews: ReviewRepository = new MemoryReviewRepository()): Harness & { scorerCalls: ScorerInput[] } {
   const tokens = makeTokens();
   const logs: string[] = [];
   const clock = { now: 1_800_000_000_000 };
   const identity = new FakeIdentity();
   const catalog = new FakeCatalog();
+  const orders = new FakeOrders();
   const moderation = new FakeModeration();
   const scorerCalls: ScorerInput[] = [];
   const inner: Scorer = options.scorer ?? { score: async () => ({ status: "published", holdReason: null }) };
@@ -63,7 +70,7 @@ export function assembleApp(messages: MessageRepository, options: BuildOptions =
       return inner.score(input);
     },
   };
-  const service = new CommunityService({ messages, identity, catalog, scorer, moderation: options.moderation ?? moderation, now: () => new Date(clock.now) });
+  const service = new CommunityService({ messages, reviews, identity, catalog, orders, scorer, moderation: options.moderation ?? moderation, now: () => new Date(clock.now) });
   const app = createApp({
     config: { tokens },
     service,
@@ -72,14 +79,16 @@ export function assembleApp(messages: MessageRepository, options: BuildOptions =
     now: () => clock.now,
     ...(options.limits ? { limits: options.limits } : {}),
   });
-  return { app, tokens, logs, messages, identity, catalog, moderation, service, clock, scorerCalls };
+  return { app, tokens, logs, messages, reviews, identity, catalog, orders, moderation, service, clock, scorerCalls };
 }
 
 /** The app on top of the memory fakes. */
 export function buildTestApp(options: BuildOptions = {}): TestApp {
   const store = new MemoryMessageRepository();
   const messages = options.messages ? options.messages(store) : store;
-  return { ...assembleApp(messages, options), store };
+  const reviewStore = new MemoryReviewRepository();
+  const reviews = options.reviews ? options.reviews(reviewStore) : reviewStore;
+  return { ...assembleApp(messages, options, reviews), store, reviewStore };
 }
 
 export interface CallOptions {
@@ -152,3 +161,33 @@ export async function replyAs(t: Harness, seller: Signed, buyer: Signed, listing
 }
 
 export const threadPath = (listingId: string, buyerId: string): string => `/v1/threads/${listingId}/${buyerId}/messages`;
+
+export interface ReviewView {
+  id: string;
+  listingId: string;
+  authorName: string;
+  stars: number;
+  body: string;
+  sentimentLabel: string | null;
+  status: string;
+  createdAt: string;
+}
+
+/** The buyer gets a confirmed order for the listing in the fake orders service. */
+export function boughtBy(t: Harness, buyer: Signed, listing: { id: string }): void {
+  t.orders.confirm(buyer.userId, listing.id);
+}
+
+/** Writes a review through the API as the buyer. The buyer gets an order first. Time moves on by one minute. */
+export async function writeReview(t: Harness, buyer: Signed, listing: { id: string }, body = "Works well and arrived on time.", stars = 4): Promise<ReviewView> {
+  boughtBy(t, buyer, listing);
+  t.clock.now += 60_000;
+  const res = await call(t, "post", "/v1/reviews", { cookie: buyer.cookie, body: { listingId: listing.id, stars, body }, ip: "10.2.0.1" });
+  if (res.status !== 201) throw new Error(`review failed with ${res.status}`);
+  return res.body as ReviewView;
+}
+
+export const reviewsPath = (listingId: string): string => `/v1/listings/${listingId}/reviews`;
+export const summaryPath = (listingId: string): string => `/v1/listings/${listingId}/review-summary`;
+export const sellerSummaryPath = (sellerId: string): string => `/v1/sellers/${sellerId}/review-summary`;
+export const trendPath = (sellerId: string): string => `/v1/sellers/${sellerId}/sentiment-trend`;

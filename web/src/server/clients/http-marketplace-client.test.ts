@@ -9,6 +9,7 @@ const urls = {
   CATALOG_URL: "http://catalog.invalid:2",
   TOKEN_WEB_TO_CATALOG: "t".repeat(32),
   TOKEN_WEB_TO_ORDERS: "o".repeat(32),
+  TOKEN_WEB_TO_COMMUNITY: "c".repeat(32),
   COMMUNITY_URL: "http://community.invalid:3",
   ORDERS_URL: "http://orders.invalid:4",
   MODERATION_URL: "http://moderation.invalid:5",
@@ -107,5 +108,120 @@ describe("http MarketplaceClient, catalog calls (F-WEB-03..F-WEB-08)", () => {
   it("T-WEB-014 a refusal passes on the code and the safe message only", async () => {
     const { fetchImpl } = recorder(() => Response.json({ error: { code: "E_NOT_FOUND", message: "We could not find that.", requestId: "6f1c6d62-9d56-4d4b-8d3e-1f2f6e2a9b11" } }, { status: 404 }));
     expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).getListing(listing.id)).toEqual({ kind: "error", error: { code: "E_NOT_FOUND", message: "We could not find that." } });
+  });
+});
+
+describe("http MarketplaceClient, community calls (F-WEB-12)", () => {
+  const message = { id: "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e", listingId: "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e", buyerId: "u-buyer-1", senderId: "u-buyer-1", body: "Hello", status: "published", createdAt: "2026-01-01T00:00:00.000Z" };
+
+  function recorder(answer: () => Response) {
+    const seen: { url: URL; headers: Headers; method: string; body: unknown }[] = [];
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      seen.push({ url: new URL(String(input)), headers: new Headers(init?.headers), method: init?.method ?? "GET", body: init?.body === undefined ? undefined : JSON.parse(String(init.body)) });
+      return answer();
+    }) as unknown as typeof fetch;
+    return { fetchImpl, seen };
+  }
+
+  it("T-WEB-028 sending posts the body to community with the community token and the cookie", async () => {
+    const { fetchImpl, seen } = recorder(() => Response.json(message, { status: 201 }));
+    const result = await createHttpMarketplaceClient({ fetchImpl, env: urls }).sendMessage("sid=abc", { listingId: message.listingId, body: "Hello" }, { clientIp: "203.0.113.9" });
+    expect(result).toEqual({ kind: "ok", data: message });
+    expect(seen[0]!.method).toBe("POST");
+    expect(seen[0]!.url.origin + seen[0]!.url.pathname).toBe("http://community.invalid:3/v1/messages");
+    expect(seen[0]!.body).toEqual({ listingId: message.listingId, body: "Hello" });
+    expect(seen[0]!.headers.get("authorization")).toBe(`Bearer ${"c".repeat(32)}`);
+    expect(seen[0]!.headers.get("x-user-cookie")).toBe("sid=abc");
+    expect(seen[0]!.headers.get("x-client-ip")).toBe("203.0.113.9");
+  });
+
+  it("T-WEB-029 the inbox and a thread are read with the page and the ids encoded", async () => {
+    const { fetchImpl, seen } = recorder(() => Response.json({ items: [], page: 2, pageSize: 20, total: 0 }));
+    const client = createHttpMarketplaceClient({ fetchImpl, env: urls });
+    expect(await client.getInbox("sid=abc", 2)).toEqual({ kind: "ok", data: { items: [], page: 2, pageSize: 20, total: 0 } });
+    expect(seen[0]!.url.pathname + seen[0]!.url.search).toBe("/v1/inbox?page=2");
+    await client.getThread("sid=abc", message.listingId, "u-buyer-1", 3);
+    expect(seen[1]!.url.pathname + seen[1]!.url.search).toBe(`/v1/threads/${message.listingId}/u-buyer-1/messages?page=3`);
+  });
+
+  it("NF-ZT-08 a message with a field that the contract does not have is unavailable", async () => {
+    const { fetchImpl } = recorder(() => Response.json({ ...message, holdReason: "toxicity_model" }, { status: 201 }));
+    expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).sendMessage("sid=abc", { listingId: message.listingId, body: "Hello" })).toEqual({ kind: "unavailable" });
+  });
+
+  it("F-WEB-12 an error body of community is an error result", async () => {
+    const { fetchImpl } = recorder(() => Response.json({ error: { code: "E_NOT_FOUND", message: "We could not find that.", requestId: "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e" } }, { status: 404 }));
+    const result = await createHttpMarketplaceClient({ fetchImpl, env: urls }).getThread("sid=abc", message.listingId, "u-buyer-1");
+    expect(result).toEqual({ kind: "error", error: { code: "E_NOT_FOUND", message: "We could not find that." } });
+  });
+});
+
+describe("http MarketplaceClient, review calls (F-WEB-17..F-WEB-19)", () => {
+  const listingId = "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e";
+  const review = { id: "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e", listingId, authorName: "Bea Buyer", stars: 5, body: "Lovely", sentimentLabel: "positive", status: "published", createdAt: "2026-01-01T00:00:00.000Z" };
+  const summary = { count: 1, averageStars: 5, positive: 1, mixed: 0, negative: 0, positiveShare: 1, fewReviews: true };
+
+  function recorder(answer: () => Response) {
+    const seen: { url: URL; headers: Headers; method: string; body: unknown }[] = [];
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      seen.push({ url: new URL(String(input)), headers: new Headers(init?.headers), method: init?.method ?? "GET", body: init?.body === undefined ? undefined : JSON.parse(String(init.body)) });
+      return answer();
+    }) as unknown as typeof fetch;
+    return { fetchImpl, seen };
+  }
+
+  it("T-WEB-042 creating posts the review with the community token and the cookie", async () => {
+    const { fetchImpl, seen } = recorder(() => Response.json(review, { status: 201 }));
+    const result = await createHttpMarketplaceClient({ fetchImpl, env: urls }).createReview("sid=abc", { listingId, stars: 5, body: "Lovely" }, { clientIp: "203.0.113.9" });
+    expect(result).toEqual({ kind: "ok", data: review });
+    expect(seen[0]!.method).toBe("POST");
+    expect(seen[0]!.url.pathname).toBe("/v1/reviews");
+    expect(seen[0]!.body).toEqual({ listingId, stars: 5, body: "Lovely" });
+    expect(seen[0]!.headers.get("authorization")).toBe(`Bearer ${"c".repeat(32)}`);
+    expect(seen[0]!.headers.get("x-user-cookie")).toBe("sid=abc");
+  });
+
+  it("T-WEB-039 the list, the two summaries, the eligibility and the trend are read from their paths", async () => {
+    const answers: unknown[] = [
+      { items: [review], page: 2, pageSize: 10, total: 11 },
+      summary,
+      summary,
+      { eligible: true, reason: "ok" },
+      { weeks: Array.from({ length: 8 }, (_, index) => ({ weekStart: new Date(Date.UTC(2026, 0, 5 + index * 7)).toISOString().slice(0, 10), count: 0 })) },
+    ];
+    let call = 0;
+    const { fetchImpl, seen } = recorder(() => Response.json(answers[call++]));
+    const client = createHttpMarketplaceClient({ fetchImpl, env: urls });
+    expect((await client.getListingReviews(listingId, 2)).kind).toBe("ok");
+    expect((await client.getListingReviewSummary(listingId)).kind).toBe("ok");
+    expect((await client.getSellerReviewSummary("u-seller-1")).kind).toBe("ok");
+    expect(await client.getReviewEligibility("sid=abc", listingId)).toEqual({ kind: "ok", data: { eligible: true, reason: "ok" } });
+    expect((await client.getSentimentTrend("sid=abc", "u-seller-1")).kind).toBe("ok");
+    expect(seen.map((entry) => entry.url.pathname + entry.url.search)).toEqual([
+      `/v1/listings/${listingId}/reviews?page=2`,
+      `/v1/listings/${listingId}/review-summary`,
+      "/v1/sellers/u-seller-1/review-summary",
+      `/v1/listings/${listingId}/review-eligibility`,
+      "/v1/sellers/u-seller-1/sentiment-trend",
+    ]);
+    expect(seen[3]!.headers.get("x-user-cookie")).toBe("sid=abc");
+  });
+
+  it("NF-ZT-08 a review with a hold reason, a summary with an extra field and a trend with 7 weeks are unavailable", async () => {
+    const client = (body: unknown) => createHttpMarketplaceClient({ fetchImpl: recorder(() => Response.json(body, { status: 201 })).fetchImpl, env: urls });
+    expect(await client({ ...review, holdReason: "toxicity_model" }).createReview("sid=abc", { listingId, stars: 5, body: "Lovely" })).toEqual({ kind: "unavailable" });
+    expect(await client({ ...summary, pPositive: 0.9 }).getListingReviewSummary(listingId)).toEqual({ kind: "unavailable" });
+    expect(await client({ weeks: [{ weekStart: "2026-01-05", count: 0 }] }).getSentimentTrend("sid=abc", "u-seller-1")).toEqual({ kind: "unavailable" });
+  });
+
+  it("T-WEB-045 a trend of 8 weeks is accepted", async () => {
+    const weeks = Array.from({ length: 8 }, (_, index) => ({ weekStart: new Date(Date.UTC(2026, 0, 5 + index * 7)).toISOString().slice(0, 10), count: index, ...(index === 0 ? {} : { positiveShare: 0.5 }) }));
+    const { fetchImpl } = recorder(() => Response.json({ weeks }));
+    expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).getSentimentTrend("sid=abc", "u-seller-1")).toEqual({ kind: "ok", data: { weeks } });
+  });
+
+  it("F-WEB-18 an error body of community is an error result", async () => {
+    const { fetchImpl } = recorder(() => Response.json({ error: { code: "E_FORBIDDEN", message: "You are not allowed to do this.", requestId: "6f1c6d62-9d56-4d4b-8d3e-1f2f6e2a9b11" } }, { status: 403 }));
+    expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).createReview("sid=abc", { listingId, stars: 5, body: "Lovely" })).toEqual({ kind: "error", error: { code: "E_FORBIDDEN", message: "You are not allowed to do this." } });
   });
 });

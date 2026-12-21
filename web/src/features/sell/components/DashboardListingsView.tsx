@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { formatPrice } from "../../../shared/lib/format-price";
-import type { CatalogClient } from "../../../shared/lib/marketplace-client";
+import type { CatalogClient, ReviewsClient } from "../../../shared/lib/marketplace-client";
 import type { AccountState } from "../../../server/session";
+import { SentimentTrendSection } from "../../community";
 import { Breadcrumbs } from "../../../shared/ui/Breadcrumbs";
 import { Pagination } from "../../../shared/ui/Pagination";
 import { problemView } from "../../../shared/ui/ResultProblem";
@@ -10,7 +11,7 @@ import { DashboardNav } from "./DashboardNav";
 import { OwnListingStatus } from "./OwnListingStatus";
 import { sellerGate } from "./sell-gate";
 
-type Props = { client: CatalogClient; state: AccountState; cookie: string | undefined; page: number };
+type Props = { client: CatalogClient & ReviewsClient; state: AccountState; cookie: string | undefined; page: number };
 
 /** The listings part of the seller dashboard (F-WEB-08): every own listing with its status and reason in words, Edit and Archive. */
 export async function DashboardListingsView({ client, state, cookie, page }: Props) {
@@ -21,6 +22,7 @@ export async function DashboardListingsView({ client, state, cookie, page }: Pro
   const own = await client.getOwnListings(cookie, page);
   if (own.kind !== "ok") return problemView(own, retry);
   const { items, total, pageSize } = own.data;
+  const trend = items[0] === undefined ? null : await SentimentTrendSection({ client, cookie, sellerId: items[0].sellerId });
   return (
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Dashboard" }]} />
@@ -74,6 +76,7 @@ export async function DashboardListingsView({ client, state, cookie, page }: Pro
         </table>
       )}
       <Pagination page={page} pageSize={pageSize} total={total} hrefFor={(number) => (number === 1 ? "/dashboard" : `/dashboard?page=${number}`)} />
+      {trend}
     </>
   );
 }
