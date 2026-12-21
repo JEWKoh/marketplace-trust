@@ -76,6 +76,7 @@ function fraudCaptionFailures(proof) {
 /**
  * readme: text. metrics: parsed metrics.json or null. fileExists: (repo relative path) => boolean.
  * spec and steps (optional): SPEC.md text and the e2e steps file, which add the proof script checks.
+ * @param {{ readme: string, metrics: any, fileExists: (path: string) => boolean, spec?: string, steps?: any }} input
  */
 export function checkReadmeProof({ readme, metrics, fileExists, spec, steps }) {
   const failures = [];
