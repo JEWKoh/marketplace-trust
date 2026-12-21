@@ -484,12 +484,12 @@ Covers: NF-TST-03
 Service: trust. Depends on: 8.6 (the pull request of Part 8 is open).
 Covers: F-TRU-13, F-TRU-08
 
-- [ ] K-8.7.1 docs (repo): Requirement lines R4 and R5 of F-TRU-13, test IDs T-TRU-036 and T-TRU-037, section 9 table row, and this batch.
-- [ ] K-8.7.2 test (repo): Contract examples for the `model` part of the fraud report in metrics.json (failing).
-- [ ] K-8.7.3 feat (repo): Contract schemas (Zod and pydantic) for the `model` part so that the examples pass.
-- [ ] K-8.7.4 test (trust): Feature scenarios and failing tests for the tree model, its file checks (including a malformed tree), the parity on every test row and the bounded score.
-- [ ] K-8.7.5 feat (trust): Train, export and score the decision tree; regenerate fraud.json and the `fraud` key of metrics.json.
-- [ ] K-8.7.6 docs (repo): D-93, README numbers and Limitations, PROGRESS.md, tick the batch.
+- [x] K-8.7.1 docs (repo): Requirement lines R4 and R5 of F-TRU-13, test IDs T-TRU-036 and T-TRU-037, section 9 table row, and this batch.
+- [x] K-8.7.2 test (repo): Contract examples for the `model` part of the fraud report in metrics.json (failing).
+- [x] K-8.7.3 feat (repo): Contract schemas (Zod and pydantic) for the `model` part so that the examples pass.
+- [x] K-8.7.4 test (trust): Feature scenarios and failing tests for the tree model, its file checks (including a malformed tree), the parity on every test row and the bounded score.
+- [x] K-8.7.5 feat (trust): Train, export and score the decision tree; regenerate fraud.json and the `fraud` key of metrics.json.
+- [x] K-8.7.6 docs (repo): D-93, README numbers and Limitations, PROGRESS.md, tick the batch.
 
 Done when:
 
