@@ -242,6 +242,17 @@ textarea {
   gap: 8px;
 }
 
+/* The field shrinks, the button keeps its word on one line ("Search" never breaks into "Sear" and "ch"). */
+.header-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.header-search .button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .header-nav {
   display: flex;
   flex-wrap: wrap;
@@ -371,6 +382,7 @@ textarea {
   font-size: 14px;
   line-height: 20px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .chip-allow {
@@ -636,6 +648,14 @@ select {
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--border-card);
+}
+
+/* Column headers and the row header (one word such as "Review") stay whole; the text column takes the squeeze. */
+@media (min-width: 768px) {
+  .listing-table thead th,
+  .listing-table tbody th[scope="row"] {
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 767px) {
