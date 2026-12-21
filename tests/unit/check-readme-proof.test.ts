@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkReadmeProof } from "../../scripts/check-readme-proof.mjs";
+import { checkProofSteps, checkReadmeProof } from "../../scripts/check-readme-proof.mjs";
 import { readRepoFile } from "../helpers/repo-root.js";
 
 const withProof = (proof: string): string => `# Title\n\nIntro with 12 services.\n\n## Proof\n\n${proof}\n\n## Next\n\nText.\n`;
@@ -36,6 +36,70 @@ describe("README proof check (NF-DOC-01)", () => {
 
   it("T-DOC-001 the real README passes", () => {
     const result = checkReadmeProof({ readme: readRepoFile("README.md"), metrics: null, fileExists: () => false });
+    expect(result.failures).toEqual([]);
+  });
+});
+
+const specWithTable = (rows: string[]): string => `## 22. Other\n\nText.\n\n## 23. Proof script\n\n| Step | What happens | Services involved |\n|---|---|---|\n${rows.join("\n")}\n\nNot verified: text.\n\n## 24. Next\n`;
+const rows = Array.from({ length: 12 }, (_, i) => `| ${i + 1} | Thing ${i + 1} happens | web |`);
+const stepsFor = (count: number): Array<{ step: number; name: string; what: string }> =>
+  Array.from({ length: count }, (_, i) => ({ step: i + 1, name: `${String(i + 1).padStart(2, "0")}-thing-${i + 1}`, what: `Thing ${i + 1} happens` }));
+const linked = "See [SPEC.md section 23](SPEC.md#23-proof-script).";
+
+describe("proof script and captions (NF-DOC-04, NF-DOC-05)", () => {
+  it("T-DOC-007 a fraud figure or image without the word synthetic in its caption fails", () => {
+    const image = withProof("![Fraud flow screenshot](docs/proof/fraud.png)");
+    const imageResult = checkReadmeProof({ readme: image, metrics: { f1: 0.9 }, fileExists: () => true });
+    expect(imageResult.ok).toBe(false);
+    expect(imageResult.failures.join(" ")).toMatch(/synthetic/);
+    const figure = withProof("Fraud recall is 0.88 on the test split.");
+    const figureResult = checkReadmeProof({ readme: figure, metrics: { recall: 0.88 }, fileExists: () => true });
+    expect(figureResult.ok).toBe(false);
+    expect(figureResult.failures.join(" ")).toMatch(/synthetic/);
+    const captioned = withProof("Fraud recall is 0.88 on synthetic data.\n\n![Fraud, synthetic data](docs/proof/fraud.png)");
+    expect(checkReadmeProof({ readme: captioned, metrics: { recall: 0.88 }, fileExists: () => true }).ok).toBe(true);
+  });
+
+  it("T-DOC-008 the 12 step names match the table in SPEC.md section 23 in order", () => {
+    const spec = specWithTable(rows);
+    expect(checkProofSteps({ spec, steps: stepsFor(12) }).ok).toBe(true);
+    expect(checkProofSteps({ spec, steps: stepsFor(11) }).ok).toBe(false);
+    const swapped = stepsFor(12);
+    [swapped[2], swapped[3]] = [swapped[3] as (typeof swapped)[number], swapped[2] as (typeof swapped)[number]];
+    expect(checkProofSteps({ spec, steps: swapped }).ok).toBe(false);
+    const renamed = stepsFor(12).map((s) => (s.step === 5 ? { ...s, what: "Something else" } : s));
+    expect(checkProofSteps({ spec, steps: renamed }).failures.join(" ")).toMatch(/step 5/i);
+    const unnamed = stepsFor(12).map((s) => (s.step === 7 ? { ...s, name: "no-number" } : s));
+    expect(checkProofSteps({ spec, steps: unnamed }).ok).toBe(false);
+    const result = checkReadmeProof({ readme: withProof(linked), metrics: {}, fileExists: () => true, spec, steps: stepsFor(11) });
+    expect(result.ok).toBe(false);
+  });
+
+  it("T-DOC-008 the real steps file matches the real SPEC.md and the e2e spec uses it for every screenshot", () => {
+    const steps = JSON.parse(readRepoFile("tests/e2e/proof-steps.json"));
+    expect(checkProofSteps({ spec: readRepoFile("SPEC.md"), steps }).failures).toEqual([]);
+    const spec = readRepoFile("tests/e2e/proof-script.spec.ts");
+    expect(spec).toContain("proof-steps.json");
+    expect(spec.match(/proofShot\(/g)?.length ?? 0).toBeGreaterThanOrEqual(12);
+  });
+
+  it("T-DOC-009 a README that does not link SPEC.md section 23 fails", () => {
+    const spec = specWithTable(rows);
+    const missing = checkReadmeProof({ readme: withProof("No link here."), metrics: {}, fileExists: () => true, spec, steps: stepsFor(12) });
+    expect(missing.ok).toBe(false);
+    expect(missing.failures.join(" ")).toMatch(/SPEC\.md section 23/);
+    expect(checkReadmeProof({ readme: withProof(linked), metrics: {}, fileExists: () => true, spec, steps: stepsFor(12) }).ok).toBe(true);
+  });
+
+  it("T-DOC-009 the real README links SPEC.md section 23", () => {
+    expect(readRepoFile("README.md")).toMatch(/\]\((?:\.\/)?SPEC\.md#23-proof-script\)/);
+    const result = checkReadmeProof({
+      readme: readRepoFile("README.md"),
+      metrics: {},
+      fileExists: () => true,
+      spec: readRepoFile("SPEC.md"),
+      steps: JSON.parse(readRepoFile("tests/e2e/proof-steps.json")),
+    });
     expect(result.failures).toEqual([]);
   });
 });
