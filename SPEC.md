@@ -518,15 +518,15 @@ Done when:
 
 Service: repo. Depends on: Part 8 pull request open.
 
-- [ ] K-9.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 8 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
-- [ ] K-9.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+- [x] K-9.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 8 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [x] K-9.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
 
 #### Batch 9.2: End-to-end flows and axe checks in GitHub Actions
 
 Service: platform. Depends on: 9.1.
 Covers: NF-TST-04, NF-A11Y-05, NF-DOC-04, NF-DOC-05
 
-- [ ] K-9.2.1 test (e2e): Feature file and failing tests for the Playwright flows and axe checks, following the proof script in section 23.
+- [x] K-9.2.1 test (e2e): Feature file and failing tests for the Playwright flows and axe checks, following the proof script in section 23.
 - [ ] K-9.2.2 feat (e2e): Implement the Playwright flows and axe checks, so that the tests pass, following the proof script in section 23.
 
 #### Batch 9.3: README proof and final checks
