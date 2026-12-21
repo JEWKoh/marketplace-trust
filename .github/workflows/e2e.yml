@@ -1,0 +1,160 @@
+# End-to-end proof run (NF-TST-04, NF-A11Y-05, NF-DOC-04, NF-DOC-05), SPEC.md sections 11.2 and 23.
+# Starts all seven services on a real PostgreSQL, runs the Playwright flows and the 12 step proof script, and uploads the
+# screenshots and metrics.json as artifacts. The owner commits them to docs/proof/ by hand.
+# Actions are pinned to full commit SHAs. No secrets, no deploy, read-only token. Tokens and passwords are generated here at run time.
+# Nothing here commits, pushes, merges or upgrades a package.
+name: e2e
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_PASSWORD: ci-only-${{ github.run_id }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install packages without install scripts
+        run: npm ci --ignore-scripts
+      - name: Install the pinned trust packages
+        run: python -m pip install -r trust/requirements.txt
+      - name: Install the web packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: web
+      - name: Install the identity packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: identity
+      - name: Install the catalog packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: catalog
+      - name: Install the orders packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: orders
+      - name: Install the community packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: community
+      - name: Install the moderation packages without install scripts
+        run: npm ci --ignore-scripts
+        working-directory: moderation
+      - name: Build the services and the web app
+        run: |
+          for service in identity catalog orders community moderation web; do
+            (cd "$service" && npm run build)
+          done
+      - name: Install the Chromium browser for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Create the database, the roles and the run time tokens
+        env:
+          ADMIN_DATABASE_URL: postgresql://postgres:ci-only-${{ github.run_id }}@127.0.0.1:5432/postgres
+        run: |
+          set -euo pipefail
+          secret() { openssl rand -hex 32; }
+          env_file="$RUNNER_TEMP/e2e.env"
+          umask 077
+          {
+            echo "HOST=127.0.0.1"
+            echo "WEB_ORIGIN=http://127.0.0.1:3000"
+            echo "IDENTITY_URL=http://127.0.0.1:4001"
+            echo "CATALOG_URL=http://127.0.0.1:4002"
+            echo "COMMUNITY_URL=http://127.0.0.1:4003"
+            echo "ORDERS_URL=http://127.0.0.1:4004"
+            echo "MODERATION_URL=http://127.0.0.1:4005"
+            echo "TRUST_URL=http://127.0.0.1:4006"
+            echo "MODEL_DIR=trust/models"
+            echo "BETTER_AUTH_URL=http://127.0.0.1:4001"
+            echo "BETTER_AUTH_SECRET=$(secret)"
+            echo "SEED_PASSWORD=$(secret)"
+            for link in WEB_TO_IDENTITY WEB_TO_CATALOG WEB_TO_COMMUNITY WEB_TO_ORDERS WEB_TO_MODERATION \
+              CATALOG_TO_IDENTITY CATALOG_TO_TRUST CATALOG_TO_MODERATION \
+              COMMUNITY_TO_IDENTITY COMMUNITY_TO_CATALOG COMMUNITY_TO_ORDERS COMMUNITY_TO_TRUST COMMUNITY_TO_MODERATION \
+              ORDERS_TO_IDENTITY ORDERS_TO_CATALOG ORDERS_TO_TRUST ORDERS_TO_MODERATION \
+              MODERATION_TO_IDENTITY MODERATION_TO_CATALOG MODERATION_TO_COMMUNITY MODERATION_TO_ORDERS; do
+              echo "TOKEN_$link=$(secret)"
+            done
+            for name in identity catalog community orders moderation; do
+              password="$(secret)"
+              echo "DB_PASSWORD_$name=$password"
+              echo "DB_URL_$name=postgresql://${name}_svc:$password@127.0.0.1:5432/marketplace"
+            done
+          } > "$env_file"
+          set -a
+          . "$env_file"
+          set +a
+          psql "$ADMIN_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE marketplace"
+          psql "${ADMIN_DATABASE_URL%/postgres}/marketplace" -v ON_ERROR_STOP=1 \
+            -v identity_password="$DB_PASSWORD_identity" -v catalog_password="$DB_PASSWORD_catalog" \
+            -v community_password="$DB_PASSWORD_community" -v orders_password="$DB_PASSWORD_orders" \
+            -v moderation_password="$DB_PASSWORD_moderation" -f db/setup.sql
+      - name: Start the seven services, seed them and run the flows and the proof script
+        run: |
+          set -uo pipefail
+          env_file="$RUNNER_TEMP/e2e.env"
+          logs="$RUNNER_TEMP/service-logs"
+          mkdir -p "$logs"
+          set -a
+          . "$env_file"
+          set +a
+          export TRUST_PID_FILE="$RUNNER_TEMP/trust.pid"
+          python -m trust.src.main > "$logs/trust.log" 2>&1 &
+          echo $! > "$TRUST_PID_FILE"
+          (export DATABASE_URL="$DB_URL_identity"; cd identity && npm run start > "$logs/identity.log" 2>&1 &)
+          (export DATABASE_URL="$DB_URL_catalog"; cd catalog && npm run start > "$logs/catalog.log" 2>&1 &)
+          (export DATABASE_URL="$DB_URL_orders"; cd orders && npm run start > "$logs/orders.log" 2>&1 &)
+          (export DATABASE_URL="$DB_URL_community"; cd community && npm run start > "$logs/community.log" 2>&1 &)
+          (export DATABASE_URL="$DB_URL_moderation"; cd moderation && npm run start > "$logs/moderation.log" 2>&1 &)
+          (cd web && npm run start > "$logs/web.log" 2>&1 &)
+          for port in 4001 4002 4003 4004 4005 4006; do
+            ready=no
+            for _ in $(seq 1 60); do
+              if curl --silent --fail "http://127.0.0.1:$port/health" > /dev/null; then ready=yes; break; fi
+              sleep 2
+            done
+            if [ "$ready" != yes ]; then echo "Port $port did not become ready"; tail -n 40 "$logs"/*.log; exit 1; fi
+          done
+          for seed in identity catalog orders community; do
+            (export DATABASE_URL="$(printenv "DB_URL_$seed")"; cd "$seed" && npm run seed) || { echo "Seed failed: $seed"; exit 1; }
+          done
+          flows=0
+          proof=0
+          npx playwright test --config tests/e2e/playwright.config.ts --project=flows || flows=$?
+          npx playwright test --config tests/e2e/playwright.config.ts --project=proof || proof=$?
+          tail -n 20 "$logs"/*.log || true
+          if [ "$flows" -ne 0 ] || [ "$proof" -ne 0 ]; then echo "flows exit $flows, proof exit $proof"; exit 1; fi
+      - name: Upload the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: tests/e2e/screenshots/*
+          if-no-files-found: warn
+      - name: Upload metrics.json
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: metrics
+          path: docs/proof/metrics.json
+          if-no-files-found: error

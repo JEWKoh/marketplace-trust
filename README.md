@@ -1,6 +1,6 @@
 # marketplace-trust
 
-**Status: planning stage. Nothing is built yet.** This repository holds only planning documents. There is no code, no running service, no trained model and no data. This line and the proof section below change only when they become false.
+**Status: early build. Code exists, but no end-to-end proof has run yet.** Services, a web app, training code and workflows are in the repository. The end-to-end workflow `e2e.yml` has never run, so there are no screenshots. This line and the proof section below change only when they become false.
 
 ## What this project is
 
@@ -18,9 +18,9 @@ Everything is built and tested in Kiro and GitHub Actions. Nothing is hosted. Th
 
 Proof: not added yet.
 
-The only demonstration will be real output of this project's own CI: `metrics.json` from the training workflow, and Playwright screenshots of the real app (all services running together against a real PostgreSQL), uploaded as workflow artifacts. The owner commits them to `docs/proof/` in a later session. Captions will say what the data was (for fraud: synthetic). A script (`scripts/check-readme-proof.mjs`, planned) will check that every image and number this README references exists in a file in the repository. There are no mock-ups and no invented numbers.
+The only demonstration will be real output of this project's own CI: `metrics.json` from the training workflow, and Playwright screenshots of the real app (all services running together against a real PostgreSQL), uploaded as workflow artifacts. The owner commits them to `docs/proof/` in a later session. Captions will say what the data was (for fraud: synthetic). A script (`scripts/check-readme-proof.mjs`) checks that every image and number this README references exists in a file in the repository. There are no mock-ups and no invented numbers.
 
-The planned proof script has 12 numbered steps, each naming the services involved. It is written in [SPEC.md section 23 (Proof script)](SPEC.md#23-proof-script). No step has run, so this README shows no result.
+The proof script has 12 numbered steps, each naming the services involved. It is written in [SPEC.md section 23 (Proof script)](SPEC.md#23-proof-script). The workflow `.github/workflows/e2e.yml` and the Playwright proof spec exist, but they have never run, so this README shows no result from them. The only committed proof file is `docs/proof/metrics.json`.
 
 ## Limitations
 

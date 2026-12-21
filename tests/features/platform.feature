@@ -309,3 +309,39 @@ Feature: Platform skeleton, contracts, check scripts, CI and database setup
     When its steps are read
     Then an audit step exists for each package and its output is kept in the job log
 
+
+  @NF-A11Y-05 @T-A11Y-008
+  Scenario: Axe on all pages
+    Given all pages
+    When axe runs
+    Then no violations are reported
+
+  @NF-DOC-04 @T-DOC-006
+  Scenario: Screenshots are uploaded
+    Given the e2e workflow file
+    When its steps are read
+    Then an upload step for the screenshots exists and no commit or push step exists
+
+  @NF-DOC-04 @T-DOC-007
+  Scenario: Fraud caption says synthetic
+    Given a README fixture with a fraud figure and no word synthetic in its caption
+    When the proof check runs
+    Then it fails
+
+  @NF-TST-04 @T-TST-004
+  Scenario: All flows pass
+    Given all services running
+    When the flows run
+    Then every flow passes
+
+  @NF-DOC-05 @T-DOC-008
+  Scenario: Every step has a screenshot
+    Given the step table in SPEC.md section 23 and the e2e configuration
+    When the proof check compares them
+    Then the 12 step names match in order
+
+  @NF-DOC-05 @T-DOC-009
+  Scenario: README links the proof script
+    Given the README
+    When the proof check runs
+    Then it links SPEC.md section 23
