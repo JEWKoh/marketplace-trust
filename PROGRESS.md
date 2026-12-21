@@ -9,7 +9,8 @@ Review of batch 6.2 on pull request #16, three findings:
 Ran this session: `npm run check` ok, `npm run test:unit` 109 pass (15 files), community `npm run typecheck` ok, community `npx vitest run --project unit --project api --project integration`: 103 pass, 8 skipped, and `tests/integration/database.test.ts` fails to start (no `TEST_ADMIN_DATABASE_URL`, no PostgreSQL server here). `npm audit` in `community`: found 0 vulnerabilities. `check-commit-scope` ok.
 Not run this session: `python -m pytest trust/tests`, `npm run test:python` (pydantic is missing and cannot be installed here).
 Batch 6.3 (web inbox and message seller form, D-78): K-6.3.1 is ticked. K-6.3.2 is built but unticked, because T-WEB-028 and T-WEB-029 are Playwright tests that ran only in GitHub Actions; the component, route and client tests ran here (web 298 pass).
-Next step: Part 6 batch 6.4 (community reviews). Merge of pull request #16 is the owner's.
+Batch 6.4 (community reviews, sentiment summaries, disagreement signal and review seed, D-79): K-6.4.1 and K-6.4.2 are ticked. The community unit, api and integration tests that use fakes pass (151); the PostgreSQL tests in `community/tests/integration/database.test.ts` ran only in GitHub Actions.
+Next step: Part 6 batch 6.5 (web reviews). Merge of pull request #16 is the owner's.
 Open problems: tests that only GitHub Actions can run (`ci.yml` has not run on these commits):
 - PostgreSQL: db-roles, identity, catalog, orders, community `tests/integration/database.test.ts` (the new community `listStalePending` SQL and the `hasThread` change ran only on the memory fake here). Playwright: all `tests/e2e` specs.
 - Unticked for that reason: K-3.4.3, K-4.4.2, K-4.4.3, two Part 4 done-when items and earlier Part 1 to 3 ones. K-5.1.1 and K-5.1.2 are unticked too (D-62).

@@ -342,8 +342,8 @@ Covers: F-WEB-12
 Service: community. Depends on: 6.3.
 Covers: F-COM-04..F-COM-09, F-COM-11
 
-- [ ] K-6.4.1 test (community): Feature file and failing tests for product reviews, sentiment summaries and the disagreement signal.
-- [ ] K-6.4.2 feat (community): Implement product reviews, sentiment summaries and the disagreement signal so that the tests pass.
+- [x] K-6.4.1 test (community): Feature file and failing tests for product reviews, sentiment summaries and the disagreement signal.
+- [x] K-6.4.2 feat (community): Implement product reviews, sentiment summaries and the disagreement signal so that the tests pass.
 
 #### Batch 6.5: Web reviews, sentiment summaries and seller trend
 
