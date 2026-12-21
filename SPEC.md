@@ -475,14 +475,14 @@ Covers: F-WEB-22
 Service: repo. Depends on: the other batches of Part 8.
 Covers: NF-TST-03
 
-- [ ] K-8.6.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
-- [ ] K-8.6.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
-- [ ] K-8.6.3 chore (repo): Open the Part 8 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 8 done-when list except the User check lines.
+- [x] K-8.6.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [x] K-8.6.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [x] K-8.6.3 chore (repo): Open the Part 8 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 8 done-when list except the User check lines.
 
 Done when:
 
-- [ ] The synthetic generator, fraud model, cost table and stored threshold exist and the README quotes only numbers from metrics.json.
-- [ ] Orders use trust and moderation and the orders PublishAllScorer is deleted.
+- [x] The synthetic generator, fraud model, cost table and stored threshold exist and the README quotes only numbers from metrics.json.
+- [x] Orders use trust and moderation and the orders PublishAllScorer is deleted.
 - [ ] A held order shows Under review to its buyer and is not counted as confirmed.
 - [ ] User check: read the cost table in metrics.json.
 - [ ] User check: stop trust and place an order.
