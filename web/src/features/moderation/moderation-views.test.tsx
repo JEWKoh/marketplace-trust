@@ -24,7 +24,7 @@ function shell(children: React.ReactNode) {
   );
 }
 
-const firstPage = { items: [...fakeQueueItems], page: 1, pageSize: 20, total: fakeQueueItems.length };
+const firstPage = { items: [...fakeQueueItems], page: 1, pageSize: 20 as const, total: fakeQueueItems.length };
 const rowOf = (text: string): HTMLElement => screen.getByText(text).closest("tr") as HTMLElement;
 
 describe("moderator queue page (F-WEB-10 R1)", () => {
@@ -53,8 +53,9 @@ describe("moderator queue page (F-WEB-10 R1)", () => {
     const client = new FakeMarketplaceClient();
     const { container } = render(shell(await ModerationQueueView({ client, state: moderator, cookie: moderatorCookie, page: 1 })));
     expect(screen.getByText(blockedMessage!.text)).toBeTruthy();
-    expect(container.querySelector("script")).toBeNull();
-    expect(container.querySelector("img")).toBeNull();
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(container.getElementsByTagName("script")).toHaveLength(0);
+    expect(container.getElementsByTagName("img")).toHaveLength(0);
   });
 
   it("F-WEB-10 R1 an empty queue says so and offers the audit log", async () => {
