@@ -46,6 +46,17 @@ const fraudTestResult = z.strictObject({
   hold_everything_cost: count,
 });
 
+// The decision tree of the fraud model (D-93): depth 2 to 6, at least 50 training rows per leaf, and the validation cost of every depth tried.
+const treeDepth = z.number().int().min(2).max(6);
+const fraudModelInfo = z.strictObject({
+  type: z.literal("decision_tree"),
+  max_depth: treeDepth,
+  min_samples_leaf: z.number().int().min(50),
+  depth_search: z
+    .array(z.strictObject({ max_depth: treeDepth, chosen_threshold: probability, validation_cost: count }))
+    .length(5),
+});
+
 const fraudReport = z.strictObject({
   seed: z.literal(42),
   rows: z.number().int().min(1),
@@ -56,6 +67,7 @@ const fraudReport = z.strictObject({
   cost_table: costTable,
   chosen_threshold: probability,
   block_threshold: probability,
+  model: fraudModelInfo,
   test: fraudTestResult,
   balanced_variant: z.strictObject({
     class_weight: z.literal("balanced"),
@@ -75,7 +87,7 @@ const fraudReport = z.strictObject({
  * metrics.json, written by the training pipeline (F-TRU-10, NF-ML-01). It is a file, not an HTTP body,
  * and uses `responseSchema` only so that the contract example test picks it up. Every model keeps its
  * entry, also when it does not beat its baseline. The optional `fraud` part (Part 8, F-TRU-13) holds the
- * split, the cost table, the chosen threshold, the baseline costs and the balanced-weight variant.
+ * model (decision tree depth and the depth search), the split, the cost table, the chosen threshold, the baseline costs and the balanced-weight variant.
  */
 export const responseSchema = z.strictObject({
   seed: z.literal(42),

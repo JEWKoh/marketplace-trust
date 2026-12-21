@@ -156,8 +156,23 @@ class FraudParity(Strict):
     passed: bool
 
 
+class FraudDepthRow(Strict):
+    max_depth: int = Field(ge=2, le=6)
+    chosen_threshold: float = Field(ge=0, le=1)
+    validation_cost: int = Field(ge=0)
+
+
+class FraudModelInfo(Strict):
+    """The decision tree of the fraud model (D-93): depth 2 to 6, at least 50 training rows per leaf, every depth tried."""
+
+    type: Literal["decision_tree"]
+    max_depth: int = Field(ge=2, le=6)
+    min_samples_leaf: int = Field(ge=50)
+    depth_search: list[FraudDepthRow] = Field(min_length=5, max_length=5)
+
+
 class FraudReport(Strict):
-    """The `fraud` part of metrics.json (F-TRU-13): split, cost table, chosen threshold, baselines, balanced variant."""
+    """The `fraud` part of metrics.json (F-TRU-13): model, split, cost table, chosen threshold, baselines, balanced variant."""
 
     seed: Literal[42]
     rows: int = Field(ge=1)
@@ -168,6 +183,7 @@ class FraudReport(Strict):
     cost_table: list[CostRow] = Field(min_length=19, max_length=19)
     chosen_threshold: float = Field(ge=0, le=1)
     block_threshold: float = Field(ge=0, le=1)
+    model: FraudModelInfo
     test: FraudTestResult
     balanced_variant: FraudVariant
     parity: FraudParity
