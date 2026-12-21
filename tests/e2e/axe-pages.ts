@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { addToCart, signInSeeded } from "./proof-helpers.js";
+import { gotoWithRetry } from "./page-helpers.js";
+import { minGapMs } from "./page-retry.js";
 
 // Every page of UIUX.md section 4 at the three widths (NF-A11Y-05). No accessibility compliance is claimed.
 export const widths = [320, 768, 1280] as const;
@@ -11,6 +13,11 @@ export interface PageToCheck {
   open: (page: Page) => Promise<string>;
 }
 
+// Catalog allows 120 user requests per minute per client IP and one page load makes up to 3 of them (D-98). The whole suite runs
+// from one IP, so these loads are paced to stay under about 90 catalog calls per minute, and the rest of the suite keeps its share.
+const paceMs = minGapMs(3, 90);
+const load = (page: Page, url: string): Promise<void> => gotoWithRetry(page, url, { paceMs });
+
 const hrefOf = async (page: Page, selector: string): Promise<string> => {
   const href = await page.locator(selector).first().getAttribute("href");
   if (href === null) throw new Error(`No link found for ${selector}`);
@@ -20,29 +27,29 @@ const hrefOf = async (page: Page, selector: string): Promise<string> => {
 /** Public pages, then the pages of a buyer, a seller and a moderator. */
 export const pagesByRole: Record<"visitor" | "buyer" | "seller" | "moderator", PageToCheck[]> = {
   visitor: [
-    { label: "Home", open: async (page) => (await page.goto("/"), "/") },
-    { label: "Category", open: async (page) => (await page.goto("/c/outdoors"), "/c/outdoors") },
-    { label: "Search results", open: async (page) => (await page.goto("/search?q=mug"), "/search") },
+    { label: "Home", open: async (page) => (await load(page, "/"), "/") },
+    { label: "Category", open: async (page) => (await load(page, "/c/outdoors"), "/c/outdoors") },
+    { label: "Search results", open: async (page) => (await load(page, "/search?q=mug"), "/search") },
     {
       label: "Product detail",
       open: async (page) => {
-        await page.goto("/search?q=Stoneware");
+        await load(page, "/search?q=Stoneware");
         const href = await hrefOf(page, 'a[href^="/p/"]');
-        await page.goto(href);
+        await load(page, href);
         return "/p/{id}";
       },
     },
     {
       label: "Seller profile",
       open: async (page) => {
-        await page.goto("/search?q=Stoneware");
-        await page.goto(await hrefOf(page, 'a[href^="/p/"]'));
-        await page.goto(await hrefOf(page, 'a[href^="/s/"]'));
+        await load(page, "/search?q=Stoneware");
+        await load(page, await hrefOf(page, 'a[href^="/p/"]'));
+        await load(page, await hrefOf(page, 'a[href^="/s/"]'));
         return "/s/{id}";
       },
     },
-    { label: "Sign in", open: async (page) => (await page.goto("/sign-in"), "/sign-in") },
-    { label: "Sign up", open: async (page) => (await page.goto("/sign-up"), "/sign-up") },
+    { label: "Sign in", open: async (page) => (await load(page, "/sign-in"), "/sign-in") },
+    { label: "Sign up", open: async (page) => (await load(page, "/sign-up"), "/sign-up") },
   ],
   buyer: [
     {
@@ -50,40 +57,40 @@ export const pagesByRole: Record<"visitor" | "buyer" | "seller" | "moderator", P
       open: async (page) => {
         await signInSeeded(page, "buyer1@example.test", "Bea Buyer");
         await addToCart(page, "Stoneware", "Stoneware Mug");
-        await page.goto("/cart");
+        await load(page, "/cart");
         return "/cart";
       },
     },
-    { label: "Checkout", open: async (page) => (await page.goto("/checkout"), "/checkout") },
-    { label: "Order history", open: async (page) => (await page.goto("/orders"), "/orders") },
+    { label: "Checkout", open: async (page) => (await load(page, "/checkout"), "/checkout") },
+    { label: "Order history", open: async (page) => (await load(page, "/orders"), "/orders") },
     {
       label: "Order confirmation",
       open: async (page) => {
-        await page.goto("/orders");
-        await page.goto(await hrefOf(page, 'a[href^="/orders/"]'));
+        await load(page, "/orders");
+        await load(page, await hrefOf(page, 'a[href^="/orders/"]'));
         return "/orders/{id}";
       },
     },
-    { label: "Sell (buyer view)", open: async (page) => (await page.goto("/sell"), "/sell") },
-    { label: "Inbox", open: async (page) => (await page.goto("/inbox"), "/inbox") },
+    { label: "Sell (buyer view)", open: async (page) => (await load(page, "/sell"), "/sell") },
+    { label: "Inbox", open: async (page) => (await load(page, "/inbox"), "/inbox") },
   ],
   seller: [
     {
       label: "Sell",
       open: async (page) => {
         await signInSeeded(page, "seller1@example.test", "Sana Seller");
-        await page.goto("/sell");
+        await load(page, "/sell");
         return "/sell";
       },
     },
-    { label: "Seller dashboard", open: async (page) => (await page.goto("/dashboard"), "/dashboard") },
+    { label: "Seller dashboard", open: async (page) => (await load(page, "/dashboard"), "/dashboard") },
   ],
   moderator: [
     {
       label: "Moderator queue",
       open: async (page) => {
         await signInSeeded(page, "moderator1@example.test", "Mia Moderator");
-        await page.goto("/moderation");
+        await load(page, "/moderation");
         return "/moderation";
       },
     },

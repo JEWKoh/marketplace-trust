@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signInSeeded, signUp } from "./auth-helpers.js";
+import { gotoWithRetry } from "./page-helpers.js";
 
 // These tests need web, identity, catalog and orders running together with a database, matching tokens and the seed data
 // (SPEC.md section 11). They run in GitHub Actions only, from Part 9 on. They are not run in the Part 4 sandbox.
 
 async function addMugToCart(page: Page): Promise<void> {
-  await page.goto("/search?q=Stoneware");
+  await gotoWithRetry(page, "/search?q=Stoneware");
   await page.getByRole("link", { name: "Stoneware Mug" }).click();
   await page.getByRole("button", { name: "Add to cart" }).click();
 }
@@ -35,7 +36,7 @@ test.describe("cart, checkout and orders (F-WEB-13..F-WEB-16)", () => {
 
   test("T-WEB-036 a seeded buyer sees the seeded orders in the history", async ({ page }) => {
     await signInSeeded(page, "buyer1@example.test", "Bea Buyer");
-    await page.goto("/orders");
+    await gotoWithRetry(page, "/orders");
     await expect(page.getByRole("heading", { level: 1, name: "Your orders" })).toBeAttached();
     await expect(page.getByRole("link", { name: /^Order \d+$/ })).toHaveCount(3);
     await expect(page.getByText("Confirmed")).toHaveCount(3);
@@ -43,7 +44,7 @@ test.describe("cart, checkout and orders (F-WEB-13..F-WEB-16)", () => {
 
   test("T-WEB-038 a seeded seller sees the order line for an own listing on the dashboard", async ({ page }) => {
     await signInSeeded(page, "seller1@example.test", "Sana Seller");
-    await page.goto("/dashboard/orders");
+    await gotoWithRetry(page, "/dashboard/orders");
     await expect(page.getByRole("row", { name: /Stoneware Mug/ })).toBeAttached();
     await expect(page.getByText("Sampletown")).toHaveCount(0);
   });
@@ -62,7 +63,7 @@ test.describe("cart, checkout and orders (F-WEB-13..F-WEB-16)", () => {
     await page.getByRole("button", { name: "Place order" }).click();
     await expect(page.getByRole("heading", { level: 1, name: /^Order \d+$/ })).toBeAttached();
     const status = (await page.getByText(/^Status: /).textContent()) ?? "";
-    await page.goto("/orders");
+    await gotoWithRetry(page, "/orders");
     const row = page.getByRole("row", { name: /^Order \d+/ });
     if (status === "Status: Under review") {
       await expect(row.getByText("Under review")).toBeAttached();
