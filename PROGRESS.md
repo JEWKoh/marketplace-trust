@@ -1,7 +1,7 @@
 # PROGRESS.md
 
 Last completed Part: Part 9 (proof), batches 9.1 to 9.3, fixes after six e2e runs (D-96 to D-103), and K-9.2.7 (D-104): proof step 8 counts "Not published" as held, step 9 is named synthetic-result, and `e2e.yml` can push the proof files to a branch. K-9.2.2 results are still missing.
-Branch: `part-9-proof-commit`. Pull request: not yet opened (the owner or the caller opens it). Only the owner merges.
+Branch: `part-9-proof-commit`. Pull request #28. Only the owner merges.
 Ran here: `check:docs`, `check:readme`, `check:workflows`, `test:unit`, web unit tests.
 Not run here: the job `commit-proof` (needs GitHub), Playwright, a browser, PostgreSQL and the seven services.
 Next step: the owner runs `e2e.yml` once with `commit_proof` set to true, which confirms the job `commit-proof` and pushes a branch `proof-run-<run id>`. The owner reviews and merges that branch. Then a new session runs K-9.4, the junior review.
