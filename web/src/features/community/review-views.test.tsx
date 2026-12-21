@@ -113,7 +113,7 @@ describe("write a review (F-WEB-18)", () => {
     render(await ProductView({ client: await boughtBy(buyerCookie), id: mug.id, cookie: buyerCookie }));
     expect(screen.getByRole("heading", { level: 2, name: "Write a review" })).toBeTruthy();
     expect(screen.getByRole("radiogroup", { name: "Stars" })).toBeTruthy();
-    expect(screen.getByLabelText(/^Review/)).toBeTruthy();
+    expect(screen.getByLabelText("Review (required)")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Send review" })).toBeTruthy();
   });
 

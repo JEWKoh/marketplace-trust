@@ -8,7 +8,7 @@ import { responseSchema as orderByIdSchema } from "../../../../contracts/orders/
 import { responseSchema as orderCreateSchema } from "../../../../contracts/orders/order-create.schema";
 import { responseSchema as ordersListSchema } from "../../../../contracts/orders/orders-list.schema";
 import { responseSchema as sellerOrdersSchema } from "../../../../contracts/orders/seller-orders.schema";
-import { messagePageSchema, messageSchema, threadPageSchema } from "../../shared/lib/community-fields";
+import { messagePageSchema, messageSchema, reviewEligibilitySchema, reviewPageSchema, reviewSchema, reviewSummarySchema, sentimentTrendSchema, threadPageSchema } from "../../shared/lib/community-fields";
 import { responseSchema as healthSchema } from "../../../../contracts/service-wide/health.schema";
 import type { ClientResult, MarketplaceClient, SearchQuery, ServiceHealth, ServiceName } from "../../shared/lib/marketplace-client";
 import type { Env } from "../config/web";
@@ -64,5 +64,15 @@ export function createHttpMarketplaceClient(options: ClientOptions = {}): Market
         schema: messagePageSchema,
         cookie,
       }),
+    getListingReviews: (listingId, page) =>
+      callService({ ...communityBase, path: withQuery(`/v1/listings/${encodeURIComponent(listingId)}/reviews`, { page }), schema: reviewPageSchema }),
+    getListingReviewSummary: (listingId) => callService({ ...communityBase, path: `/v1/listings/${encodeURIComponent(listingId)}/review-summary`, schema: reviewSummarySchema }),
+    getSellerReviewSummary: (sellerId) => callService({ ...communityBase, path: `/v1/sellers/${encodeURIComponent(sellerId)}/review-summary`, schema: reviewSummarySchema }),
+    getReviewEligibility: (cookie, listingId) =>
+      callService({ ...communityBase, path: `/v1/listings/${encodeURIComponent(listingId)}/review-eligibility`, schema: reviewEligibilitySchema, cookie }),
+    createReview: (cookie, input, context) =>
+      callService({ ...communityBase, method: "POST", path: "/v1/reviews", body: input, schema: reviewSchema, cookie, clientIp: context?.clientIp }),
+    getSentimentTrend: (cookie, sellerId) =>
+      callService({ ...communityBase, path: `/v1/sellers/${encodeURIComponent(sellerId)}/sentiment-trend`, schema: sentimentTrendSchema, cookie }),
   };
 }

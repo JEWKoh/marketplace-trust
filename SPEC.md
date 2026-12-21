@@ -350,7 +350,7 @@ Covers: F-COM-04..F-COM-09, F-COM-11
 Service: web. Depends on: 6.4.
 Covers: F-WEB-17..F-WEB-19
 
-- [ ] K-6.5.1 test (web): Feature file and failing tests for the review form, the summaries and the seller trend.
+- [x] K-6.5.1 test (web): Feature file and failing tests for the review form, the summaries and the seller trend.
 - [ ] K-6.5.2 feat (web): Implement the review form, the summaries and the seller trend so that the tests pass.
 
 #### Batch 6.6: Part 6 coverage and scan report

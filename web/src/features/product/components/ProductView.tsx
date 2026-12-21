@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { formatPrice } from "../../../shared/lib/format-price";
 import { altOf, holdReasonWords } from "../../../shared/lib/listing-words";
-import type { CatalogClient } from "../../../shared/lib/marketplace-client";
-import { MessageSellerSection } from "../../community";
+import type { CatalogClient, ReviewsClient } from "../../../shared/lib/marketplace-client";
+import { MessageSellerSection, ReviewsSection } from "../../community";
 import { Breadcrumbs } from "../../../shared/ui/Breadcrumbs";
 import { ListingStatusChip } from "../../../shared/ui/ListingStatusChip";
 import { problemView } from "../../../shared/ui/ResultProblem";
 import { AddToCartButton } from "./AddToCartButton";
 
-type Props = { client: CatalogClient; id: string; cookie?: string };
+type Props = { client: CatalogClient & ReviewsClient; id: string; cookie?: string };
 
 /**
  * The product page (F-WEB-05). A listing that the visitor may not see is the not-found page: catalog answers
@@ -22,6 +22,8 @@ export async function ProductView({ client, id, cookie }: Props) {
   const listing = found.data;
   const buyable = listing.status === "published" && !listing.archived;
   const reason = holdReasonWords(listing.holdReason);
+  // Async views are called, not rendered as elements, so that every page tree is synchronous below this call.
+  const reviews = buyable ? await ReviewsSection({ client, listingId: listing.id, cookie }) : null;
   return (
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: listing.categoryName, href: `/c/${listing.categorySlug}` }, { label: listing.title }]} />
@@ -41,11 +43,11 @@ export async function ProductView({ client, id, cookie }: Props) {
             Sold by <Link href={`/s/${listing.sellerId}`}>{listing.sellerName}</Link>
           </p>
           <p className="description">{listing.description}</p>
-          <p className="muted">No reviews yet</p>
           {buyable ? <AddToCartButton listingId={listing.id} title={listing.title} /> : null}
           {buyable ? <MessageSellerSection listingId={listing.id} signedIn={cookie !== undefined} /> : null}
         </div>
       </div>
+      {reviews}
     </>
   );
 }

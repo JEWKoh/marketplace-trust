@@ -221,7 +221,7 @@ describe("http MarketplaceClient, review calls (F-WEB-17..F-WEB-19)", () => {
   });
 
   it("F-WEB-18 an error body of community is an error result", async () => {
-    const { fetchImpl } = recorder(() => Response.json({ error: { code: "E_FORBIDDEN", message: "You are not allowed to do this.", requestId: "r1" } }, { status: 403 }));
+    const { fetchImpl } = recorder(() => Response.json({ error: { code: "E_FORBIDDEN", message: "You are not allowed to do this.", requestId: "6f1c6d62-9d56-4d4b-8d3e-1f2f6e2a9b11" } }, { status: 403 }));
     expect(await createHttpMarketplaceClient({ fetchImpl, env: urls }).createReview("sid=abc", { listingId, stars: 5, body: "Lovely" })).toEqual({ kind: "error", error: { code: "E_FORBIDDEN", message: "You are not allowed to do this." } });
   });
 });
