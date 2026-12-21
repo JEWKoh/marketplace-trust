@@ -5,21 +5,19 @@ export interface FocusBox {
   left: number;
 }
 
-/** The sideways and vertical slack in px: stops closer than this in height count as one row. */
+/** The vertical slack in px for a next box that is not in the same row. */
 const rowTolerance = 4;
 
-/** The vertical centre of a box. Controls of different heights in one centred flex row share a centre and not a top. */
-function centre(box: FocusBox): number {
-  return box.top + box.height / 2;
-}
-
 /**
- * True when focus moving from prev to next follows the visual order: next is not above the previous stop by more than a row,
- * and it is either on a lower row or on the same row and not left of the previous stop. Rows are told apart by the vertical
- * centres of the boxes, so a 50 px field next to a 44 px link in one row is one row (the tops differ by 3 px).
+ * True when focus moving from prev to next follows the visual order (D-98, D-100). Two boxes are in the same row when their
+ * vertical ranges overlap, so a title that wraps to two lines in one card of a grid row does not split the row. In the same
+ * row the next box must not be left of the previous one. Otherwise the next box must not be above the previous one by more
+ * than the tolerance.
  */
 export function followsVisually(prev: FocusBox, next: FocusBox): boolean {
-  const nextCentre = centre(next);
-  const prevCentre = centre(prev);
-  return nextCentre > prevCentre - rowTolerance && (nextCentre > prevCentre + rowTolerance || next.left >= prev.left);
+  const prevBottom = prev.top + prev.height;
+  const nextBottom = next.top + next.height;
+  const sameRow = next.top < prevBottom && prev.top < nextBottom;
+  if (sameRow) return next.left >= prev.left;
+  return next.top >= prev.top - rowTolerance;
 }

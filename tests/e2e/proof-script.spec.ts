@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 import { expectNoViolations, pagesByRole } from "./axe-pages.js";
 import { addToCart, becomeSeller, checkout, createListing, proofShot, proofSteps, recordOutcome, signInSeeded, signUp, stamp } from "./proof-helpers.js";
-import { clickAndSettle, gotoWithRetry, waitForHydration } from "./page-helpers.js";
+import { clickAndSettle, gotoWithRetry, newProjectContext, waitForHydration } from "./page-helpers.js";
 
 // The proof script of SPEC.md section 23: 12 steps in order, one screenshot named for each step (NF-DOC-05, NF-DOC-04).
 // Needs web, identity, catalog, community, orders, moderation and trust running together on a real PostgreSQL, with the
@@ -107,12 +107,13 @@ test.describe("T-TST-004 the proof script, 12 steps in order (NF-TST-04, NF-DOC-
     await becomeSeller(page);
     await createListing(page, title, "CLICK NOW to claim your FREE prize!!! Winner winner, text WIN to 80085 to get cash, free entry, call now!!!");
     const status = (await page.getByText(/^Status: /).textContent()) ?? "";
-    const buyer = await browser.newPage();
+    const buyerContext = await newProjectContext(browser);
+    const buyer = await buyerContext.newPage();
     await gotoWithRetry(buyer, `/search?q=${encodeURIComponent(stamp)}`);
     const visible = await buyer.getByRole("link", { name: title }).count();
     if (status === "Status: Under review") expect(visible).toBe(0);
     recordOutcome(8, status === "Status: Under review" ? "The spam listing was held and the buyer could not see it." : `The spam listing was not held (${status}).`);
-    await buyer.close();
+    await buyerContext.close();
     await proofShot(page, 8);
   });
 
@@ -155,7 +156,7 @@ test.describe("T-TST-004 the proof script, 12 steps in order (NF-TST-04, NF-DOC-
     // The four role tests of axe-pages.spec.ts each have the full test timeout. Here the same work is one test, so it gets three times as much (D-98).
     test.slow();
     for (const role of ["visitor", "buyer", "seller", "moderator"] as const) {
-      const context = await browser.newContext();
+      const context = await newProjectContext(browser);
       await expectNoViolations(await context.newPage(), pagesByRole[role]);
       await context.close();
     }
