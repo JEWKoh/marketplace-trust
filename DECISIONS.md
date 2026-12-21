@@ -554,6 +554,11 @@ Decided: (1) Coverage was measured with `@vitest/coverage-v8` per package. Moder
 Options: add tests for the audit empty state only to raise a number (rejected, NF-TST-03).
 Why: it records what was measured and what was not.
 
+### D-88 Root type-check runs after the package installs (CI fix on pull request #18)
+Decided: (1) The `build` job of `ci.yml` failed at `npm run typecheck` of the root package ("Cannot find module 'express'", 'supertest', and implicit any errors after them). The root `tsconfig.json` includes `tests/**/*.ts`, and `tests/integration/moderation-wiring.test.ts` imports the sources and test helpers of catalog, community and moderation, whose dependencies are installed only in each package folder. The step ran before those `npm ci --ignore-scripts` steps. It passed in the sandbox because every package was installed there. Earlier pull requests passed because no root test imported service sources. (2) The root type-check step moved after the moderation install, in the same job. Nothing was removed or loosened, no version changed, `tsconfig.json` and the root dependencies are the same. It is an ordering change. (3) `tests/unit/ci-workflow.test.ts` (T-CI-004) finds the package folders that root tests import and fails when the root type-check comes before the install of one of them. (4) Checked in a clean worktree: with only the root installed `npm run typecheck` fails with 48 errors, after installing the package folders it passes. The `test` and `audit` jobs run their root steps (`npm run test:unit`, the licence audit) with the root install only, and the unit tests import no service source, so they need no change. `npm run test:integration` in `test` runs after all installs.
+Options: add express and supertest to the root package (rejected, a second copy of pinned versions); exclude the wiring test from `tsconfig.json` (rejected, it would hide the check).
+Why: correctness first, then the smaller change.
+
 ## 6. Carry-over rules table (D-29)
 
 Every rule in the earlier patterns block is listed. "N/A" means not applicable here, with the reason.
