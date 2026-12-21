@@ -387,6 +387,18 @@ describe("internal status and lookup (F-CAT-07)", () => {
     expect(overturned.body.status).toBe("published");
   });
 
+  it("T-CAT-019: [catalog] a listing that moderation blocked is not sent to moderation again by the resend", async () => {
+    const t = buildTestApp({ scorer: titleScorer });
+    const seller = signedIn(t, "seller");
+    const held = await createListing(t, seller, { title: "HOLD me" });
+    expect(t.moderation.items).toHaveLength(1);
+    const blocked = await call(t, "patch", `/internal/v1/listings/${held.id}/status`, { caller: "moderation", body: { status: "blocked" } });
+    expect(blocked.status).toBe(200);
+    const calls = t.moderation.calls;
+    await t.service.resendDue();
+    expect(t.moderation.calls).toBe(calls);
+  });
+
   it("T-CAT-020: [catalog] the same change twice answers success and changes nothing", async () => {
     const t = buildTestApp({ scorer: titleScorer });
     const seller = signedIn(t, "seller");
