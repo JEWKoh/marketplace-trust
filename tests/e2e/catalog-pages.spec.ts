@@ -1,18 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { signUp, stamp } from "./auth-helpers.js";
 
 // These tests need web, identity and catalog running together with a database, matching tokens and the seed data
 // (SPEC.md section 11). They run in GitHub Actions only, from Part 9 on. They are not run in the Part 3 sandbox.
-const password = "a long enough password";
-const stamp = `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
-
-async function signUp(page: import("@playwright/test").Page, name: string): Promise<void> {
-  await page.goto("/sign-up");
-  await page.getByLabel(/^Name/).fill(name);
-  await page.getByLabel(/^Email/).fill(`${name.toLowerCase().replace(/\W+/g, "-")}-${stamp}@example.test`);
-  await page.getByLabel(/^Password/).fill(password);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText(`Signed in as ${name}`)).toBeAttached();
-}
 
 test.describe("browse the seeded catalog (F-WEB-03..F-WEB-06)", () => {
   test("T-WEB-007 the home page shows 8 cards and 4 categories", async ({ page }) => {
