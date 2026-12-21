@@ -358,16 +358,16 @@ Covers: F-WEB-17..F-WEB-19
 Service: repo. Depends on: the other batches of Part 6.
 Covers: NF-TST-03
 
-- [ ] K-6.6.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
-- [ ] K-6.6.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
-- [ ] K-6.6.3 chore (repo): Open the Part 6 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 6 done-when list except the User check lines.
+- [x] K-6.6.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [x] K-6.6.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [x] K-6.6.3 chore (repo): Open the Part 6 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 6 done-when list except the User check lines.
 
 Done when:
 
-- [ ] A buyer can message a seller, and the seller reads and replies in the inbox.
-- [ ] A buyer with an order can write a star review and the product page shows the sentiment summary and the seller page the trend.
-- [ ] Messages and reviews are held when trust is down.
-- [ ] A review whose stars and text disagree is flagged for the queue at low priority and stays published.
+- [x] A buyer can message a seller, and the seller reads and replies in the inbox.
+- [x] A buyer with an order can write a star review and the product page shows the sentiment summary and the seller page the trend.
+- [x] Messages and reviews are held when trust is down.
+- [x] A review whose stars and text disagree is flagged for the queue at low priority and stays published.
 - [ ] User check: write a review with 5 stars and clearly negative text.
 - [ ] User check: stop trust and send a message.
 
