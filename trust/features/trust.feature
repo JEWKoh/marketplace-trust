@@ -373,3 +373,40 @@ Feature: Trust service, training pipeline and metrics.json
     Given the model and rules
     When the red-team run executes
     Then the report lists each missed case and a rate per category
+
+  # Part 8, batch 8.2: synthetic orders and the fraud model (K-8.2.1).
+  @F-TRU-12 @T-TRU-030
+  Scenario: Same seed same data
+    Given seed 42
+    When the generator runs twice
+    Then the outputs are identical
+
+  @F-TRU-12 @T-TRU-031
+  Scenario: Fraud rate is documented
+    Given a generated file
+    When the fraud share is counted
+    Then it is within 0.5 points of 3 percent
+
+  @F-TRU-12 @T-TRU-032
+  Scenario: Rules are documented
+    Given the generator source
+    When the documented rule list is compared with the code constants
+    Then every rule appears in both
+
+  @F-TRU-13 @T-TRU-033
+  Scenario: Cost table is complete
+    Given validation predictions
+    When the table is built
+    Then it has 19 rows with false positives, false negatives and total cost
+
+  @F-TRU-13 @T-TRU-034
+  Scenario: Lowest cost is chosen
+    Given a table with known costs
+    When the chooser runs
+    Then it returns the row with the lowest cost
+
+  @F-TRU-13 @T-TRU-035
+  Scenario: Baselines are costed
+    Given test predictions
+    When costs are computed
+    Then hold-nothing and hold-everything costs are reported
