@@ -1,7 +1,7 @@
 # PROGRESS.md
 
 Last completed Part: Part 9 (proof), batches 9.1 to 9.3, plus fixes after six e2e runs (D-96 to D-102). K-9.2.2 results are still missing.
-Branch: `part-9-e2e-fix-5`. Pull request pending (number to be filled in). Only the owner merges.
+Branch: `part-9-e2e-fix-5`. Pull request #26. Only the owner merges.
 Fixed in D-102 (tests only, production unchanged): T-A11Y-003 measures focus boxes in page coordinates; proof step 6 and step 8 wait for the streamed content; step 10 uses exact text.
 Ran here: `check:docs`, `test:unit`, web unit tests. The owner ran the three edits once in a copy with PostgreSQL 18.4, the seven services and Chrome (flows 38, proof 17 passed); not yet confirmed in GitHub Actions.
 Next step: the owner runs `e2e.yml` and reads the `test-results` and `service-logs` artifacts. Steps 7 to 12 have never run. Then the owner commits the artifacts to `docs/proof/`, and a new session runs K-9.4, the junior review.
