@@ -62,6 +62,74 @@ describe("CI hygiene (NF-CI-01)", () => {
   });
 });
 
+/** Steps of one job as { name, run, dir } in file order. */
+function jobSteps(text: string, job: string): Array<{ name: string; run: string; dir: string }> {
+  const start = text.search(new RegExp(`^  ${job}:\\n`, "m"));
+  const rest = text.slice(start + 1);
+  const next = rest.search(/^  [a-z-]+:\n/m);
+  const body = next === -1 ? rest : rest.slice(0, next);
+  return body
+    .split(/^ {6}- /m)
+    .slice(1)
+    .map((block) => ({
+      name: /^name: (.*)$/m.exec(block)?.[1] ?? "",
+      run: /^ {8}run: ([\s\S]*?)(?=^ {8}\S|(?![\s\S]))/m.exec(block)?.[1] ?? "",
+      dir: /^ {8}working-directory: (.*)$/m.exec(block)?.[1] ?? ".",
+    }));
+}
+
+/** Package folders (own package.json) whose sources a root test file imports. */
+function importedPackageFolders(): string[] {
+  const found = new Set<string>();
+  const walk = (dir: string): void => {
+    for (const entry of fs.readdirSync(path.join(repoRoot, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walk(rel);
+      else if (entry.name.endsWith(".ts")) {
+        const text = fs.readFileSync(path.join(repoRoot, rel), "utf8");
+        for (const m of text.matchAll(/^(?:import|export|\})[^\n]*\bfrom\s+"(?:\.\.\/)+([A-Za-z0-9_-]+)\//gm)) {
+          const folder = m[1] as string;
+          if (fs.existsSync(path.join(repoRoot, folder, "package.json"))) found.add(folder);
+        }
+      }
+    }
+  };
+  walk("tests");
+  return [...found].sort();
+}
+
+describe("CI step order (D-88)", () => {
+  it("T-CI-004 root tests import the service sources of at least catalog, community and moderation", () => {
+    expect(importedPackageFolders()).toEqual(expect.arrayContaining(["catalog", "community", "moderation"]));
+  });
+
+  const orderFailures = (text: string, folders: string[]): string[] => {
+    const steps = jobSteps(text, "build");
+    const typecheck = steps.findIndex((s) => s.dir === "." && /npm run typecheck/.test(s.run));
+    if (typecheck === -1) return ["no root typecheck step in build"];
+    const failures: string[] = [];
+    for (const folder of folders) {
+      const install = steps.findIndex((s) => s.dir === folder && /npm ci --ignore-scripts/.test(s.run));
+      if (install === -1) failures.push(`${folder}: no install step in build`);
+      else if (typecheck < install) failures.push(`${folder}: root typecheck comes before its install`);
+    }
+    return failures;
+  };
+
+  it("T-CI-004 the root type-check runs after the npm ci of every package folder a root test imports", () => {
+    expect(orderFailures(ciText(), importedPackageFolders())).toEqual([]);
+  });
+
+  it("T-CI-004 the order check fails when the root type-check comes first", () => {
+    const step = (name: string, run: string, dir?: string): string =>
+      `      - name: ${name}\n        run: ${run}\n${dir ? `        working-directory: ${dir}\n` : ""}`;
+    const wrong = `jobs:\n  build:\n    steps:\n${step("T", "npm run typecheck")}${step("I", "npm ci --ignore-scripts", "catalog")}`;
+    const right = `jobs:\n  build:\n    steps:\n${step("I", "npm ci --ignore-scripts", "catalog")}${step("T", "npm run typecheck")}`;
+    expect(orderFailures(wrong, ["catalog"])).toHaveLength(1);
+    expect(orderFailures(right, ["catalog"])).toEqual([]);
+  });
+});
+
 describe("CI jobs (NF-CI-02)", () => {
   it("T-CI-003 build, test, audit and secret-scan jobs exist", () => {
     const text = ciText();

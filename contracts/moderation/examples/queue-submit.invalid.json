@@ -1,0 +1,120 @@
+{
+  "request": [
+    {
+      "sourceType": "listing",
+      "sourceId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+      "text": "Cheap watches, click here",
+      "status": "held",
+      "reason": "spam_model",
+      "priority": "normal",
+      "actor": "u1"
+    },
+    {
+      "sourceType": "listing",
+      "sourceId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+      "text": "",
+      "status": "held",
+      "reason": "spam_model",
+      "priority": "normal"
+    },
+    {
+      "sourceType": "listing",
+      "sourceId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "status": "held",
+      "reason": "spam_model",
+      "priority": "normal"
+    },
+    {
+      "sourceType": "listing",
+      "sourceId": "not-a-uuid",
+      "text": "Cheap watches, click here",
+      "status": "held",
+      "reason": "spam_model",
+      "priority": "normal"
+    },
+    {
+      "sourceType": "listing",
+      "sourceId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+      "text": "Cheap watches, click here",
+      "status": "held",
+      "reason": "spam_model",
+      "priority": "urgent"
+    },
+    {
+      "sourceType": "listing",
+      "sourceId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+      "text": "Cheap watches, click here",
+      "status": "pending",
+      "reason": "spam_model",
+      "priority": "normal"
+    },
+    {
+      "sourceType": "listing",
+      "sourceId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+      "text": "Cheap watches, click here",
+      "status": "held",
+      "reason": "spam_model",
+      "priority": "normal",
+      "checks": {
+        "spam": 2
+      }
+    }
+  ],
+  "response": [
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "sourceService": "catalog",
+      "sourceType": "listing",
+      "sourceId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+      "ownerStatus": "held",
+      "priority": "normal",
+      "status": "open",
+      "text": "Cheap watches, click here",
+      "checks": {
+        "spam": 0.93
+      },
+      "reason": "spam_model",
+      "createdAt": "2026-12-20T18:28:20.833Z",
+      "decidedAt": null,
+      "decidedBy": null,
+      "note": null,
+      "extra": 1
+    },
+    {
+      "id": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+      "sourceService": "catalog",
+      "sourceType": "listing",
+      "sourceId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+      "ownerStatus": "held",
+      "priority": "normal",
+      "status": "done",
+      "text": "Cheap watches, click here",
+      "checks": {
+        "spam": 0.93
+      },
+      "reason": "spam_model",
+      "createdAt": "2026-12-20T18:28:20.833Z",
+      "decidedAt": null,
+      "decidedBy": null,
+      "note": null
+    },
+    {
+      "sourceService": "catalog",
+      "sourceType": "listing",
+      "sourceId": "7c1d9e22-4b6f-4a58-8d0e-1f2a3b4c5d6e",
+      "ownerStatus": "held",
+      "priority": "normal",
+      "status": "open",
+      "text": "Cheap watches, click here",
+      "checks": {
+        "spam": 0.93
+      },
+      "reason": "spam_model",
+      "createdAt": "2026-12-20T18:28:20.833Z",
+      "decidedAt": null,
+      "decidedBy": null,
+      "note": null
+    }
+  ]
+}

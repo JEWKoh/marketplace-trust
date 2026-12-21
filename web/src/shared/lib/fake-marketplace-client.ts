@@ -1,6 +1,11 @@
+import { fakeModeratorId, fakeModeratorName, fakeQueueItems } from "./fake-moderation-data";
 import { fakeCategories, fakeListings, fakePictures, fakeUserOf, type FakeListing } from "./fake-catalog-data";
 import type {
+  AuditPage,
   Categories,
+  DecisionInput,
+  QueueItem,
+  QueuePage,
   ClientResult,
   CallContext,
   CreateListingInput,
@@ -39,6 +44,8 @@ type FakeOptions = {
   reviews?: readonly (Review & { buyerId: string })[];
   /** The status that the fake gives every new review. */
   reviewStatus?: Review["status"];
+  /** The open items of the fake moderation queue. The default is three: a listing, a message and a review. */
+  queueItems?: readonly QueueItem[];
 };
 
 const pageSize = 12;
@@ -46,6 +53,7 @@ const orderPageSize = 20;
 const homeSize = 8;
 const messagePageSize = 20;
 const reviewPageSize = 10;
+const queuePageSize = 20;
 const weekMs = 7 * 24 * 60 * 60 * 1000;
 
 const refuse = (code: "E_NOT_FOUND" | "E_FORBIDDEN" | "E_UNAUTHENTICATED", message: string): ClientResult<never> => ({ kind: "error", error: { code, message } });
@@ -73,6 +81,8 @@ export class FakeMarketplaceClient implements MarketplaceClient {
   private readonly messageStatus: Message["status"];
   private reviews: (Review & { buyerId: string })[];
   private readonly reviewStatus: Review["status"];
+  private queue: QueueItem[];
+  private audit: AuditPage["items"] = [];
 
   constructor(options: FakeOptions = {}) {
     this.unavailable = options.unavailable ?? [];
@@ -80,6 +90,7 @@ export class FakeMarketplaceClient implements MarketplaceClient {
     this.messageStatus = options.messageStatus ?? "published";
     this.reviews = [...(options.reviews ?? [])];
     this.reviewStatus = options.reviewStatus ?? "published";
+    this.queue = [...(options.queueItems ?? fakeQueueItems)];
   }
 
   private down(service: ServiceName): boolean {
@@ -423,6 +434,49 @@ export class FakeMarketplaceClient implements MarketplaceClient {
       });
       return { kind: "ok", data: { weeks } };
     });
+  }
+
+  private moderationCall<T>(name: string, cookie: string, answer: () => ClientResult<T>): Promise<ClientResult<T>> {
+    this.calls.push(name);
+    if (this.down("moderation")) return Promise.resolve({ kind: "unavailable" });
+    const user = fakeUserOf(cookie);
+    if (user === null) return Promise.resolve(refuse("E_UNAUTHENTICATED", "Please sign in."));
+    // Moderation checks the role itself (NF-ZT-11). The fake knows one moderator.
+    if (user !== fakeModeratorId) return Promise.resolve(refuse("E_FORBIDDEN", "You are not allowed to do this."));
+    return Promise.resolve(answer());
+  }
+
+  getModerationQueue(cookie: string, page = 1): Promise<ClientResult<QueuePage>> {
+    return this.moderationCall("getModerationQueue", cookie, () => {
+      const rank = (item: QueueItem): number => (item.priority === "normal" ? 0 : 1);
+      const open = this.queue.filter((item) => item.status === "open").sort((a, b) => rank(a) - rank(b) || a.createdAt.localeCompare(b.createdAt));
+      return { kind: "ok", data: { items: open.slice((page - 1) * queuePageSize, page * queuePageSize), page, pageSize: 20, total: open.length } };
+    });
+  }
+
+  decideQueueItem(cookie: string, itemId: string, input: DecisionInput, _context?: CallContext): Promise<ClientResult<QueueItem>> {
+    return this.moderationCall("decideQueueItem", cookie, () => {
+      const index = this.queue.findIndex((item) => item.id === itemId);
+      const item = this.queue[index];
+      if (item === undefined) return notFound();
+      if (item.status !== "open") return { kind: "error", error: { code: "E_CONFLICT", message: "This item has already been decided." } };
+      const at = new Date().toISOString();
+      const note = input.note === undefined || input.note === "" ? null : input.note;
+      const closed: QueueItem = { ...item, status: input.decision === "approve" ? "approved" : "rejected", decidedAt: at, decidedBy: fakeModeratorId, note };
+      this.queue[index] = closed;
+      this.audit = [
+        { id: this.audit.length + 1, at, actorUserId: fakeModeratorId, actorName: fakeModeratorName, action: "decide", itemId, decision: input.decision, note, outcome: input.decision === "approve" ? "published" : "blocked" },
+        ...this.audit,
+      ];
+      return { kind: "ok", data: closed };
+    });
+  }
+
+  getModerationAudit(cookie: string, page = 1): Promise<ClientResult<AuditPage>> {
+    return this.moderationCall("getModerationAudit", cookie, () => ({
+      kind: "ok",
+      data: { items: this.audit.slice((page - 1) * queuePageSize, page * queuePageSize), page, pageSize: 20, total: this.audit.length },
+    }));
   }
 
   /** Test helper: moderation changes an order status in the real system (Part 8). */

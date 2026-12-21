@@ -381,31 +381,31 @@ Done when:
 
 Service: repo. Depends on: Part 6 pull request open.
 
-- [ ] K-7.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 6 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
-- [ ] K-7.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+- [x] K-7.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 6 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [x] K-7.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
 
 #### Batch 7.2: Moderation service
 
 Service: moderation. Depends on: 7.1.
 Covers: F-MOD-01..F-MOD-05, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
-- [ ] K-7.2.1 test (moderation): Feature file and failing tests for the moderation service.
-- [ ] K-7.2.2 feat (moderation): Implement the moderation service so that the tests pass.
+- [x] K-7.2.1 test (moderation): Feature file and failing tests for the moderation service.
+- [x] K-7.2.2 feat (moderation): Implement the moderation service so that the tests pass.
 
 #### Batch 7.3: Owner services use the real moderation service
 
 Service: integration. Depends on: 7.2.
 Covers: NF-FS-01, NF-FS-02
 
-- [ ] K-7.3.1 test (integration): Failing integration tests: a held listing and a held message reach the real queue, a decision publishes or blocks them, and a stopped moderation service leaves them held and resent.
-- [ ] K-7.3.2 feat (catalog, community): Switch the real moderation client on in catalog and community configuration, one commit per service, with no code path that skips the queue.
+- [x] K-7.3.1 test (integration): Failing integration tests: a held listing and a held message reach the real queue, a decision publishes or blocks them, and a stopped moderation service leaves them held and resent.
+- [x] K-7.3.2 feat (catalog, community): Switch the real moderation client on in catalog and community configuration, one commit per service, with no code path that skips the queue.
 
 #### Batch 7.4: Web moderator queue and decisions
 
 Service: web. Depends on: 7.2.
 Covers: F-WEB-10, NF-ZT-11, NF-ST-04
 
-- [ ] K-7.4.1 test (web): Feature file and failing tests for the moderator queue page, decisions and audit view.
+- [x] K-7.4.1 test (web): Feature file and failing tests for the moderator queue page, decisions and audit view.
 - [ ] K-7.4.2 feat (web): Implement the moderator queue page, decisions and audit view so that the tests pass.
 
 #### Batch 7.5: Part 7 coverage and scan report
@@ -413,15 +413,15 @@ Covers: F-WEB-10, NF-ZT-11, NF-ST-04
 Service: repo. Depends on: the other batches of Part 7.
 Covers: NF-TST-03
 
-- [ ] K-7.5.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
-- [ ] K-7.5.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
+- [x] K-7.5.1 chore (repo): Measure coverage per package against the section 11.1 targets, list important untested behaviour, add no test only to raise a number.
+- [x] K-7.5.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
 - [ ] K-7.5.3 chore (repo): Open the Part 7 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 7 done-when list except the User check lines.
 
 Done when:
 
-- [ ] A moderator can work the queue, approve one item and reject another, and the audit log shows both.
-- [ ] Held listings, messages and reviews from the earlier Parts reach the real queue and a decision changes their status.
-- [ ] With moderation stopped, new items stay held and are resent every 60 seconds.
+- [x] A moderator can work the queue, approve one item and reject another, and the audit log shows both.
+- [x] Held listings, messages and reviews from the earlier Parts reach the real queue and a decision changes their status.
+- [x] With moderation stopped, new items stay held and are resent every 60 seconds.
 - [ ] User check: sign in as the seeded moderator and decide an item.
 - [ ] User check: stop moderation and read the held status words.
 

@@ -207,7 +207,9 @@ export class CatalogService {
     const reason = status === "published" ? null : row.holdReason;
     const changed = await this.listings.transition(row.id, row.status, status, reason);
     if (changed === null) throw new AppError("E_CONFLICT");
-    return { id: changed.id, status: changed.status, holdReason: changed.holdReason };
+    // Moderation made this decision, so it knows the listing. Without the flag the resend would send a rejected listing again.
+    const known = status === "blocked" ? ((await this.listings.markQueued(changed.id, changed.status)) ?? changed) : changed;
+    return { id: known.id, status: known.status, holdReason: known.holdReason };
   }
 
   async internalListing(id: string): Promise<{ id: string; sellerId: string; title: string; priceCents: number; status: ItemStatus; pictureKey: string }> {

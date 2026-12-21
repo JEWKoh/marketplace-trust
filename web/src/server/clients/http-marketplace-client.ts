@@ -4,6 +4,9 @@ import { responseSchema as listingsSearchSchema } from "../../../../contracts/ca
 import { responseSchema as meListingsSchema } from "../../../../contracts/catalog/me-listings.schema";
 import { responseSchema as picturesSchema } from "../../../../contracts/catalog/pictures.schema";
 import { responseSchema as sellerListingsSchema } from "../../../../contracts/catalog/seller-listings.schema";
+import { responseSchema as auditSchema } from "../../../../contracts/moderation/audit.schema";
+import { responseSchema as decisionSchema } from "../../../../contracts/moderation/queue-decision.schema";
+import { responseSchema as queueListSchema } from "../../../../contracts/moderation/queue-list.schema";
 import { responseSchema as orderByIdSchema } from "../../../../contracts/orders/order-by-id.schema";
 import { responseSchema as orderCreateSchema } from "../../../../contracts/orders/order-create.schema";
 import { responseSchema as ordersListSchema } from "../../../../contracts/orders/orders-list.schema";
@@ -31,6 +34,7 @@ export function createHttpMarketplaceClient(options: ClientOptions = {}): Market
   const base = { service: "catalog", fetchImpl: options.fetchImpl, env: options.env } as const;
   const ordersBase = { service: "orders", fetchImpl: options.fetchImpl, env: options.env } as const;
   const communityBase = { service: "community", fetchImpl: options.fetchImpl, env: options.env } as const;
+  const moderationBase = { service: "moderation", fetchImpl: options.fetchImpl, env: options.env } as const;
   return {
     getServiceHealth(service: ServiceName): Promise<ClientResult<ServiceHealth>> {
       return callService({ service, path: "/health", schema: healthSchema, withToken: false, fetchImpl: options.fetchImpl, env: options.env });
@@ -74,5 +78,9 @@ export function createHttpMarketplaceClient(options: ClientOptions = {}): Market
       callService({ ...communityBase, method: "POST", path: "/v1/reviews", body: input, schema: reviewSchema, cookie, clientIp: context?.clientIp }),
     getSentimentTrend: (cookie, sellerId) =>
       callService({ ...communityBase, path: `/v1/sellers/${encodeURIComponent(sellerId)}/sentiment-trend`, schema: sentimentTrendSchema, cookie }),
+    getModerationQueue: (cookie, page) => callService({ ...moderationBase, path: withQuery("/v1/queue", { page }), schema: queueListSchema, cookie }),
+    decideQueueItem: (cookie, itemId, input, context) =>
+      callService({ ...moderationBase, method: "POST", path: `/v1/queue/${encodeURIComponent(itemId)}/decision`, body: input, schema: decisionSchema, cookie, clientIp: context?.clientIp }),
+    getModerationAudit: (cookie, page) => callService({ ...moderationBase, path: withQuery("/v1/audit", { page }), schema: auditSchema, cookie }),
   };
 }
