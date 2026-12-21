@@ -32,7 +32,11 @@ describe("e2e workflow (NF-DOC-04, NF-TST-04)", () => {
     for (const service of ["identity", "catalog", "community", "orders", "moderation", "web"]) {
       expect(body, service).toMatch(new RegExp(`cd ${service} && npm run start`));
     }
-    expect(body).toMatch(/trust\.src\.main|trust\/src\/main\.py/);
+    // trust.src.main and trust/src/main.py both fail: main.py imports "src.config", so it must run from the trust folder.
+    expect(body).toMatch(/\(cd trust && [^\n]*\bpython -m src\.main\b/);
+    expect(body).not.toMatch(/python -m trust\.src\.main/);
+    expect(body).toMatch(/PYTHONPATH="\$GITHUB_WORKSPACE\/contracts\/trust"/);
+    expect(body).toMatch(/MODEL_DIR="\$GITHUB_WORKSPACE\/[^"\n]+"/);
     expect(body).toMatch(/playwright test/);
     expect(body).toMatch(/--project=proof/);
     expect(body).toMatch(/--project=flows/);
