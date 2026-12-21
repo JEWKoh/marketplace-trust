@@ -73,8 +73,10 @@ test.describe("T-TST-004 the proof script, 12 steps in order (NF-TST-04, NF-DOC-
     await signInSeeded(page, "moderator1@example.test", "Mia Moderator");
     await gotoWithRetry(page, "/moderation");
     const rows = page.getByRole("row").filter({ has: page.getByRole("button", { name: "Approve" }) });
+    // The queue streams in behind a skeleton and count() does not wait, so wait until the two open items are there (the item that the
+    // seed data leaves open and the review of step 4). Fails with the real count when they never come.
+    await expect.poll(() => rows.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
     const before = await rows.count();
-    expect(before).toBeGreaterThanOrEqual(2);
     await waitForHydration(rows.first().getByRole("button", { name: "Approve" }));
     await rows.first().getByLabel(/^Note/).fill(`Approved in the proof run ${stamp}`);
     await rows.first().getByRole("button", { name: "Approve" }).click();
@@ -110,6 +112,8 @@ test.describe("T-TST-004 the proof script, 12 steps in order (NF-TST-04, NF-DOC-
     const buyerContext = await newProjectContext(browser);
     const buyer = await buyerContext.newPage();
     await gotoWithRetry(buyer, `/search?q=${encodeURIComponent(stamp)}`);
+    // Count only after the results have streamed in, or a held listing passes because the page was still empty.
+    await expect(buyer.getByRole("main")).not.toContainText("Loading");
     const visible = await buyer.getByRole("link", { name: title }).count();
     if (status === "Status: Under review") expect(visible).toBe(0);
     recordOutcome(8, status === "Status: Under review" ? "The spam listing was held and the buyer could not see it." : `The spam listing was not held (${status}).`);
@@ -138,7 +142,7 @@ test.describe("T-TST-004 the proof script, 12 steps in order (NF-TST-04, NF-DOC-
     await signUp(page, "Faye Failsafe");
     await becomeSeller(page);
     await createListing(page, `Plain desk lamp ${stamp}`, "A small lamp.");
-    await expect(page.getByText("Status: Under review")).toBeAttached();
+    await expect(page.getByText("Status: Under review", { exact: true })).toBeAttached();
     recordOutcome(10, "With trust stopped, the new listing was held.");
     await proofShot(page, 10);
   });

@@ -55,7 +55,7 @@ test.describe("web shell in a real browser (F-WEB-01, NF-A11Y-02, NF-A11Y-04)", 
       const ring = await page.evaluate(() => {
         const style = getComputedStyle(document.activeElement as Element);
         const box = (document.activeElement as Element).getBoundingClientRect();
-        return { width: style.outlineWidth, style: style.outlineStyle, offset: style.outlineOffset, top: box.top, height: box.height, left: box.left };
+        return { width: style.outlineWidth, style: style.outlineStyle, offset: style.outlineOffset, top: box.top + window.scrollY, height: box.height, left: box.left + window.scrollX };
       });
       expect(ring.style, seen.at(-1)).not.toBe("none");
       expect(ring.width, seen.at(-1)).toBe("3px");
@@ -64,7 +64,7 @@ test.describe("web shell in a real browser (F-WEB-01, NF-A11Y-02, NF-A11Y-04)", 
     }
     expect(seen).toEqual(expected);
     // Reading order: a stop is never above the previous one by more than a row, and never left of it on the same row going back.
-    // Rows are told apart by the vertical centres of the boxes, because the header row centres controls of different heights (D-98).
+    // Positions are page positions (scroll added), because Tab scrolls the focused stop into view and a screen position then looks like a jump up. Rows are told apart by the vertical ranges of the boxes (D-98).
     for (let i = 1; i < boxes.length; i += 1) {
       const prev = boxes[i - 1] as FocusBox;
       const next = boxes[i] as FocusBox;
