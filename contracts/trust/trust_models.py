@@ -106,11 +106,95 @@ class MetricsEntry(Strict):
         return self
 
 
+class CostRow(Strict):
+    threshold: float = Field(ge=0, le=1)
+    false_positives: int = Field(ge=0)
+    false_negatives: int = Field(ge=0)
+    total_cost: int = Field(ge=0)
+
+
+class FraudTestResult(Strict):
+    threshold: float = Field(ge=0, le=1)
+    false_positives: int = Field(ge=0)
+    false_negatives: int = Field(ge=0)
+    total_cost: int = Field(ge=0)
+    precision: float = Field(ge=0, le=1)
+    recall: float = Field(ge=0, le=1)
+    f1: float = Field(ge=0, le=1)
+    hold_nothing_cost: int = Field(ge=0)
+    hold_everything_cost: int = Field(ge=0)
+
+
+class FraudVariant(Strict):
+    class_weight: Literal["balanced"]
+    cost_table: list[CostRow] = Field(min_length=19, max_length=19)
+    chosen_threshold: float = Field(ge=0, le=1)
+    test: FraudTestResult
+
+
+class FraudSplit(Strict):
+    train: int = Field(ge=1)
+    validation: int = Field(ge=1)
+    test: int = Field(ge=1)
+
+
+class FraudShare(Strict):
+    train: float = Field(ge=0, le=1)
+    validation: float = Field(ge=0, le=1)
+    test: float = Field(ge=0, le=1)
+
+
+class FraudCosts(Strict):
+    missed_fraud: int = Field(ge=1)
+    held_genuine: int = Field(ge=1)
+
+
+class FraudParity(Strict):
+    rows: int = Field(ge=1)
+    max_abs_diff: float = Field(ge=0)
+    tolerance: float = Field(ge=0)
+    passed: bool
+
+
+class FraudDepthRow(Strict):
+    max_depth: int = Field(ge=2, le=6)
+    chosen_threshold: float = Field(ge=0, le=1)
+    validation_cost: int = Field(ge=0)
+
+
+class FraudModelInfo(Strict):
+    """The decision tree of the fraud model (D-93): depth 2 to 6, at least 50 training rows per leaf, every depth tried."""
+
+    type: Literal["decision_tree"]
+    max_depth: int = Field(ge=2, le=6)
+    min_samples_leaf: int = Field(ge=50)
+    depth_search: list[FraudDepthRow] = Field(min_length=5, max_length=5)
+
+
+class FraudReport(Strict):
+    """The `fraud` part of metrics.json (F-TRU-13): model, split, cost table, chosen threshold, baselines, balanced variant."""
+
+    seed: Literal[42]
+    rows: int = Field(ge=1)
+    fraud_rate: float = Field(ge=0, le=1)
+    split: FraudSplit
+    fraud_share: FraudShare
+    costs: FraudCosts
+    cost_table: list[CostRow] = Field(min_length=19, max_length=19)
+    chosen_threshold: float = Field(ge=0, le=1)
+    block_threshold: float = Field(ge=0, le=1)
+    model: FraudModelInfo
+    test: FraudTestResult
+    balanced_variant: FraudVariant
+    parity: FraudParity
+
+
 class MetricsReport(Strict):
     """metrics.json (F-TRU-10, NF-ML-01). A file written by the training pipeline, not an HTTP body."""
 
     seed: Literal[42]
     models: list[MetricsEntry] = Field(min_length=1)
+    fraud: FraudReport | None = None
 
 
 MODELS: dict[tuple[str, str], type[Strict]] = {

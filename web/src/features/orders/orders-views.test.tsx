@@ -55,6 +55,48 @@ describe("order history page (F-WEB-15)", () => {
   });
 });
 
+describe("held and blocked orders (F-WEB-22)", () => {
+  it("T-WEB-051 a held order is shown as Under review in the history and is not shown as Confirmed", async () => {
+    const { client, order } = await clientWithOrder();
+    client.setOrderStatus(order.id, "held");
+    render(await OrderHistoryView({ client, state: buyer, cookie: buyerCookie, page: 1 }));
+    const row = screen.getByRole("row", { name: new RegExp(`Order ${order.orderNumber}`) });
+    expect(within(row).getByText("Under review")).toBeTruthy();
+    expect(screen.queryByText("Confirmed")).toBeNull();
+  });
+
+  it("T-WEB-051 a blocked order is shown as Not confirmed in the history and is not shown as Confirmed", async () => {
+    const { client, order } = await clientWithOrder();
+    client.setOrderStatus(order.id, "blocked");
+    render(await OrderHistoryView({ client, state: buyer, cookie: buyerCookie, page: 1 }));
+    expect(screen.getByText("Not confirmed")).toBeTruthy();
+    expect(screen.queryByText("Confirmed")).toBeNull();
+    expect(screen.queryByText("Under review")).toBeNull();
+  });
+
+  it("T-WEB-051 the detail page of a held order says that it is not confirmed yet", async () => {
+    const { client, order } = await clientWithOrder();
+    client.setOrderStatus(order.id, "held");
+    render(await OrderDetailView({ client, state: buyer, cookie: buyerCookie, id: order.id }));
+    expect(screen.getByText("Status: Under review")).toBeTruthy();
+    expect(screen.getByText("This order is under review. It is not confirmed yet.")).toBeTruthy();
+  });
+
+  it("T-WEB-051 the detail page of a blocked order says that it was not confirmed", async () => {
+    const { client, order } = await clientWithOrder();
+    client.setOrderStatus(order.id, "blocked");
+    render(await OrderDetailView({ client, state: buyer, cookie: buyerCookie, id: order.id }));
+    expect(screen.getByText("Status: Not confirmed")).toBeTruthy();
+    expect(screen.getByText("This order was not confirmed.")).toBeTruthy();
+  });
+
+  it("T-WEB-051 a confirmed order has no review note", async () => {
+    const { client, order } = await clientWithOrder();
+    render(await OrderDetailView({ client, state: buyer, cookie: buyerCookie, id: order.id }));
+    expect(screen.queryByText(/under review|was not confirmed/i)).toBeNull();
+  });
+});
+
 describe("order confirmation and detail (F-WEB-14)", () => {
   it("T-WEB-034 the page shows the order number and the status in words, the lines and the total", async () => {
     const { client, order } = await clientWithOrder();

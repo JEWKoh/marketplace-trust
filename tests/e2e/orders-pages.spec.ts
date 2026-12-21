@@ -67,4 +67,30 @@ test.describe("cart, checkout and orders (F-WEB-13..F-WEB-16)", () => {
     await expect(page.getByRole("row", { name: /Stoneware Mug/ })).toBeAttached();
     await expect(page.getByText("Sampletown")).toHaveCount(0);
   });
+
+  test("T-WEB-051 an order that trust holds is listed as Under review and never as Confirmed (F-WEB-22)", async ({ page }) => {
+    // A new account has age 0 days, so the fraud model may hold or block the order. Whatever the decision, the words must match.
+    await signUp(page, "Hana Held");
+    await addMugToCart(page);
+    await page.getByRole("link", { name: /^Cart, 1 item/ }).click();
+    await page.getByRole("link", { name: "Checkout" }).click();
+    await page.getByLabel(/^Full name/).fill("Hana Held");
+    await page.getByLabel(/^Address line/).fill("12 Demo Street");
+    await page.getByLabel(/^City/).fill("Sampletown");
+    await page.getByLabel(/^Postcode/).fill("10115");
+    await page.getByLabel(/^Country/).fill("Demo Land");
+    await page.getByRole("button", { name: "Place order" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /^Order \d+$/ })).toBeAttached();
+    const status = (await page.getByText(/^Status: /).textContent()) ?? "";
+    await page.goto("/orders");
+    const row = page.getByRole("row", { name: /^Order \d+/ });
+    if (status === "Status: Under review") {
+      await expect(row.getByText("Under review")).toBeAttached();
+      await expect(row.getByText("Confirmed")).toHaveCount(0);
+    } else if (status === "Status: Not confirmed") {
+      await expect(row.getByText("Not confirmed")).toBeAttached();
+    } else {
+      await expect(row.getByText("Confirmed")).toBeAttached();
+    }
+  });
 });

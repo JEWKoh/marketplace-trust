@@ -96,6 +96,48 @@ export function orderStoreSuite(name: string, open: () => Promise<StoreUnderTest
       await expect(orders.ping()).resolves.toBeUndefined();
     });
 
+    it(`T-COD-002: [orders] ${name} keeps the fraud score, the queued flag and the buyer activity the same way`, async () => {
+      const { orders } = await store();
+      const base = new Date("2026-12-02T10:00:00.000Z");
+      const line: OrderLineRecord = { listingId: listingId(50), sellerId: "queue-seller", title: "Queue item", unitPriceCents: 2500, quantity: 1 };
+      const order = (n: number, country: string, minutes: number): NewOrder => ({
+        id: newId(200 + n),
+        buyerId: "queue-buyer",
+        buyerName: "Queue Buyer",
+        totalCents: 2500,
+        address: { ...validAddress, country },
+        lines: [{ ...line }],
+        createdAt: new Date(base.getTime() + minutes * 60_000),
+      });
+      expect(await orders.buyerActivity("queue-buyer", base)).toEqual({ ordersSince: 0, lastCountry: null });
+      for (const [n, country, minutes] of [[1, "Demo Land", 0], [2, "Demo Land", 10], [3, "Other Land", 20], [4, "Third Land", 30]] as const) await orders.insertPending(order(n, country, minutes));
+      expect(await orders.buyerActivity("queue-buyer", new Date(base.getTime() + 10 * 60_000))).toEqual({ ordersSince: 3, lastCountry: "Third Land" });
+      expect(await orders.buyerActivity("queue-buyer", new Date(base.getTime() + 31 * 60_000))).toEqual({ ordersSince: 0, lastCountry: "Third Land" });
+      expect(await orders.buyerActivity("nobody-here", base)).toEqual({ ordersSince: 0, lastCountry: null });
+      expect((await orders.findById(newId(201)))?.fraudScore).toBeNull();
+      const held = await orders.transition(newId(201), "pending", "held", "fraud_cost_threshold", 0.5);
+      expect(held).toMatchObject({ status: "held", holdReason: "fraud_cost_threshold", queued: false });
+      expect(held?.fraudScore).toBeCloseTo(0.5, 5);
+      const blocked = await orders.transition(newId(202), "pending", "blocked", "fraud_high", 0.93);
+      expect(blocked?.fraudScore).toBeCloseTo(0.93, 5);
+      await orders.transition(newId(203), "pending", "held", "trust_unavailable");
+      expect((await orders.findById(newId(203)))?.fraudScore).toBeNull();
+      await orders.transition(newId(204), "pending", "published", null);
+      const due = (await orders.listUnqueued(1000)).filter((o) => o.buyerId === "queue-buyer");
+      expect(due.map((o) => o.id)).toEqual([newId(201), newId(202), newId(203)]);
+      expect((await orders.listUnqueued(1)).length).toBe(1);
+      expect(await orders.markQueued(newId(201), "blocked")).toBeNull();
+      expect(await orders.markQueued(newId(204), "published")).toBeNull();
+      expect(await orders.markQueued(newId(999), "held")).toBeNull();
+      expect((await orders.markQueued(newId(201), "held"))?.queued).toBe(true);
+      expect(await orders.markQueued(newId(201), "held")).toBeNull();
+      expect((await orders.listUnqueued(1000)).filter((o) => o.buyerId === "queue-buyer").map((o) => o.id)).toEqual([newId(202), newId(203)]);
+      // a status change resets the flag, and a change without a score keeps the score
+      const moved = await orders.transition(newId(201), "held", "blocked", "fraud_cost_threshold");
+      expect(moved).toMatchObject({ status: "blocked", queued: false });
+      expect(moved?.fraudScore).toBeCloseTo(0.5, 5);
+    });
+
     it(`T-SEC-003: [orders] ${name} treats injection strings as data`, async () => {
       const t = await store();
       const seller = signedIn(t.harness, "seller", "Injection Seller");

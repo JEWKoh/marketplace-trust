@@ -11,15 +11,15 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from trust_models import TextScoreRequest
+from trust_models import OrderScoreRequest, TextScoreRequest
 
 from src.domain.errors import AppError
 from src.domain.log import format_log_line
-from src.domain.model_file import LoadedModel
+from src.domain.model_file import LoadedFraudModel, LoadedModel
 from src.domain.rate_limiter import RateLimiter
 from src.routes.service_auth import authenticate
 from src.services.checks import CheckRegistry
-from src.services.scoring import score_text
+from src.services.scoring import score_order, score_text
 
 BODY_LIMIT_BYTES = 16384
 ADDRESS_LIMIT = 600
@@ -29,6 +29,7 @@ FIXED_HEADERS = [(b"x-content-type-options", b"nosniff"), (b"cache-control", b"n
 
 # SPEC.md section 6.4: which service may call which endpoint.
 TEXT_SCORE_CALLERS = frozenset({"catalog", "community"})
+ORDER_SCORE_CALLERS = frozenset({"orders"})
 MODELS_CALLERS = frozenset({"catalog", "community", "orders"})
 
 
@@ -37,6 +38,7 @@ class AppDeps:
     tokens: Mapping[str, str]
     registry: CheckRegistry
     models: Mapping[str, LoadedModel]
+    fraud: LoadedFraudModel
     log: Callable[[str], None]
     now: Callable[[], float]  # milliseconds
     ready: Callable[[], bool] = lambda: True
@@ -187,6 +189,15 @@ def create_app(deps: AppDeps) -> FastAPI:
         except (ValueError, ValidationError):
             raise AppError("E_VALIDATION") from None
         return JSONResponse(score_text(deps.registry, parsed.context, parsed.text, parsed.stars))
+
+    @app.post("/v1/orders/score")
+    async def order_score(request: Request) -> JSONResponse:
+        raw = await _guard(request, deps, ORDER_SCORE_CALLERS)
+        try:
+            parsed = OrderScoreRequest.model_validate(json.loads(raw))
+        except (ValueError, ValidationError):
+            raise AppError("E_VALIDATION") from None
+        return JSONResponse(score_order(deps.fraud, parsed.model_dump()))
 
     @app.get("/v1/models")
     async def models(request: Request) -> JSONResponse:

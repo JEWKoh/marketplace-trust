@@ -373,3 +373,72 @@ Feature: Trust service, training pipeline and metrics.json
     Given the model and rules
     When the red-team run executes
     Then the report lists each missed case and a rate per category
+
+  # Part 8, batch 8.2: synthetic orders and the fraud model (K-8.2.1).
+  @F-TRU-12 @T-TRU-030
+  Scenario: Same seed same data
+    Given seed 42
+    When the generator runs twice
+    Then the outputs are identical
+
+  @F-TRU-12 @T-TRU-031
+  Scenario: Fraud rate is documented
+    Given a generated file
+    When the fraud share is counted
+    Then it is within 0.5 points of 3 percent
+
+  @F-TRU-12 @T-TRU-032
+  Scenario: Rules are documented
+    Given the generator source
+    When the documented rule list is compared with the code constants
+    Then every rule appears in both
+
+  @F-TRU-13 @T-TRU-033
+  Scenario: Cost table is complete
+    Given validation predictions
+    When the table is built
+    Then it has 19 rows with false positives, false negatives and total cost
+
+  @F-TRU-13 @T-TRU-034
+  Scenario: Lowest cost is chosen
+    Given a table with known costs
+    When the chooser runs
+    Then it returns the row with the lowest cost
+
+  @F-TRU-13 @T-TRU-035
+  Scenario: Baselines are costed
+    Given test predictions
+    When costs are computed
+    Then hold-nothing and hold-everything costs are reported
+
+  # Part 8, batch 8.7: the fraud model is a depth-limited decision tree (D-93, K-8.7.4).
+  @F-TRU-13 @T-TRU-036
+  Scenario: Depth is chosen on validation
+    Given the seeded orders
+    When the tree is trained for depth 2 to 6
+    Then the depth with the lowest validation cost is stored, every depth is listed in metrics.json and the test rows play no part in the choice
+
+  @F-TRU-13 @T-TRU-037
+  Scenario: Score is bounded by the leaves
+    Given an order far outside the training range
+    When it is scored
+    Then the score is not above the largest leaf value of the model file
+
+  # Part 8, batch 8.3: the order scoring endpoint (K-8.3.1).
+  @F-TRU-07 @T-TRU-017
+  Scenario: Risky order is flagged
+    Given the fraud model is loaded
+    When an order with the generator's risky pattern is scored
+    Then the decision is flag or block
+
+  @F-TRU-07 @T-TRU-018
+  Scenario: Normal order is allowed
+    Given the fraud model is loaded
+    When a typical order is scored
+    Then the decision is allow
+
+  @F-TRU-07 @T-TRU-019
+  Scenario: Missing feature is refused
+    Given any state
+    When a body without order_total_cents is posted
+    Then status is 400 E_VALIDATION

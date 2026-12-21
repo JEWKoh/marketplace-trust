@@ -14,6 +14,7 @@ interface OrderRow {
   ship_country: string;
   status: string;
   hold_reason: string | null;
+  fraud_score: number | null;
   queued: boolean;
   created_at: Date;
   updated_at: Date;
@@ -52,6 +53,7 @@ function toRecord(row: OrderRow, lines: OrderLineRecord[]): OrderRecord {
     address: toAddress(row),
     status: toStatus(row.status),
     holdReason: row.hold_reason,
+    fraudScore: row.fraud_score,
     queued: row.queued,
     createdAt: new Date(row.created_at),
     updatedAt: new Date(row.updated_at),
@@ -62,18 +64,24 @@ function toRecord(row: OrderRow, lines: OrderLineRecord[]): OrderRecord {
 /** One order by id. Every statement here lists the same columns, so a row always maps with toRecord. */
 const findSql = `
   SELECT o.id, o.order_number, o.buyer_id, o.buyer_name, o.total_cents, o.ship_name, o.ship_line1, o.ship_city, o.ship_postcode,
-         o.ship_country, o.status, o.hold_reason, o.queued, o.created_at, o.updated_at
+         o.ship_country, o.status, o.hold_reason, o.fraud_score, o.queued, o.created_at, o.updated_at
   FROM orders o WHERE o.id = $1`;
 
 const buyerPageSql = `
   SELECT o.id, o.order_number, o.buyer_id, o.buyer_name, o.total_cents, o.ship_name, o.ship_line1, o.ship_city, o.ship_postcode,
-         o.ship_country, o.status, o.hold_reason, o.queued, o.created_at, o.updated_at
+         o.ship_country, o.status, o.hold_reason, o.fraud_score, o.queued, o.created_at, o.updated_at
   FROM orders o WHERE o.buyer_id = $1 ORDER BY o.created_at DESC, o.id DESC LIMIT $2 OFFSET $3`;
+
+/** Held or blocked orders that moderation has not got yet. $1 is the batch size. */
+const unqueuedSql = `
+  SELECT o.id, o.order_number, o.buyer_id, o.buyer_name, o.total_cents, o.ship_name, o.ship_line1, o.ship_city, o.ship_postcode,
+         o.ship_country, o.status, o.hold_reason, o.fraud_score, o.queued, o.created_at, o.updated_at
+  FROM orders o WHERE o.queued = false AND o.status IN ('held', 'blocked') ORDER BY o.created_at, o.id LIMIT $1`;
 
 /** Published orders with at least one line of the seller. $1 is the seller id. */
 const sellerPageSql = `
   SELECT o.id, o.order_number, o.buyer_id, o.buyer_name, o.total_cents, o.ship_name, o.ship_line1, o.ship_city, o.ship_postcode,
-         o.ship_country, o.status, o.hold_reason, o.queued, o.created_at, o.updated_at
+         o.ship_country, o.status, o.hold_reason, o.fraud_score, o.queued, o.created_at, o.updated_at
   FROM orders o
   WHERE o.status = 'published' AND EXISTS (SELECT 1 FROM order_lines l WHERE l.order_id = o.id AND l.seller_id = $1)
   ORDER BY o.created_at DESC, o.id DESC LIMIT $2 OFFSET $3`;
@@ -123,9 +131,34 @@ export class PgOrderRepository implements OrderRepository {
     return toRecord(row, (await this.linesOf([row.id], null)).get(row.id) ?? []);
   }
 
-  async transition(id: string, from: ItemStatus, to: ItemStatus, holdReason: string | null): Promise<OrderRecord | null> {
-    const result = await this.pool.query("UPDATE orders SET status = $3, hold_reason = $4, queued = false, updated_at = now() WHERE id = $1 AND status = $2", [id, from, to, holdReason]);
+  async transition(id: string, from: ItemStatus, to: ItemStatus, holdReason: string | null, fraudScore?: number): Promise<OrderRecord | null> {
+    const result = await this.pool.query(
+      "UPDATE orders SET status = $3, hold_reason = $4, fraud_score = COALESCE($5::real, fraud_score), queued = false, updated_at = now() WHERE id = $1 AND status = $2",
+      [id, from, to, holdReason, fraudScore ?? null],
+    );
     return result.rowCount === 0 ? null : this.findById(id);
+  }
+
+  async listUnqueued(limit: number): Promise<OrderRecord[]> {
+    const rows = await this.pool.query<OrderRow>(unqueuedSql, [limit]);
+    const lines = await this.linesOf(rows.rows.map((row) => row.id), null);
+    return rows.rows.map((row) => toRecord(row, lines.get(row.id) ?? []));
+  }
+
+  async markQueued(id: string, status: ItemStatus): Promise<OrderRecord | null> {
+    const result = await this.pool.query("UPDATE orders SET queued = true WHERE id = $1 AND status = $2 AND status IN ('held', 'blocked') AND queued = false", [id, status]);
+    return result.rowCount === 0 ? null : this.findById(id);
+  }
+
+  async buyerActivity(buyerId: string, since: Date): Promise<{ ordersSince: number; lastCountry: string | null }> {
+    const result = await this.pool.query<{ orders_since: number; last_country: string | null }>(
+      `SELECT count(*) FILTER (WHERE created_at >= $2)::integer AS orders_since,
+              (SELECT ship_country FROM orders WHERE buyer_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1) AS last_country
+       FROM orders WHERE buyer_id = $1`,
+      [buyerId, since],
+    );
+    const row = result.rows[0];
+    return { ordersSince: row?.orders_since ?? 0, lastCountry: row?.last_country ?? null };
   }
 
   async listByBuyer(buyerId: string, page: number, pageSize: number): Promise<Page<OrderRecord>> {

@@ -55,6 +55,8 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 | F-TRU-13 | Cost table is complete | validation predictions | the table is built | it has 19 rows with false positives, false negatives and total cost | K-8.2.2 |
 | F-TRU-13 | Lowest cost is chosen | a table with known costs | the chooser runs | it returns the row with the lowest cost | K-8.2.2 |
 | F-TRU-13 | Baselines are costed | test predictions | costs are computed | hold-nothing and hold-everything costs are reported | K-8.2.2 |
+| F-TRU-13 | Depth is chosen on validation | the seeded orders | the tree is trained for depth 2 to 6 | the depth with the lowest validation cost is stored and every depth is listed in metrics.json | K-8.7.5 |
+| F-TRU-13 | Score is bounded by the leaves | an order far outside the training range | it is scored | the score is not above the largest leaf value of the file | K-8.7.5 |
 | F-TRU-07 | Risky order is flagged | the fraud model is loaded | an order with the generator's risky pattern is scored | the decision is flag or block | K-8.3.2 |
 | F-TRU-07 | Normal order is allowed | the fraud model is loaded | a typical order is scored | the decision is allow | K-8.3.2 |
 | F-TRU-07 | Missing feature is refused | any state | a body without order_total_cents is posted | status is 400 E_VALIDATION | K-8.3.2 |
@@ -76,6 +78,8 @@ The web pages for this Part are specified in the web sections of `part-1-platfor
 | T-TRU-033 | unit | trust module | Cost table is complete | it has 19 rows with false positives, false negatives and total cost | K-8.2.1 |
 | T-TRU-034 | unit | trust module | Lowest cost is chosen | it returns the row with the lowest cost | K-8.2.1 |
 | T-TRU-035 | unit | trust module | Baselines are costed | hold-nothing and hold-everything costs are reported | K-8.2.1 |
+| T-TRU-036 | unit | trust module | Depth is chosen on validation | the depth with the lowest validation cost is stored and every depth is listed in metrics.json | K-8.7.4 |
+| T-TRU-037 | unit | trust module | Score is bounded by the leaves | the score is not above the largest leaf value of the file | K-8.7.4 |
 | T-TRU-017 | API | trust HTTP API | Risky order is flagged | the decision is flag or block | K-8.3.1 |
 | T-TRU-018 | API | trust HTTP API | Normal order is allowed | the decision is allow | K-8.3.1 |
 | T-TRU-019 | API | trust HTTP API | Missing feature is refused | status is 400 E_VALIDATION | K-8.3.1 |
@@ -94,7 +98,7 @@ Each ID above covers exactly one requirement. This table is the coverage map.
 | Requirement | IDs |
 |---|---|
 | F-TRU-12 | T-TRU-030, T-TRU-031, T-TRU-032 |
-| F-TRU-13 | T-TRU-033, T-TRU-034, T-TRU-035 |
+| F-TRU-13 | T-TRU-033, T-TRU-034, T-TRU-035, T-TRU-036, T-TRU-037 |
 | F-TRU-07 | T-TRU-017, T-TRU-018, T-TRU-019 |
 | F-ORD-06 | T-ORD-015, T-ORD-016, T-ORD-017, T-ORD-018, T-ORD-019 |
 | F-WEB-22 | T-WEB-051, T-WEB-052 |

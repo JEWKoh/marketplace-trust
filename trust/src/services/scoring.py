@@ -1,9 +1,11 @@
 """Runs every handler that applies and builds the response. It knows no concrete check (NF-COD-04)."""
+from collections.abc import Mapping
 from typing import Any
 
-from trust_models import TextScoreResponse
+from trust_models import OrderScoreResponse, TextScoreResponse
 
 from src.domain.decisions import worst
+from src.domain.model_file import LoadedFraudModel
 from src.services.checks import CheckRegistry
 
 MISMATCH_REASON = "rating_text_mismatch"
@@ -33,3 +35,21 @@ def score_text(registry: CheckRegistry, context: str, text: str, stars: int | No
         body["disagreement"] = disagreement
     # The response is checked against the contract before it leaves (NF-SEC-01).
     return TextScoreResponse.model_validate(body).model_dump(mode="json", exclude_unset=True)
+
+
+def score_order(fraud: LoadedFraudModel, features: Mapping[str, int]) -> dict[str, Any]:
+    """Fraud probability and decision: flag at the stored threshold and below the block threshold, block at or above it."""
+    score = fraud.model.probability(features)
+    if score >= fraud.block_threshold:
+        decision, reason = "block", "fraud_high"
+    elif score >= fraud.flag_threshold:
+        decision, reason = "flag", "fraud_cost_threshold"
+    else:
+        decision, reason = "allow", "none"
+    body = {
+        "score": score,
+        "decision": decision,
+        "reason": reason,
+        "thresholds": {"flag": fraud.flag_threshold, "block": fraud.block_threshold},
+    }
+    return OrderScoreResponse.model_validate(body).model_dump(mode="json")
