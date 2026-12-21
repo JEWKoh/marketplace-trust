@@ -22,6 +22,10 @@ import type {
   threadPageSchema,
 } from "./community-fields";
 import type { ErrorCode } from "../../../../contracts/errors";
+import type { responseSchema as auditSchema } from "../../../../contracts/moderation/audit.schema";
+import type { requestSchema as decisionRequest } from "../../../../contracts/moderation/queue-decision.schema";
+import type { responseSchema as queueListSchema } from "../../../../contracts/moderation/queue-list.schema";
+import type { queueItem } from "../../../../contracts/moderation/queue-fields";
 import type { requestSchema as placeOrderRequest } from "../../../../contracts/orders/order-create.schema";
 import type { order, orderPage, sellerOrderPage } from "../../../../contracts/orders/order-fields";
 
@@ -128,5 +132,20 @@ export interface ReviewsClient {
   getSentimentTrend(cookie: string, sellerId: string): Promise<ClientResult<SentimentTrend>>;
 }
 
+export type QueueItem = z.infer<typeof queueItem>;
+export type QueuePage = z.infer<typeof queueListSchema>;
+export type AuditPage = z.infer<typeof auditSchema>;
+export type DecisionInput = z.infer<typeof decisionRequest>;
+
+/**
+ * The moderation use cases of web (F-WEB-10). Every call needs the session cookie of the visitor. Moderation checks the
+ * moderator role itself (NF-ZT-11), web only shows the answer. The actor of a decision is the session user.
+ */
+export interface ModerationClient {
+  getModerationQueue(cookie: string, page?: number): Promise<ClientResult<QueuePage>>;
+  decideQueueItem(cookie: string, itemId: string, input: DecisionInput, context?: CallContext): Promise<ClientResult<QueueItem>>;
+  getModerationAudit(cookie: string, page?: number): Promise<ClientResult<AuditPage>>;
+}
+
 /** Feature interfaces are added here as their Parts are built. */
-export interface MarketplaceClient extends ServiceHealthClient, CatalogClient, OrdersClient, CommunityClient, ReviewsClient {}
+export interface MarketplaceClient extends ServiceHealthClient, CatalogClient, OrdersClient, CommunityClient, ReviewsClient, ModerationClient {}
