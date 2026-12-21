@@ -16,7 +16,7 @@ Datasets are downloaded by the training workflow in GitHub Actions into a runner
 | Sentiment | fancyzhx/amazon_polarity (Hugging Face) | Apache License 2.0 per the card (uploader's claim, see 3) | 1,800,000 training and 200,000 test samples per class, about 1.15 GB | 100,000 train, 20,000 test | fixed seed 42, stratified by label |
 | Moderation | google/civil_comments (Hugging Face) | cc0-1.0 (checked 2026-12-21, see 4) | 1,804,874 train, 97,320 validation, 97,320 test, download about 422 MB in metadata | 100,000 train, 20,000 test | fixed seed 42 |
 | Spam | UCI SMS Spam Collection | CC BY 4.0 per UCI (the Hugging Face copy says unknown, see 5) | 5,574 English messages | all rows | 80/20 stratified split, seed 42 |
-| Fraud | synthetic orders from the repository's generator | not applicable (own code) | 20,000 orders | all rows | split 60/20/20 stratified, seed 42 |
+| Fraud | synthetic orders from the repository's generator | not applicable (own code) | 200,000 orders (D-94, was 20,000) | all rows | split 60/20/20 stratified, seed 42 |
 
 Rows and sizes in the table come from the 2026-12-21 search results (see each section for the exact wording). Anything not stated there is Not verified. The training sample sizes are decisions (D-16), not facts about the sources.
 
@@ -67,7 +67,7 @@ The README states: fraud metrics measure how well a model recovers rules that th
 
 ### 6.1 Documented generator rules (to be matched by the code and checked by a test, F-TRU-12)
 
-Output: 20,000 orders with seed 42, identical bytes for the same seed. Fraud rate 3 percent. Label noise 2 percent: after labelling, 2 percent of all labels are flipped at random, half from fraud to genuine and half from genuine to fraud, so the fraud rate stays at 3 percent (D-89).
+Output: 200,000 orders with seed 42, identical bytes for the same seed (D-94 raised this from 20,000; the CSV is about 4.2 MB, so it is generated in memory in the training run and is not committed, as the other datasets are). Fraud rate 3 percent. Label noise 2 percent: after labelling, 2 percent of all labels are flipped at random, half from fraud to genuine and half from genuine to fraud, so the fraud rate stays at 3 percent (D-89).
 
 Features and how they are drawn:
 

@@ -491,6 +491,15 @@ Covers: F-TRU-13, F-TRU-08
 - [x] K-8.7.5 feat (trust): Train, export and score the decision tree; regenerate fraud.json and the `fraud` key of metrics.json.
 - [x] K-8.7.6 docs (repo): D-93, README numbers and Limitations, PROGRESS.md, tick the batch.
 
+#### Batch 8.8: Synthetic orders enlarged to 200000 (D-94)
+
+Service: trust. Depends on: 8.7.
+Covers: F-TRU-12, F-TRU-13
+
+- [x] K-8.8.1 test (trust): Fraud tests expect 200000 orders and a 120000, 40000, 40000 split (failing).
+- [x] K-8.8.2 feat (trust): Set the order count to 200000; regenerate fraud.json and the `fraud` key of metrics.json.
+- [x] K-8.8.3 docs (repo): D-94, DATA.md, README numbers, PROGRESS.md, tick the batch.
+
 Done when:
 
 - [x] The synthetic generator, fraud model, cost table and stored threshold exist and the README quotes only numbers from metrics.json.
@@ -621,7 +630,7 @@ Every number below is written once here and copied unchanged. A script (NF-DOC-0
 | Sentiment trend | last 8 weeks, weeks start Monday, UTC |
 | Fraud costs | missed fraud 50 units, wrongly held order 5 units, grid of thresholds 0.05 to 0.95 in steps of 0.05 |
 | Fraud block threshold | 0.9. The flag threshold is chosen by cost and stored in the model file |
-| Synthetic orders | 20000 orders, 3 percent fraud, 2 percent label noise, split 60, 20, 20, seed 42 |
+| Synthetic orders | 200000 orders (D-94, was 20000), 3 percent fraud, 2 percent label noise, split 60, 20, 20 (120000, 40000, 40000), seed 42 |
 | Training seed | 42 |
 | Text model settings | words and word pairs, up to 20000 terms (sentiment, toxicity) or 5000 terms (spam, injection), sublinear term frequency, L2 norm, logistic regression with C 1.0 |
 | Model file size cap | 5 MB |

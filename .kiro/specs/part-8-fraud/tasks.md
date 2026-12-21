@@ -75,3 +75,14 @@ Depends on: Batch 8.6
 | K-8.7.4 | test | Feature scenarios and failing tests for the tree model, its file checks (including a malformed tree), the parity on every test row and the bounded score. | F-TRU-13, F-TRU-08 | T-TRU-020, T-TRU-022, T-TRU-036, T-TRU-037 | K-8.7.3 |
 | K-8.7.5 | feat | Train, export and score the decision tree; regenerate fraud.json and the `fraud` key of metrics.json. | F-TRU-13, F-TRU-08 | T-TRU-020, T-TRU-022, T-TRU-036, T-TRU-037 | K-8.7.4 |
 | K-8.7.6 | docs | D-93, README numbers and Limitations, PROGRESS.md, tick the batch. | none | none | K-8.7.5 |
+
+## Batch 8.8: Synthetic orders enlarged to 200000 (D-94)      Services touched: trust (and repo-level documents)
+
+Covers: F-TRU-12, F-TRU-13
+Depends on: Batch 8.7
+
+| Task | Commit type | Description | F-IDs | T-IDs | Depends on |
+|---|---|---|---|---|---|
+| K-8.8.1 | test | Fraud tests expect 200000 orders and a 120000, 40000, 40000 split (failing). | F-TRU-12, F-TRU-13 | T-TRU-030, T-TRU-031, T-TRU-022 | K-8.7.6 |
+| K-8.8.2 | feat | Set the order count to 200000; regenerate fraud.json and the `fraud` key of metrics.json. | F-TRU-12, F-TRU-13 | T-TRU-030, T-TRU-022, T-TRU-036 | K-8.8.1 |
+| K-8.8.3 | docs | D-94, DATA.md, README numbers, PROGRESS.md, tick the batch. | none | none | K-8.8.2 |

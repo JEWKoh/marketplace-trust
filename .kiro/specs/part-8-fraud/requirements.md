@@ -19,7 +19,7 @@ Out of scope: nothing beyond what the lines above state.
 
 ### F-TRU-12: Synthetic order generator   (Part 8)
 
-- R1. WHEN the generator runs with seed 42 THE system SHALL create 20000 orders with a documented fraud rate of 3 percent and documented rules plus 2 percent label noise.
+- R1. WHEN the generator runs with seed 42 THE system SHALL create 200000 orders with a documented fraud rate of 3 percent and documented rules plus 2 percent label noise.
 - R2. THE same seed SHALL give byte-identical output.
 - R3. THE documentation SHALL state that results show how well a model recovers the generator's rules and say nothing about real fraud.
 
