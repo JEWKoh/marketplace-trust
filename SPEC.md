@@ -389,8 +389,8 @@ Service: repo. Depends on: Part 6 pull request open.
 Service: moderation. Depends on: 7.1.
 Covers: F-MOD-01..F-MOD-05, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-11, NF-ZT-01..NF-ZT-06, NF-DAT-03, NF-FS-01, NF-FS-02, NF-COD-01, NF-COD-03, NF-SEC-15, NF-SEC-17
 
-- [ ] K-7.2.1 test (moderation): Feature file and failing tests for the moderation service.
-- [ ] K-7.2.2 feat (moderation): Implement the moderation service so that the tests pass.
+- [x] K-7.2.1 test (moderation): Feature file and failing tests for the moderation service.
+- [x] K-7.2.2 feat (moderation): Implement the moderation service so that the tests pass.
 
 #### Batch 7.3: Owner services use the real moderation service
 
