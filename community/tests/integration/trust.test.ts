@@ -240,13 +240,15 @@ describe("messages scored by trust (F-COM-03)", () => {
 });
 
 describe("the moderation client", () => {
+  // Moderation answers with the queue item of contracts/moderation (the answer was an unchecked object before Part 7).
+  const queueItemExample = (JSON.parse(readFileSync(`${repoRoot}/contracts/moderation/examples/queue-submit.valid.json`, "utf8")) as { response: unknown[] }).response[0];
   const item = { sourceType: "message", sourceId: "abc", text: "t", status: "held", reason: "spam_model", priority: "normal" } as const;
 
   it("T-COM-010: [community] the item goes to POST /internal/v1/queue with the community token and fails on a refusal or a bad body", async () => {
     const seen: { url: string; authorization: string | null; body: unknown }[] = [];
     const ok: typeof fetch = async (input, init) => {
       seen.push({ url: String(input), authorization: new Headers(init?.headers).get("Authorization"), body: JSON.parse(String(init?.body)) });
-      return new Response(JSON.stringify({ id: "q1" }), { status: 201, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify(queueItemExample), { status: 201, headers: { "Content-Type": "application/json" } });
     };
     await new HttpModerationClient({ baseUrl: "http://moderation.test", token, fetchImpl: ok }).submit(item);
     expect(seen).toEqual([{ url: "http://moderation.test/internal/v1/queue", authorization: `Bearer ${token}`, body: item }]);
