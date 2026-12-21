@@ -97,3 +97,18 @@ describe("T-WEB-034 waits for the cart page before it asserts on it (D-98)", () 
     expect(block).not.toMatch(/getByText\("Stoneware Mug"\)/);
   });
 });
+
+describe("proof script steps 4 and 12 (D-98)", () => {
+  const proof = (): string => readRepoFile("tests/e2e/proof-script.spec.ts");
+
+  it("T-TST-004 step 4 finds the review field by role, because getByLabel(/^Review/) also matches the section labelled Reviews (aria-labelledby)", () => {
+    expect(proof()).toMatch(/getByRole\("textbox", \{ name: \/\^Review\/ \}\)/);
+    expect(proof()).not.toMatch(/getByLabel\(\/\^Review\/\)/);
+    expect(readRepoFile("web/src/features/community/components/ReviewsSection.tsx")).toMatch(/aria-labelledby="reviews-title"/);
+  });
+
+  it("T-TST-004 step 12 runs the work of four axe tests in one test, so it has four times the test timeout", () => {
+    expect(proof()).toMatch(/test\.setTimeout\(4 \* 150_000\)/);
+    expect(readRepoFile("tests/e2e/playwright.config.ts")).toMatch(/timeout: 150_000/);
+  });
+});

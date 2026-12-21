@@ -51,7 +51,7 @@ test.describe("T-TST-004 the proof script, 12 steps in order (NF-TST-04, NF-DOC-
     await gotoWithRetry(page, "/search?q=Scarf");
     await page.getByRole("link", { name: "Wool Scarf" }).click();
     await page.getByRole("radio", { name: "5 stars" }).click();
-    await page.getByLabel(/^Review/).fill(`Terrible. It fell apart and I hate it, a complete waste of money. ${stamp}`);
+    await page.getByRole("textbox", { name: /^Review/ }).fill(`Terrible. It fell apart and I hate it, a complete waste of money. ${stamp}`);
     await page.getByRole("button", { name: "Send review" }).click();
     await expect(page.getByText(/^Status: /)).toBeAttached();
     await proofShot(page, 4);
@@ -149,6 +149,8 @@ test.describe("T-TST-004 the proof script, 12 steps in order (NF-TST-04, NF-DOC-
   });
 
   test("step 12: axe on every page of UIUX.md at 320, 768 and 1280 px reports no violations", async ({ page, browser }) => {
+    // The four role tests of axe-pages.spec.ts each have the full test timeout. Here the same work is one test, so it has four times as much (D-98).
+    test.setTimeout(4 * 150_000);
     for (const role of ["visitor", "buyer", "seller", "moderator"] as const) {
       const context = await browser.newContext();
       await expectNoViolations(await context.newPage(), pagesByRole[role]);
