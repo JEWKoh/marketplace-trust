@@ -150,7 +150,7 @@ describe("http MarketplaceClient, community calls (F-WEB-12)", () => {
   });
 
   it("F-WEB-12 an error body of community is an error result", async () => {
-    const { fetchImpl } = recorder(() => Response.json({ error: { code: "E_NOT_FOUND", message: "We could not find that.", requestId: "r1" } }, { status: 404 }));
+    const { fetchImpl } = recorder(() => Response.json({ error: { code: "E_NOT_FOUND", message: "We could not find that.", requestId: "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e" } }, { status: 404 }));
     const result = await createHttpMarketplaceClient({ fetchImpl, env: urls }).getThread("sid=abc", message.listingId, "u-buyer-1");
     expect(result).toEqual({ kind: "error", error: { code: "E_NOT_FOUND", message: "We could not find that." } });
   });

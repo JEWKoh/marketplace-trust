@@ -8,6 +8,7 @@ import { responseSchema as orderByIdSchema } from "../../../../contracts/orders/
 import { responseSchema as orderCreateSchema } from "../../../../contracts/orders/order-create.schema";
 import { responseSchema as ordersListSchema } from "../../../../contracts/orders/orders-list.schema";
 import { responseSchema as sellerOrdersSchema } from "../../../../contracts/orders/seller-orders.schema";
+import { messagePageSchema, messageSchema, threadPageSchema } from "../../shared/lib/community-fields";
 import { responseSchema as healthSchema } from "../../../../contracts/service-wide/health.schema";
 import type { ClientResult, MarketplaceClient, SearchQuery, ServiceHealth, ServiceName } from "../../shared/lib/marketplace-client";
 import type { Env } from "../config/web";
@@ -29,6 +30,7 @@ function withQuery(path: string, fields: Record<string, string | number | undefi
 export function createHttpMarketplaceClient(options: ClientOptions = {}): MarketplaceClient {
   const base = { service: "catalog", fetchImpl: options.fetchImpl, env: options.env } as const;
   const ordersBase = { service: "orders", fetchImpl: options.fetchImpl, env: options.env } as const;
+  const communityBase = { service: "community", fetchImpl: options.fetchImpl, env: options.env } as const;
   return {
     getServiceHealth(service: ServiceName): Promise<ClientResult<ServiceHealth>> {
       return callService({ service, path: "/health", schema: healthSchema, withToken: false, fetchImpl: options.fetchImpl, env: options.env });
@@ -52,5 +54,15 @@ export function createHttpMarketplaceClient(options: ClientOptions = {}): Market
     getOrders: (cookie, page) => callService({ ...ordersBase, path: withQuery("/v1/orders", { page }), schema: ordersListSchema, cookie }),
     getOrder: (cookie, id) => callService({ ...ordersBase, path: `/v1/orders/${encodeURIComponent(id)}`, schema: orderByIdSchema, cookie }),
     getSellerOrders: (cookie, page) => callService({ ...ordersBase, path: withQuery("/v1/seller/orders", { page }), schema: sellerOrdersSchema, cookie }),
+    sendMessage: (cookie, input, context) =>
+      callService({ ...communityBase, method: "POST", path: "/v1/messages", body: input, schema: messageSchema, cookie, clientIp: context?.clientIp }),
+    getInbox: (cookie, page) => callService({ ...communityBase, path: withQuery("/v1/inbox", { page }), schema: threadPageSchema, cookie }),
+    getThread: (cookie, listingId, buyerId, page) =>
+      callService({
+        ...communityBase,
+        path: withQuery(`/v1/threads/${encodeURIComponent(listingId)}/${encodeURIComponent(buyerId)}/messages`, { page }),
+        schema: messagePageSchema,
+        cookie,
+      }),
   };
 }

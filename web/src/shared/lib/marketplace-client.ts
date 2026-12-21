@@ -9,6 +9,7 @@ import type { requestSchema as createRequest } from "../../../../contracts/catal
 import type { listingDetail, listingPage, ownListingPage, sortField } from "../../../../contracts/catalog/listing-fields";
 import type { requestSchema as updateRequest } from "../../../../contracts/catalog/listing-update.schema";
 import type { responseSchema as picturesSchema } from "../../../../contracts/catalog/pictures.schema";
+import type { messagePageSchema, messageSchema, sendMessageSchema, threadPageSchema } from "./community-fields";
 import type { ErrorCode } from "../../../../contracts/errors";
 import type { requestSchema as placeOrderRequest } from "../../../../contracts/orders/order-create.schema";
 import type { order, orderPage, sellerOrderPage } from "../../../../contracts/orders/order-fields";
@@ -81,5 +82,20 @@ export interface OrdersClient {
   getSellerOrders(cookie: string, page?: number): Promise<ClientResult<SellerOrderPage>>;
 }
 
+export type Message = z.infer<typeof messageSchema>;
+export type ThreadPage = z.infer<typeof threadPageSchema>;
+export type MessagePage = z.infer<typeof messagePageSchema>;
+export type SendMessageInput = z.infer<typeof sendMessageSchema>;
+
+/**
+ * The community use cases of web for messages (F-WEB-12). Every call needs the session cookie of the visitor.
+ * Community decides who may write and who sees what (NF-SEC-03), web only shows the answer.
+ */
+export interface CommunityClient {
+  sendMessage(cookie: string, input: SendMessageInput, context?: CallContext): Promise<ClientResult<Message>>;
+  getInbox(cookie: string, page?: number): Promise<ClientResult<ThreadPage>>;
+  getThread(cookie: string, listingId: string, buyerId: string, page?: number): Promise<ClientResult<MessagePage>>;
+}
+
 /** Feature interfaces are added here as their Parts are built. */
-export interface MarketplaceClient extends ServiceHealthClient, CatalogClient, OrdersClient {}
+export interface MarketplaceClient extends ServiceHealthClient, CatalogClient, OrdersClient, CommunityClient {}

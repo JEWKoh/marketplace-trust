@@ -4,6 +4,10 @@ import type {
   ClientResult,
   CallContext,
   CreateListingInput,
+  Message,
+  MessagePage,
+  SendMessageInput,
+  ThreadPage,
   ListingDetail,
   ListingPage,
   MarketplaceClient,
@@ -23,11 +27,14 @@ type FakeOptions = {
   unavailable?: readonly ServiceName[] | "all";
   /** The listings the fake catalog starts with. The default is the 12 seeded ones. */
   listings?: readonly FakeListing[];
+  /** The status that the fake gives every new message. Community decides it through trust in the real system. */
+  messageStatus?: Message["status"];
 };
 
 const pageSize = 12;
 const orderPageSize = 20;
 const homeSize = 8;
+const messagePageSize = 20;
 
 const refuse = (code: "E_NOT_FOUND" | "E_FORBIDDEN" | "E_UNAUTHENTICATED", message: string): ClientResult<never> => ({ kind: "error", error: { code, message } });
 const notFound = (): ClientResult<never> => refuse("E_NOT_FOUND", "We could not find that.");
@@ -50,10 +57,13 @@ export class FakeMarketplaceClient implements MarketplaceClient {
   private readonly unavailable: readonly ServiceName[] | "all";
   private listings: FakeListing[];
   private orders: (Order & { buyerId: string })[] = [];
+  private messages: Message[] = [];
+  private readonly messageStatus: Message["status"];
 
   constructor(options: FakeOptions = {}) {
     this.unavailable = options.unavailable ?? [];
     this.listings = [...(options.listings ?? fakeListings)];
+    this.messageStatus = options.messageStatus ?? "published";
   }
 
   private down(service: ServiceName): boolean {
@@ -227,6 +237,76 @@ export class FakeMarketplaceClient implements MarketplaceClient {
           createdAt: order.createdAt,
         }));
       return { kind: "ok", data: { items: mine.slice((page - 1) * orderPageSize, page * orderPageSize), page, pageSize: orderPageSize, total: mine.length } };
+    });
+  }
+
+  private messageCall<T>(name: string, answer: () => ClientResult<T>): Promise<ClientResult<T>> {
+    this.calls.push(name);
+    return Promise.resolve(this.down("community") ? { kind: "unavailable" } : answer());
+  }
+
+  /** The messages that a user may see: only the participants of a thread, the other side's messages only when published (NF-FS-01). */
+  private visibleTo(user: string): Message[] {
+    return this.messages.filter((message) => {
+      const sellerId = this.listings.find((listing) => listing.id === message.listingId)?.sellerId;
+      const participant = message.buyerId === user || sellerId === user;
+      return participant && (message.senderId === user || message.status === "published");
+    });
+  }
+
+  sendMessage(cookie: string, input: SendMessageInput, _context?: CallContext): Promise<ClientResult<Message>> {
+    return this.messageCall("sendMessage", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      const listing = this.listings.find((candidate) => candidate.id === input.listingId && candidate.status === "published" && !candidate.archived);
+      if (listing === undefined) return notFound();
+      let buyerId = user;
+      if (listing.sellerId === user) {
+        const known = input.buyerId !== undefined && this.messages.some((m) => m.listingId === listing.id && m.buyerId === input.buyerId && m.status === "published");
+        if (input.buyerId === undefined || !known) return refuse("E_FORBIDDEN", "You are not allowed to do this.");
+        buyerId = input.buyerId;
+      } else if (input.buyerId !== undefined && input.buyerId !== user) {
+        return refuse("E_FORBIDDEN", "You are not allowed to do this.");
+      }
+      const message: Message = {
+        id: crypto.randomUUID(),
+        listingId: listing.id,
+        buyerId,
+        senderId: user,
+        body: input.body,
+        status: this.messageStatus,
+        createdAt: new Date(Date.UTC(2026, 0, 1) + this.messages.length * 1000).toISOString(),
+      };
+      this.messages.push(message);
+      return { kind: "ok", data: message };
+    });
+  }
+
+  getInbox(cookie: string, page = 1): Promise<ClientResult<ThreadPage>> {
+    return this.messageCall("getInbox", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      const last = new Map<string, Message>();
+      for (const message of this.visibleTo(user)) last.set(`${message.listingId}/${message.buyerId}`, message);
+      const threads = [...last.values()]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map((lastMessage) => ({
+          listingId: lastMessage.listingId,
+          buyerId: lastMessage.buyerId,
+          sellerId: this.listings.find((listing) => listing.id === lastMessage.listingId)?.sellerId ?? "",
+          lastMessage,
+        }));
+      return { kind: "ok", data: { items: threads.slice((page - 1) * messagePageSize, page * messagePageSize), page, pageSize: messagePageSize, total: threads.length } };
+    });
+  }
+
+  getThread(cookie: string, listingId: string, buyerId: string, page = 1): Promise<ClientResult<MessagePage>> {
+    return this.messageCall("getThread", () => {
+      const user = fakeUserOf(cookie);
+      if (user === null) return refuse("E_UNAUTHENTICATED", "Please sign in.");
+      const shown = this.visibleTo(user).filter((message) => message.listingId === listingId && message.buyerId === buyerId);
+      if (shown.length === 0) return notFound();
+      return { kind: "ok", data: { items: shown.slice((page - 1) * messagePageSize, page * messagePageSize), page, pageSize: messagePageSize, total: shown.length } };
     });
   }
 

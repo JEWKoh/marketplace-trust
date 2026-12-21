@@ -334,7 +334,7 @@ Covers: F-COM-01..F-COM-03, F-COM-10, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05
 Service: web. Depends on: 6.2.
 Covers: F-WEB-12
 
-- [ ] K-6.3.1 test (web): Feature file and failing tests for the inbox and the message seller form.
+- [x] K-6.3.1 test (web): Feature file and failing tests for the inbox and the message seller form.
 - [ ] K-6.3.2 feat (web): Implement the inbox and the message seller form so that the tests pass.
 
 #### Batch 6.4: Community product reviews and sentiment

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatPrice } from "../../../shared/lib/format-price";
 import { altOf, holdReasonWords } from "../../../shared/lib/listing-words";
 import type { CatalogClient } from "../../../shared/lib/marketplace-client";
+import { MessageSellerSection } from "../../community";
 import { Breadcrumbs } from "../../../shared/ui/Breadcrumbs";
 import { ListingStatusChip } from "../../../shared/ui/ListingStatusChip";
 import { problemView } from "../../../shared/ui/ResultProblem";
@@ -42,6 +43,7 @@ export async function ProductView({ client, id, cookie }: Props) {
           <p className="description">{listing.description}</p>
           <p className="muted">No reviews yet</p>
           {buyable ? <AddToCartButton listingId={listing.id} title={listing.title} /> : null}
+          {buyable ? <MessageSellerSection listingId={listing.id} signedIn={cookie !== undefined} /> : null}
         </div>
       </div>
     </>

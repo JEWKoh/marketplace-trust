@@ -669,3 +669,19 @@ select {
     animation: none !important;
   }
 }
+
+/* Messages are plain text. Line breaks and long words stay readable on a narrow screen (F-WEB-12). */
+.message-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-list {
+  list-style: none;
+  padding: 0;
+}
+
+.message {
+  border-bottom: 1px solid var(--border-card);
+  padding: 0.75rem 0;
+}
