@@ -49,7 +49,7 @@ TextScoreResponse: `checks` (array of name, score, decision, reason), `decision`
 
 ### 2.4 Data
 
-No database. Files owned: `trust/models/*.json` (injection, toxicity, spam, sentiment, fraud) and `trust/redteam/cases.jsonl`. A model file holds `format_version`, `kind`, `vocabulary` (term to index), `idf`, `coef`, `intercept`, `ngram_range`, `token_pattern`, `lowercase`, `sublinear_tf`, `thresholds` and `training` (dataset file names, sizes, seed). Text models use the scikit-learn defaults (token pattern `(?u)\b\w\w+\b`, lowercase, L2 norm) so that the plain code can reproduce them. Files are produced by the training workflow, uploaded as artifacts, and committed by the owner in a later session. Size cap per file: 5 MB.
+No database. Files owned: `trust/models/*.json` (injection, toxicity, spam, sentiment, fraud) and `trust/redteam/cases.jsonl`. A model file holds `format_version`, `kind`, `vocabulary` (term to index), `idf`, `coef`, `intercept`, `ngram_range`, `token_pattern`, `lowercase`, `sublinear_tf`, `thresholds` and `training` (dataset file names, sizes, seed). Text models use the scikit-learn defaults (token pattern `(?u)\b\w\w+\b`, lowercase, L2 norm) so that the plain code can reproduce them. Files are produced by the training workflow, uploaded as artifacts, and committed by the owner in a later session. Size cap per file: 5 MB. The fraud file differs (D-93): it holds `format_version` 2, `kind`, `name`, `model_type` (`decision_tree`), `feature_names`, `nodes` (a list in which an inner node has `feature` index, `threshold`, `left` and `right` and a leaf has `probability`), `thresholds` and `training`.
 
 ### 2.5 Training pipeline
 

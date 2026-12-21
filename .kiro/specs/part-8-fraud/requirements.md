@@ -30,6 +30,8 @@ Out of scope: nothing beyond what the lines above state.
 - R1. WHEN the fraud model is trained THE system SHALL split stratified 60, 20, 20 into train, validation and test, and keep the true class balance without resampling.
 - R2. THE system SHALL compute total cost for thresholds from 0.05 to 0.95 in steps of 0.05, using 50 units for a missed fraud and 5 units for a wrongly held order, and write the table to metrics.json.
 - R3. THE system SHALL pick the threshold with the lowest validation cost and report the test cost at that threshold next to the cost of holding nothing and of holding everything.
+- R4. THE fraud model SHALL be a decision tree with a depth from 2 to 6 and at least 50 training rows in every leaf. THE depth SHALL be chosen by the lowest validation cost, the test split SHALL NOT take part in any choice, and metrics.json SHALL name the chosen depth and the validation cost of every depth tried (D-93).
+- R5. THE fraud score SHALL be the leaf value of the tree, so it SHALL NOT be larger than the largest leaf value of the model file and an order outside the training range SHALL NOT score about 1.0 (D-93).
 
 Out of scope: nothing beyond what the lines above state.
 

@@ -479,6 +479,18 @@ Covers: NF-TST-03
 - [x] K-8.6.2 chore (repo): Run npm audit and pip-audit for every package that exists and report the findings. Do not upgrade any package to fix a finding (section 21).
 - [x] K-8.6.3 chore (repo): Open the Part 8 pull request with at most 10 lines, update PROGRESS.md, and tick the Part 8 done-when list except the User check lines.
 
+#### Batch 8.7: Fraud model as a depth-limited decision tree (D-93)
+
+Service: trust. Depends on: 8.6 (the pull request of Part 8 is open).
+Covers: F-TRU-13, F-TRU-08
+
+- [ ] K-8.7.1 docs (repo): Requirement lines R4 and R5 of F-TRU-13, test IDs T-TRU-036 and T-TRU-037, section 9 table row, and this batch.
+- [ ] K-8.7.2 test (repo): Contract examples for the `model` part of the fraud report in metrics.json (failing).
+- [ ] K-8.7.3 feat (repo): Contract schemas (Zod and pydantic) for the `model` part so that the examples pass.
+- [ ] K-8.7.4 test (trust): Feature scenarios and failing tests for the tree model, its file checks (including a malformed tree), the parity on every test row and the bounded score.
+- [ ] K-8.7.5 feat (trust): Train, export and score the decision tree; regenerate fraud.json and the `fraud` key of metrics.json.
+- [ ] K-8.7.6 docs (repo): D-93, README numbers and Limitations, PROGRESS.md, tick the batch.
+
 Done when:
 
 - [x] The synthetic generator, fraud model, cost table and stored threshold exist and the README quotes only numbers from metrics.json.
@@ -965,7 +977,7 @@ Every check returns a score from 0 to 1, a decision (allow, flag, block) and a r
 | Spam | TF-IDF and logistic regression | UCI SMS Spam Collection, 80/20 stratified split | Applies to listings, messages and reviews. An approximation of marketplace spam. |
 | Sentiment | TF-IDF and logistic regression, binary | Amazon polarity sample (D-16) | Positive probability above 0.6 is positive, 0.4 to 0.6 is mixed, below 0.4 is negative. No neutral class exists, so 3-star reviews are not represented. A wrong label never hides a review. |
 | Disagreement | Rule on stars and probability | none | Sends the review to the queue at low priority. The review stays published unless a moderator rejects it. |
-| Fraud | Logistic regression on 7 numeric features | Synthetic orders from the seeded generator (D-07) | Threshold chosen by explicit cost (D-17). |
+| Fraud | Decision tree on 7 numeric features, depth 2 to 6 chosen on validation cost, at least 50 training rows per leaf, stored as JSON nodes (D-93, replaces logistic regression of D-89) | Synthetic orders from the seeded generator (D-07) | Threshold chosen by explicit cost (D-17). Scores are leaf frequencies, so they stay below the largest leaf value in the file; the block threshold 0.9 may never be reached. |
 
 Uses of sentiment: the summary on each product and seller page (positive share, with the number of reviews, and a note when there are fewer than 5), the disagreement signal, and the weekly trend on the seller dashboard.
 
@@ -1274,7 +1286,7 @@ IDs follow FRAMEWORK.md section 1.1. Areas: IDN identity, CAT catalog, COM commu
 | F-TRU-10 | Training pipeline and metrics.json | trust | 5.2 | Pipeline writes metrics (T-TRU-025); Baseline is reported (T-TRU-026); Negative result is kept (T-TRU-027) | K-5.2.1 / K-5.2.2 |
 | F-TRU-11 | Injection red-team list and report | trust | 5.4 | List is large enough (T-TRU-028); Misses are reported (T-TRU-029) | K-5.4.1 / K-5.4.2 |
 | F-TRU-12 | Synthetic order generator | trust | 8.2 | Same seed same data (T-TRU-030); Fraud rate is documented (T-TRU-031); Rules are documented (T-TRU-032) | K-8.2.1 / K-8.2.2 |
-| F-TRU-13 | Fraud model and cost-based threshold | trust | 8.2 | Cost table is complete (T-TRU-033); Lowest cost is chosen (T-TRU-034); Baselines are costed (T-TRU-035) | K-8.2.1 / K-8.2.2 |
+| F-TRU-13 | Fraud model and cost-based threshold | trust | 8.2, 8.7 | Cost table is complete (T-TRU-033); Lowest cost is chosen (T-TRU-034); Baselines are costed (T-TRU-035); Depth is chosen on validation (T-TRU-036); Score is bounded by the leaves (T-TRU-037) | K-8.2.1 / K-8.2.2, K-8.7.4 / K-8.7.5 |
 | F-MOD-01 | Receive queue items | moderation | 7.2 | Item is stored (T-MOD-001); Duplicate is idempotent (T-MOD-002); Token cannot claim another source (T-MOD-003) | K-7.2.1 / K-7.2.2 |
 | F-MOD-02 | Moderator queue | moderation | 7.2 | Queue order (T-MOD-004); Buyer is refused (T-MOD-005); Anonymous is refused (T-MOD-006) | K-7.2.1 / K-7.2.2 |
 | F-MOD-03 | Decide an item | moderation | 7.2 | Approve publishes (T-MOD-007); Owner down keeps item open (T-MOD-008); Closed item is final (T-MOD-009); Long note is refused (T-MOD-010) | K-7.2.1 / K-7.2.2 |
