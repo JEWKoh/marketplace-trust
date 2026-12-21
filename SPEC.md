@@ -405,8 +405,8 @@ Covers: NF-FS-01, NF-FS-02
 Service: web. Depends on: 7.2.
 Covers: F-WEB-10, NF-ZT-11, NF-ST-04
 
-- [ ] K-7.4.1 test (web): Feature file and failing tests for the moderator queue page, decisions and audit view.
-- [ ] K-7.4.2 feat (web): Implement the moderator queue page, decisions and audit view so that the tests pass.
+- [x] K-7.4.1 test (web): Feature file and failing tests for the moderator queue page, decisions and audit view.
+- [x] K-7.4.2 feat (web): Implement the moderator queue page, decisions and audit view so that the tests pass.
 
 #### Batch 7.5: Part 7 coverage and scan report
 
