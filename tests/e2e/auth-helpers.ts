@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { retryAfterSeconds } from "./retry-after.js";
+import { gotoWithRetry } from "./page-helpers.js";
 
 // The one copy of the sign-up and sign-in helpers (D-97). Runs in GitHub Actions only (SPEC.md section 11).
 // Identity allows 5 sign-ins and 5 sign-ups per minute per client IP (SPEC.md section 4) and this suite runs from one IP.
@@ -42,7 +43,7 @@ export async function submitWithRetry(page: Page, button: string, apiPath: "/api
 }
 
 export async function signUp(page: Page, name: string): Promise<void> {
-  await page.goto("/sign-up");
+  await gotoWithRetry(page, "/sign-up");
   await page.getByLabel(/^Name/).fill(name);
   await page.getByLabel(/^Email/).fill(`${name.toLowerCase().replace(/\W+/g, "-")}-${stamp}@example.test`);
   await page.getByLabel(/^Password/).fill(password);
@@ -54,7 +55,7 @@ export async function signUp(page: Page, name: string): Promise<void> {
 export async function signInSeededWithForm(page: Page, email: string, name: string): Promise<void> {
   const seedPassword = process.env["SEED_PASSWORD"];
   if (seedPassword === undefined) throw new Error("SEED_PASSWORD is needed to sign in as a seeded account");
-  await page.goto("/sign-in");
+  await gotoWithRetry(page, "/sign-in");
   await page.getByLabel(/^Email/).fill(email);
   await page.getByLabel(/^Password/).fill(seedPassword);
   await submitWithRetry(page, "Sign in", "/api/sign-in");
@@ -67,6 +68,6 @@ export async function signInSeeded(page: Page, email: string, name: string): Pro
   if (!fs.existsSync(file)) throw new Error(`No saved session for ${email}. The "setup" project (auth.setup.ts) must run first.`);
   const saved = JSON.parse(fs.readFileSync(file, "utf8")) as { cookies: Parameters<ReturnType<Page["context"]>["addCookies"]>[0] };
   await page.context().addCookies(saved.cookies);
-  await page.goto("/");
+  await gotoWithRetry(page, "/");
   await expect(page.getByText(`Signed in as ${name}`)).toBeAttached();
 }

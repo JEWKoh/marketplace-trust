@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { gotoWithRetry } from "./page-helpers.js";
 
 // Helpers for the proof script (SPEC.md section 23). Runs in GitHub Actions only (SPEC.md section 11).
 export interface ProofStep {
@@ -42,13 +43,13 @@ export function recordOutcome(step: number, outcome: string): void {
 }
 
 export async function addToCart(page: Page, search: string, title: string): Promise<void> {
-  await page.goto(`/search?q=${encodeURIComponent(search)}`);
+  await gotoWithRetry(page, `/search?q=${encodeURIComponent(search)}`);
   await page.getByRole("link", { name: title }).click();
   await page.getByRole("button", { name: "Add to cart" }).click();
 }
 
 export async function checkout(page: Page, fullName: string): Promise<void> {
-  await page.goto("/checkout");
+  await gotoWithRetry(page, "/checkout");
   await page.getByLabel(/^Full name/).fill(fullName);
   await page.getByLabel(/^Address line/).fill("12 Demo Street");
   await page.getByLabel(/^City/).fill("Sampletown");
@@ -59,14 +60,14 @@ export async function checkout(page: Page, fullName: string): Promise<void> {
 }
 
 export async function becomeSeller(page: Page): Promise<void> {
-  await page.goto("/become-seller");
+  await gotoWithRetry(page, "/become-seller");
   await page.getByRole("button", { name: "Become a seller" }).click();
   // The click posts, then the page reloads at /become-seller (BecomeSellerPanel). Wait for that page, or the next goto aborts it.
   await expect(page.getByText("Your account is already a seller account.")).toBeAttached();
 }
 
 export async function createListing(page: Page, title: string, description: string): Promise<void> {
-  await page.goto("/sell");
+  await gotoWithRetry(page, "/sell");
   await page.getByLabel(/^Title/).fill(title);
   await page.getByLabel(/^Description/).fill(description);
   await page.getByLabel(/^Price/).fill("18.00");
