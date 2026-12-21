@@ -11,7 +11,7 @@ from collections.abc import Callable, Mapping
 from fastapi import FastAPI
 
 from src.config.settings import Config, ConfigError, load_config
-from src.domain.model_file import ModelFileError, load_models
+from src.domain.model_file import ModelFileError, load_fraud_model, load_models
 from src.routes.app import AppDeps, create_app
 from src.services.checks import CheckRegistry
 from src.services.default_checks import build_registry
@@ -33,10 +33,12 @@ def build_app(
     ready: Callable[[], bool] | None = None,
 ) -> FastAPI:
     models = load_models(config.model_dir)
+    fraud = load_fraud_model(config.model_dir / "fraud.json")
     deps = AppDeps(
         tokens=config.tokens,
         registry=registry if registry is not None else build_registry(models),
         models=models,
+        fraud=fraud,
         log=log,
         now=now,
         ready=ready if ready is not None else (lambda: len(models) > 0),

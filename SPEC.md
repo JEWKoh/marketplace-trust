@@ -451,8 +451,8 @@ Covers: F-TRU-12, F-TRU-13
 Service: trust. Depends on: 8.2.
 Covers: F-TRU-07
 
-- [ ] K-8.3.1 test (trust): Feature file and failing tests for the order scoring endpoint.
-- [ ] K-8.3.2 feat (trust): Implement the order scoring endpoint so that the tests pass.
+- [x] K-8.3.1 test (trust): Feature file and failing tests for the order scoring endpoint.
+- [x] K-8.3.2 feat (trust): Implement the order scoring endpoint so that the tests pass.
 
 #### Batch 8.4: Orders wired to trust and moderation, fail-safe
 

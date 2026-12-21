@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 
-from src.domain.evaluator import TextModel
+from src.domain.evaluator import FraudModel, TextModel
 
 MAX_MODEL_BYTES = 5 * 1024 * 1024
 TOKEN_PATTERN = r"(?u)\b\w\w+\b"
@@ -86,8 +86,8 @@ def _check_numbers(document: TextModelFile) -> None:
         raise ValueError("thresholds do not match the service constants")
 
 
-def load_model(path: Path) -> LoadedModel:
-    path = Path(path)
+def _read_document(path: Path) -> tuple[bytes, Any]:
+    """The bytes and the parsed JSON of a model file, after the suffix, size and JSON checks."""
     if path.suffix != ".json":
         raise ModelFileError(f"{path.name}: only .json model files are loaded")
     try:
@@ -103,15 +103,25 @@ def load_model(path: Path) -> LoadedModel:
     if len(raw) > MAX_MODEL_BYTES:
         raise ModelFileError(f"{path.name}: the file is larger than 5 MB")
     try:
-        data = json.loads(raw.decode("utf-8"), parse_constant=_reject_constant)
+        return raw, json.loads(raw.decode("utf-8"), parse_constant=_reject_constant)
     except ValueError:
         raise ModelFileError(f"{path.name}: the file is not valid JSON") from None
+
+
+def _where(error: ValidationError | ValueError) -> str:
+    if isinstance(error, ValidationError):
+        return ", ".join(".".join(str(p) for p in e["loc"]) for e in error.errors())
+    return "numbers"
+
+
+def load_model(path: Path) -> LoadedModel:
+    path = Path(path)
+    raw, data = _read_document(path)
     try:
         document = TextModelFile.model_validate(data)
         _check_numbers(document)
     except (ValidationError, ValueError) as error:
-        where = ", ".join(".".join(str(p) for p in e["loc"]) for e in error.errors()) if isinstance(error, ValidationError) else "numbers"
-        raise ModelFileError(f"{path.name}: the file does not match the model schema ({where})") from None
+        raise ModelFileError(f"{path.name}: the file does not match the model schema ({_where(error)})") from None
     if document.name != path.stem:
         raise ModelFileError(f"{path.name}: the name field does not match the file name")
     model = TextModel(
@@ -130,3 +140,70 @@ def load_model(path: Path) -> LoadedModel:
 def load_models(model_dir: Path, names: tuple[str, ...] = TEXT_MODEL_NAMES) -> dict[str, LoadedModel]:
     """Loads every required model. The first problem stops the start."""
     return {name: load_model(Path(model_dir) / f"{name}.json") for name in names}
+
+
+FRAUD_FEATURES = ("order_total_cents", "item_count", "max_quantity", "account_age_days", "orders_last_24h", "hour_utc", "country_changed")
+FRAUD_BLOCK_THRESHOLD = 0.9
+
+
+class FraudModelFile(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    format_version: Literal[1]
+    kind: Literal["fraud"]
+    name: Literal["fraud"]
+    feature_names: list[str]
+    mean: list[float]
+    scale: list[float]
+    coef: list[float]
+    intercept: float
+    thresholds: dict[str, float]
+    training: Training
+
+
+@dataclass(frozen=True)
+class LoadedFraudModel:
+    name: str
+    format_version: int
+    sha256: str
+    model: FraudModel
+    flag_threshold: float
+    block_threshold: float
+
+
+def _check_fraud_numbers(document: FraudModelFile) -> None:
+    if sorted(document.feature_names) != sorted(FRAUD_FEATURES):
+        raise ValueError("feature_names must be the seven order features, each once")
+    size = len(FRAUD_FEATURES)
+    if not (len(document.mean) == len(document.scale) == len(document.coef) == size):
+        raise ValueError("mean, scale and coef need one number per feature")
+    if not all(math.isfinite(v) for v in [*document.mean, *document.scale, *document.coef, document.intercept]):
+        raise ValueError("numbers must be finite")
+    if not all(v > 0 for v in document.scale):
+        raise ValueError("scale must be above zero")
+    thresholds = document.thresholds
+    if set(thresholds) != {"flag", "block"} or thresholds["block"] != FRAUD_BLOCK_THRESHOLD:
+        raise ValueError("thresholds must hold flag and block 0.9")
+    if not 0 < thresholds["flag"] < FRAUD_BLOCK_THRESHOLD:
+        raise ValueError("the flag threshold must be above 0 and below the block threshold")
+
+
+def load_fraud_model(path: Path) -> LoadedFraudModel:
+    """Loads and validates the fraud model file. A problem raises ModelFileError, which stops the start."""
+    path = Path(path)
+    raw, data = _read_document(path)
+    try:
+        document = FraudModelFile.model_validate(data)
+        _check_fraud_numbers(document)
+    except (ValidationError, ValueError) as error:
+        raise ModelFileError(f"{path.name}: the file does not match the model schema ({_where(error)})") from None
+    if document.name != path.stem:
+        raise ModelFileError(f"{path.name}: the name field does not match the file name")
+    model = FraudModel(document.feature_names, document.mean, document.scale, document.coef, document.intercept)
+    return LoadedFraudModel(
+        document.name,
+        document.format_version,
+        hashlib.sha256(raw).hexdigest(),
+        model,
+        document.thresholds["flag"],
+        document.thresholds["block"],
+    )
