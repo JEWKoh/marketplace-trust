@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { AccountState } from "../../../server/session";
 import { formatPrice } from "../../../shared/lib/format-price";
-import { dayOf, orderStatusWords } from "../../../shared/lib/order-words";
+import { dayOf, orderStatusNotes, orderStatusWords } from "../../../shared/lib/order-words";
 import type { OrdersClient } from "../../../shared/lib/marketplace-client";
 import { Breadcrumbs } from "../../../shared/ui/Breadcrumbs";
 import { problemView } from "../../../shared/ui/ResultProblem";
@@ -20,6 +20,7 @@ export async function OrderDetailView({ client, state, cookie, id }: Props) {
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Your orders", href: "/orders" }, { label: `Order ${order.orderNumber}` }]} />
       <h1>{`Order ${order.orderNumber}`}</h1>
       <p>{`Status: ${orderStatusWords[order.status]}`}</p>
+      {orderStatusNotes[order.status] === undefined ? null : <p>{orderStatusNotes[order.status]}</p>}
       <p className="muted">{`Placed on ${dayOf(order.createdAt)}`}</p>
       <table className="listing-table">
         <caption>Items in this order</caption>
