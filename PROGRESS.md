@@ -1,6 +1,7 @@
 # PROGRESS.md
 
-Last completed Part: Part 9 (proof), batches 9.1 to 9.3, except K-9.2.2 e2e results. Branch `part-9-proof`. Pull request: number to be filled by the owner. Only the owner merges.
+Last completed Part: Part 9 (proof), batches 9.1 to 9.3, except K-9.2.2 e2e results.
+Branch: `part-9-proof`. Pull request: number to be filled by the owner. Only the owner merges.
 Batch 9.1 review done: Part 8 APPROVED, no Critical or Required findings.
 Next step: the owner runs `e2e.yml` in GitHub Actions and commits the artifacts to `docs/proof/`. Then a new session runs K-9.4, the junior review of the whole repository.
 Ran here (batch 9.3): `npm run check` ok, `npm run test:unit` at root 120 passed, `npm run check:readme` ok, `npm audit` at root 0 vulnerabilities (report only). No service code changed in this Part, so no service tests were run.
