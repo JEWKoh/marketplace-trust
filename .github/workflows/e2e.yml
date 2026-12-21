@@ -119,7 +119,7 @@ jobs:
           . "$env_file"
           set +a
           export TRUST_PID_FILE="$RUNNER_TEMP/trust.pid"
-          python -m trust.src.main > "$logs/trust.log" 2>&1 &
+          (cd trust && PYTHONPATH="$GITHUB_WORKSPACE/contracts/trust" MODEL_DIR="$GITHUB_WORKSPACE/trust/models" exec python -m src.main > "$logs/trust.log" 2>&1) &
           echo $! > "$TRUST_PID_FILE"
           (export DATABASE_URL="$DB_URL_identity"; cd identity && npm run start > "$logs/identity.log" 2>&1 &)
           (export DATABASE_URL="$DB_URL_catalog"; cd catalog && npm run start > "$logs/catalog.log" 2>&1 &)
