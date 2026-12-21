@@ -1,7 +1,7 @@
 # PROGRESS.md
 
 Last completed Part: Part 9 (proof), batches 9.1 to 9.3, plus fixes after five e2e runs (D-96 to D-101). K-9.2.2 results are still missing.
-Branch: `part-9-e2e-fix-4`. Pull request: opened by the owner session after the push, see GitHub. Only the owner merges.
+Branch: `part-9-e2e-fix-4`. Pull request: #25. Only the owner merges.
 Fixed in D-100 and D-101 (tests only, production unchanged): the T-A11Y-003 reading order rule now compares vertical ranges; T-WEB-023 makes its own queue item so proof step 6 finds two open items; second browser contexts (steps 8 and 12, T-WEB-023) get the baseURL.
 Ran here: `check:docs`, `test:unit`, web unit tests. Not run here: Playwright, a browser, PostgreSQL, the services (GitHub Actions only), so these fixes are untried.
 Next step: the owner runs `e2e.yml` and reads the `test-results` and `service-logs` artifacts. Steps 7 to 12 have never run. Then the owner commits the artifacts to `docs/proof/`, and a new session runs K-9.4, the junior review.
