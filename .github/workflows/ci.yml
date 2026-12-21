@@ -24,8 +24,6 @@ jobs:
           node-version: 24
       - name: Install packages without install scripts
         run: npm ci --ignore-scripts
-      - name: Type-check
-        run: npm run typecheck
       - name: Install the web packages without install scripts
         run: npm ci --ignore-scripts
         working-directory: web
@@ -75,6 +73,8 @@ jobs:
         run: |
           npm run typecheck
           npm run build
+      - name: Type-check the root package (after the installs above, D-88)
+        run: npm run typecheck
       - name: Document, contrast, boundary, README and workflow checks
         run: |
           npm run check:docs
