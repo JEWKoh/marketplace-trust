@@ -533,8 +533,8 @@ Covers: NF-TST-04, NF-A11Y-05, NF-DOC-04, NF-DOC-05
 
 Service: platform. Depends on: 9.2.
 
-- [ ] K-9.3.1 docs (platform): Add to the README only the files and numbers the owner has committed under docs/proof/, and run the README proof check.
-- [ ] K-9.3.2 chore (repo): Run the full check scripts, the scans (report only) and update PROGRESS.md.
+- [x] K-9.3.1 docs (platform): Add to the README only the files and numbers the owner has committed under docs/proof/, and run the README proof check.
+- [x] K-9.3.2 chore (repo): Run the full check scripts, the scans (report only) and update PROGRESS.md.
 
 #### Batch 9.4: Junior review of the whole project
 
