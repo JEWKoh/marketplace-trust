@@ -12,6 +12,7 @@ export const stamp = `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
 
 export const seededAccounts = [
   { email: "buyer1@example.test", name: "Bea Buyer" },
+  { email: "buyer2@example.test", name: "Ben Buyer" },
   { email: "seller1@example.test", name: "Sana Seller" },
   { email: "moderator1@example.test", name: "Mia Moderator" },
 ] as const;

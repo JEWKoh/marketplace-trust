@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, type Response } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Locator, type Page, type Response } from "@playwright/test";
 import { clickMaxAttempts, clickMessage, clickWaitSeconds, isRateLimitView, maxReloads, paceDelayMs, problemHeading, problemMessage, problemWaitSeconds } from "./page-retry.js";
 
 // The one place that opens a page (D-98). Runs in GitHub Actions only (SPEC.md section 11).
@@ -72,4 +72,12 @@ export async function clickAndSettle(page: Page, locator: Locator): Promise<void
     await waitUntil(clickWaitSeconds(retryAfter) * 1000);
     await page.goBack();
   }
+}
+
+/**
+ * A second browser context for the same project. The `page` fixture gets baseURL from the project, but browser.newContext() and
+ * browser.newPage() do not, so a relative address such as "/" fails with "Cannot navigate to invalid URL" (D-101).
+ */
+export function newProjectContext(browser: Browser): Promise<BrowserContext> {
+  return browser.newContext({ baseURL: test.info().project.use.baseURL });
 }
