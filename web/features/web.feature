@@ -457,3 +457,16 @@ Feature: Web shell, shared UI, state and the MarketplaceClient
     Given a buyer session
     When the decision endpoint is called directly
     Then status is 403 E_FORBIDDEN
+
+# Part 8, batch 8.5. Source: .kiro/specs/part-8-fraud/design.md section 3.2 (K-8.5.1).
+  @F-WEB-22 @T-WEB-051
+  Scenario: Buyer sees Under review
+    Given a flagged order
+    When the buyer opens history
+    Then the status words Under review are shown and the order is not shown as Confirmed
+
+  @F-WEB-22 @T-WEB-052
+  Scenario: Moderator sees order summary
+    Given an open order item
+    When the moderator opens it
+    Then total, item count and score are shown and no address

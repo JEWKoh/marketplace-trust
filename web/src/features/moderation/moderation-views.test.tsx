@@ -73,6 +73,35 @@ describe("moderator queue page (F-WEB-10 R1)", () => {
   });
 });
 
+describe("order items in the queue (F-WEB-22)", () => {
+  const orderItem = {
+    ...fakeQueueItems[0]!,
+    id: "9a1e5c3a-0f1b-4d2e-8a77-000000000009",
+    sourceService: "orders",
+    sourceType: "order",
+    ownerStatus: "held",
+    text: "Order total 90.00, 1 item, fraud score 0.50",
+    checks: {},
+    reason: "fraud_cost_threshold",
+  } as const;
+
+  it("T-WEB-052 an order item shows the source Order, the total, the item count, the fraud score and the reason in words", async () => {
+    const client = new FakeMarketplaceClient({ queueItems: [orderItem] });
+    render(shell(await ModerationQueueView({ client, state: moderator, cookie: moderatorCookie, page: 1 })));
+    const row = within(rowOf("Order total 90.00, 1 item, fraud score 0.50"));
+    expect(row.getByText("Order")).toBeTruthy();
+    expect(row.getByText("Flag")).toBeTruthy();
+    expect(row.getByText("Fraud model, cost threshold")).toBeTruthy();
+    expect(row.getByRole("button", { name: "Approve" })).toBeTruthy();
+  });
+
+  it("T-WEB-052 an order item shows no address", async () => {
+    const client = new FakeMarketplaceClient({ queueItems: [orderItem] });
+    const { container } = render(shell(await ModerationQueueView({ client, state: moderator, cookie: moderatorCookie, page: 1 })));
+    expect(container.textContent).not.toMatch(/street|postcode|city|country|address/i);
+  });
+});
+
 describe("moderator decisions (F-WEB-10 R2, NF-ST-04)", () => {
   it("F-WEB-10 R2 approve sends the item, the decision and the note, and the row leaves the list at once", async () => {
     let finish: (value: { ok: true; item: typeof flaggedListing }) => void = () => {};
