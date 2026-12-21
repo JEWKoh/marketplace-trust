@@ -141,6 +141,8 @@ jobs:
           flows=0
           proof=0
           npx playwright test --config tests/e2e/playwright.config.ts --project=flows || flows=$?
+          # All requests come from one client IP and catalog allows 120 per minute per IP. The flows project ends with the heaviest page loads, so let the window pass.
+          sleep 65
           npx playwright test --config tests/e2e/playwright.config.ts --project=proof || proof=$?
           tail -n 20 "$logs"/*.log || true
           if [ "$flows" -ne 0 ] || [ "$proof" -ne 0 ]; then echo "flows exit $flows, proof exit $proof"; exit 1; fi

@@ -44,6 +44,19 @@ describe("e2e workflow (NF-DOC-04, NF-TST-04)", () => {
   });
 });
 
+describe("e2e rate limit between the two projects (D-99)", () => {
+  it("T-WEB-007 waits 65 s between the flows project and the proof project, because one client IP shares the 120 per minute catalog limit", () => {
+    const body = code();
+    const flows = body.search(/--project=flows/);
+    const proof = body.search(/--project=proof/);
+    const wait = body.search(/^\s*sleep 65\s*$/m);
+    expect(flows).toBeGreaterThan(-1);
+    expect(wait).toBeGreaterThan(flows);
+    expect(wait).toBeLessThan(proof);
+    expect(text()).toMatch(/^\s*# [^\n]*120[^\n]*\n\s*sleep 65\s*$/m);
+  });
+});
+
 describe("e2e failure output (D-97)", () => {
   const config = (): string => readRepoFile("tests/e2e/playwright.config.ts");
 
