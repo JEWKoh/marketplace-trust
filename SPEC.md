@@ -397,8 +397,8 @@ Covers: F-MOD-01..F-MOD-05, NF-OBS-01..NF-OBS-03, NF-SEC-01..NF-SEC-05, NF-SEC-1
 Service: integration. Depends on: 7.2.
 Covers: NF-FS-01, NF-FS-02
 
-- [ ] K-7.3.1 test (integration): Failing integration tests: a held listing and a held message reach the real queue, a decision publishes or blocks them, and a stopped moderation service leaves them held and resent.
-- [ ] K-7.3.2 feat (catalog, community): Switch the real moderation client on in catalog and community configuration, one commit per service, with no code path that skips the queue.
+- [x] K-7.3.1 test (integration): Failing integration tests: a held listing and a held message reach the real queue, a decision publishes or blocks them, and a stopped moderation service leaves them held and resent.
+- [x] K-7.3.2 feat (catalog, community): Switch the real moderation client on in catalog and community configuration, one commit per service, with no code path that skips the queue.
 
 #### Batch 7.4: Web moderator queue and decisions
 
