@@ -107,8 +107,8 @@ describe("proof script steps 4 and 12 (D-98)", () => {
     expect(readRepoFile("web/src/features/community/components/ReviewsSection.tsx")).toMatch(/aria-labelledby="reviews-title"/);
   });
 
-  it("T-TST-004 step 12 runs the work of four axe tests in one test, so it has four times the test timeout", () => {
-    expect(proof()).toMatch(/test\.setTimeout\(4 \* 150_000\)/);
+  it("T-TST-004 step 12 runs the work of four axe tests in one test, so it is marked slow (three times the test timeout)", () => {
+    expect(proof()).toMatch(/test\.slow\(\)/);
     expect(readRepoFile("tests/e2e/playwright.config.ts")).toMatch(/timeout: 150_000/);
   });
 });

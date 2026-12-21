@@ -149,8 +149,8 @@ test.describe("T-TST-004 the proof script, 12 steps in order (NF-TST-04, NF-DOC-
   });
 
   test("step 12: axe on every page of UIUX.md at 320, 768 and 1280 px reports no violations", async ({ page, browser }) => {
-    // The four role tests of axe-pages.spec.ts each have the full test timeout. Here the same work is one test, so it has four times as much (D-98).
-    test.setTimeout(4 * 150_000);
+    // The four role tests of axe-pages.spec.ts each have the full test timeout. Here the same work is one test, so it gets three times as much (D-98).
+    test.slow();
     for (const role of ["visitor", "buyer", "seller", "moderator"] as const) {
       const context = await browser.newContext();
       await expectNoViolations(await context.newPage(), pagesByRole[role]);
