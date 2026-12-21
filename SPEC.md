@@ -459,8 +459,8 @@ Covers: F-TRU-07
 Service: orders. Depends on: 8.3.
 Covers: F-ORD-06
 
-- [ ] K-8.4.1 test (orders): Feature file and failing tests for trust scoring and the fail-safe path; delete the PublishAllScorer.
-- [ ] K-8.4.2 feat (orders): Implement trust scoring and the fail-safe path; delete the PublishAllScorer so that the tests pass.
+- [x] K-8.4.1 test (orders): Feature file and failing tests for trust scoring and the fail-safe path; delete the PublishAllScorer.
+- [x] K-8.4.2 feat (orders): Implement trust scoring and the fail-safe path; delete the PublishAllScorer so that the tests pass.
 
 #### Batch 8.5: Web held orders and moderator order items
 

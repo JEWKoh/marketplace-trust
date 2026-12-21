@@ -1,10 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { AppError } from "../domain/errors.js";
-import type { Address, CatalogClient, IdentityClient, ItemStatus, OrderLineRecord, OrderRecord, OrderRepository, Page, ScoreDecision, Scorer, SellerOrderRecord, SessionUser } from "../domain/ports.js";
+import type { Address, CatalogClient, IdentityClient, ItemStatus, ModerationClient, OrderLineRecord, OrderRecord, OrderRepository, Page, ScoreDecision, ScoreInput, Scorer, SellerOrderRecord, SessionUser } from "../domain/ports.js";
 import { scoreDecision } from "../domain/schemas.js";
 import { canTransition } from "../domain/status.js";
 
 export const orderPageSize = 20;
+
+/** The reason of an order that trust could not score. It is also the hold reason the buyer never sees. */
+export const trustUnavailable = "trust_unavailable";
+const resendBatchSize = 50;
+const queueTextLimit = 2000;
+const dayMs = 86_400_000;
+const maxAccountAgeDays = 36_500;
 
 export interface OrderLineView {
   listingId: string;
@@ -79,14 +86,18 @@ export class OrderService {
   private readonly identity: IdentityClient;
   private readonly catalog: CatalogClient;
   private readonly scorer: Scorer;
+  private readonly moderation: ModerationClient;
   private readonly now: () => Date;
+  private readonly warn: (code: string) => void;
 
-  constructor(deps: { orders: OrderRepository; identity: IdentityClient; catalog: CatalogClient; scorer: Scorer; now: () => Date }) {
+  constructor(deps: { orders: OrderRepository; identity: IdentityClient; catalog: CatalogClient; scorer: Scorer; moderation: ModerationClient; now: () => Date; warn?: (code: string) => void }) {
     this.orders = deps.orders;
     this.identity = deps.identity;
     this.catalog = deps.catalog;
     this.scorer = deps.scorer;
+    this.moderation = deps.moderation;
     this.now = deps.now;
+    this.warn = deps.warn ?? (() => {});
   }
 
   /** Asks identity who the cookie belongs to. E_UNAUTHENTICATED when there is no session, E_UPSTREAM when identity fails. */
@@ -96,8 +107,8 @@ export class OrderService {
   }
 
   /**
-   * Reads every price from catalog, computes the total here, saves the order as pending, scores it and sets the
-   * final status. Nothing is saved unless catalog answered for every line (E_UPSTREAM), every listing is published
+   * Reads every price from catalog, computes the total here, saves the order as pending, scores it with trust, sets
+   * the final status and sends a held or blocked order to moderation. Nothing is saved unless catalog answered for every line (E_UPSTREAM), every listing is published
    * (E_VALIDATION) and none is the buyer's own (E_FORBIDDEN).
    */
   async place(session: SessionUser, input: PlaceOrderInput): Promise<OrderView> {
@@ -111,6 +122,18 @@ export class OrderService {
     }
     if (lines.some((line) => line.sellerId === session.userId)) throw new AppError("E_FORBIDDEN");
     const totalCents = lines.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0);
+    // The history is read before the order is saved, so the new order does not count itself.
+    const placedAt = this.now();
+    const activity = await this.orders.buyerActivity(session.userId, new Date(placedAt.getTime() - dayMs));
+    const features: ScoreInput = {
+      totalCents,
+      itemCount: lines.length,
+      maxQuantity: Math.max(...lines.map((line) => line.quantity)),
+      accountAgeDays: accountAgeDays(session.createdAt, placedAt),
+      ordersLast24h: Math.min(activity.ordersSince, 1000),
+      hourUtc: placedAt.getUTCHours(),
+      countryChanged: activity.lastCountry !== null && activity.lastCountry !== input.address.country ? 1 : 0,
+    };
     const saved = await this.orders.insertPending({
       id: randomUUID(),
       buyerId: session.userId,
@@ -118,9 +141,10 @@ export class OrderService {
       totalCents,
       address: { ...input.address },
       lines,
-      createdAt: this.now(),
+      createdAt: placedAt,
     });
-    return toView(await this.scoreAndSet(saved));
+    const done = await this.scoreAndSet(saved, features);
+    return toView((await this.enqueue(done)) ?? done);
   }
 
   async list(session: SessionUser, page: number): Promise<OrderPage<OrderView>> {
@@ -154,24 +178,71 @@ export class OrderService {
     const reason = status === "published" ? null : row.holdReason;
     const changed = await this.orders.transition(row.id, row.status, status, reason);
     if (changed === null) throw new AppError("E_CONFLICT");
-    return { id: changed.id, status: changed.status, holdReason: changed.holdReason };
+    // Moderation made this decision, so it knows the order. Without the flag the resend would send a rejected order again.
+    const known = status === "blocked" ? ((await this.orders.markQueued(changed.id, changed.status)) ?? changed) : changed;
+    return { id: known.id, status: known.status, holdReason: known.holdReason };
+  }
+
+  /**
+   * Sends a held or blocked order to moderation and marks it queued. When moderation does not take it the order
+   * stays held, not queued, and `resendDue` tries again. An order that trust could not score waits for the timer
+   * and is sent then without a score. Never throws.
+   */
+  private async enqueue(row: OrderRecord, options: { unscored?: boolean } = {}): Promise<OrderRecord | null> {
+    if (row.queued || (row.status !== "held" && row.status !== "blocked")) return null;
+    if (row.holdReason === trustUnavailable && options.unscored !== true) return null;
+    try {
+      await this.moderation.submit({
+        sourceType: "order",
+        sourceId: row.id,
+        text: queueText(row),
+        status: row.status,
+        reason: row.holdReason ?? "none",
+        priority: "normal",
+      });
+      return await this.orders.markQueued(row.id, row.status);
+    } catch {
+      this.warn("moderation_unavailable"); // a code only, never the order data
+      return null;
+    }
+  }
+
+  /**
+   * Runs every 60 seconds (queue-timer.ts). Every held or blocked order that moderation has not got yet is sent.
+   * The state is in the database, so a restart loses nothing (F-ORD-06).
+   */
+  async resendDue(): Promise<void> {
+    for (const row of await this.orders.listUnqueued(resendBatchSize)) await this.enqueue(row, { unscored: true });
   }
 
   /** Asks the scorer and keeps the order held when it fails or answers something that is not a decision (NF-ZT-05). */
-  private async scoreAndSet(pending: OrderRecord): Promise<OrderRecord> {
-    const decision = await this.decide(pending);
-    const done = await this.orders.transition(pending.id, "pending", decision.status, decision.holdReason);
+  private async scoreAndSet(pending: OrderRecord, features: ScoreInput): Promise<OrderRecord> {
+    const decision = await this.decide(features);
+    const done = await this.orders.transition(pending.id, "pending", decision.status, decision.holdReason, decision.fraudScore);
     if (done === null) throw new AppError("E_CONFLICT");
     return done;
   }
 
-  private async decide(row: OrderRecord): Promise<ScoreDecision> {
+  private async decide(features: ScoreInput): Promise<ScoreDecision> {
     try {
-      const parsed = scoreDecision.safeParse(await this.scorer.score({ totalCents: row.totalCents, itemCount: row.lines.length }));
+      const parsed = scoreDecision.safeParse(await this.scorer.score(features));
       if (parsed.success) return parsed.data;
     } catch {
       // The scorer is unavailable. The order stays held and is never shown to a seller.
     }
-    return { status: "held", holdReason: "trust_unavailable" };
+    return { status: "held", holdReason: trustUnavailable };
   }
+}
+
+/** Whole days since the account was created, between 0 and the cap of the trust contract. */
+function accountAgeDays(createdAt: string, now: Date): number {
+  const days = Math.floor((now.getTime() - Date.parse(createdAt)) / dayMs);
+  return Number.isFinite(days) ? Math.min(Math.max(days, 0), maxAccountAgeDays) : 0;
+}
+
+/** The moderator's summary: total, item count and fraud score. No address, no name (design.md section 2.2). */
+function queueText(row: OrderRecord): string {
+  const count = row.lines.length;
+  const score = row.fraudScore === null ? "unavailable" : row.fraudScore.toFixed(2);
+  return `Order total ${(row.totalCents / 100).toFixed(2)}, ${count} ${count === 1 ? "item" : "items"}, fraud score ${score}`.slice(0, queueTextLimit);
 }

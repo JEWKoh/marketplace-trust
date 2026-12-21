@@ -43,11 +43,46 @@ export const orderIdParam = z.uuid();
 export const eligibilityQuery = z.strictObject({ buyerId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/), listingId: z.uuid() });
 
 /** What a scorer may answer. Anything else counts as unavailable and the order stays held (NF-ZT-05). */
+const fraudScore = z.number().min(0).max(1).optional();
 export const scoreDecision = z.discriminatedUnion("status", [
-  z.strictObject({ status: z.literal("published"), holdReason: z.null() }),
-  z.strictObject({ status: z.literal("held"), holdReason: z.string().min(1).max(60) }),
-  z.strictObject({ status: z.literal("blocked"), holdReason: z.string().min(1).max(60) }),
+  z.strictObject({ status: z.literal("published"), holdReason: z.null(), fraudScore }),
+  z.strictObject({ status: z.literal("held"), holdReason: z.string().min(1).max(60), fraudScore }),
+  z.strictObject({ status: z.literal("blocked"), holdReason: z.string().min(1).max(60), fraudScore }),
 ]);
+
+const probability = z.number().min(0).max(1);
+
+/**
+ * POST /v1/orders/score of trust (contracts/trust/order-score.schema.ts). A copy, checked against the same examples
+ * (NF-CON-01). An answer in any other shape means trust did not decide (NF-ZT-05).
+ */
+export const orderScoreResponse = z.strictObject({
+  score: probability,
+  decision: z.enum(["allow", "flag", "block"]),
+  reason: z.string().regex(/^(none|fraud_cost_threshold|fraud_high)$/),
+  thresholds: z.strictObject({ flag: probability, block: probability }),
+});
+
+/**
+ * Moderation answers 2xx with the queue item (contracts/moderation/queue-fields.ts). A copy, checked against the same
+ * examples (NF-CON-01). An answer in any other shape means moderation did not take the item (NF-ZT-05).
+ */
+export const queueItemResponse = z.strictObject({
+  id: z.uuid(),
+  sourceService: z.enum(["catalog", "community", "orders"]),
+  sourceType: z.enum(["listing", "message", "review", "order"]),
+  sourceId: z.uuid(),
+  ownerStatus: z.enum(["held", "blocked", "published"]),
+  priority: z.enum(["normal", "low"]),
+  status: z.enum(["open", "approved", "rejected"]),
+  text: z.string().min(1).max(2000),
+  checks: z.record(z.string().min(1).max(40), probability),
+  reason: z.string().min(1).max(60),
+  createdAt: z.iso.datetime(),
+  decidedAt: z.iso.datetime().nullable(),
+  decidedBy: z.string().min(1).max(64).nullable(),
+  note: z.string().max(500).nullable(),
+});
 
 const sessionUser = z.strictObject({
   userId: z.string().min(1).max(64),

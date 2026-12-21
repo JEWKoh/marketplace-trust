@@ -30,7 +30,9 @@ export interface OrderRecord {
   address: Address;
   status: ItemStatus;
   holdReason: string | null;
-  /** False while a held order still has to be sent to moderation. Part 4 never sets it (design.md section 2.4). */
+  /** The fraud score of trust, 0 to 1. Null when trust did not score the order. */
+  fraudScore: number | null;
+  /** False while a held or blocked order still has to be sent to moderation. */
   queued: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -71,8 +73,14 @@ export interface OrderRepository {
   /** Saves the order and its lines together, as pending. */
   insertPending(input: NewOrder): Promise<OrderRecord>;
   findById(id: string): Promise<OrderRecord | null>;
-  /** Changes the status only while it is still `from`. Null when the order is missing or has moved on. */
-  transition(id: string, from: ItemStatus, to: ItemStatus, holdReason: string | null): Promise<OrderRecord | null>;
+  /** Changes the status only while it is still `from`, and clears queued. The score is kept when none is given. Null when the order is missing or has moved on. */
+  transition(id: string, from: ItemStatus, to: ItemStatus, holdReason: string | null, fraudScore?: number): Promise<OrderRecord | null>;
+  /** Held or blocked orders that moderation has not got yet, oldest first. */
+  listUnqueued(limit: number): Promise<OrderRecord[]>;
+  /** Sets queued while the status is still `status` (held or blocked) and queued is still false. Null otherwise. */
+  markQueued(id: string, status: ItemStatus): Promise<OrderRecord | null>;
+  /** What the fraud features need: the buyer's orders created at or after `since`, and the country of the buyer's latest order. */
+  buyerActivity(buyerId: string, since: Date): Promise<{ ordersSince: number; lastCountry: string | null }>;
   /** The buyer's orders in every status, newest first. */
   listByBuyer(buyerId: string, page: number, pageSize: number): Promise<Page<OrderRecord>>;
   /** Published orders that have a line of the seller, newest first, with the seller's lines only. */
@@ -122,9 +130,37 @@ export interface CatalogClient {
 export interface ScoreDecision {
   status: "published" | "held" | "blocked";
   holdReason: string | null;
+  /** The fraud score of trust, 0 to 1. Absent when there is none. */
+  fraudScore?: number | undefined;
 }
 
-/** Decides what happens to an order after it is saved. Part 4 has one implementation that allows everything (D-25). */
+/** The seven numbers trust scores (contracts/trust/order-score.schema.ts). No text and no address. */
+export interface ScoreInput {
+  totalCents: number;
+  itemCount: number;
+  maxQuantity: number;
+  accountAgeDays: number;
+  ordersLast24h: number;
+  hourUtc: number;
+  countryChanged: 0 | 1;
+}
+
+/** Decides what happens to an order after it is saved. The implementation asks trust (F-ORD-06). */
 export interface Scorer {
-  score(input: { totalCents: number; itemCount: number }): Promise<ScoreDecision>;
+  score(input: ScoreInput): Promise<ScoreDecision>;
+}
+
+/** What moderation needs to know about a held or blocked order. `text` holds the total, the item count and the fraud score, never an address. */
+export interface QueueItem {
+  sourceType: "order";
+  sourceId: string;
+  text: string;
+  status: "held" | "blocked";
+  reason: string;
+  priority: "normal" | "low";
+}
+
+/** Sends a queue item to moderation. Throws an AppError (E_UPSTREAM) when moderation does not take it. */
+export interface ModerationClient {
+  submit(item: QueueItem): Promise<void>;
 }
