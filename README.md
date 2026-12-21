@@ -20,7 +20,7 @@ Proof: not added yet.
 
 The only demonstration will be real output of this project's own CI: `metrics.json` from the training workflow, and Playwright screenshots of the real app (all services running together against a real PostgreSQL), uploaded as workflow artifacts. The owner commits them to `docs/proof/` in a later session. Captions will say what the data was (for fraud: synthetic). A script (`scripts/check-readme-proof.mjs`) checks that every image and number this README references exists in a file in the repository. There are no mock-ups and no invented numbers.
 
-The proof script has 12 numbered steps, each naming the services involved. It is written in [SPEC.md section 23 (Proof script)](SPEC.md#23-proof-script). The workflow `.github/workflows/e2e.yml` and the Playwright proof spec exist, but they have never run, so this README shows no result from them. The only committed proof file is `docs/proof/metrics.json`.
+The proof script has 12 numbered steps, each naming the services involved. It is written in [SPEC.md section 23 (Proof script)](SPEC.md#23-proof-script). Step 9 shows the result of the real model, reported as it is, on synthetic data. The workflow `.github/workflows/e2e.yml` and the Playwright proof spec exist, but they have never run, so this README shows no result from them. The only committed proof file is `docs/proof/metrics.json`.
 
 ## Limitations
 

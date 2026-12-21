@@ -41,8 +41,8 @@
   },
   {
     "step": 9,
-    "name": "09-fraud-order-under-review-synthetic",
-    "what": "Place an order with features that the synthetic fraud model scores high. The buyer sees Under review. Caption: synthetic data"
+    "name": "09-fraud-order-synthetic-result",
+    "what": "Place an order with features that the synthetic fraud model may score high. The result of the real model is reported as it is. Caption: synthetic data"
   },
   {
     "step": 10,

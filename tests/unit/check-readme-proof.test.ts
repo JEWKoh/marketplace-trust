@@ -102,4 +102,20 @@ describe("proof script and captions (NF-DOC-04, NF-DOC-05)", () => {
     });
     expect(result.failures).toEqual([]);
   });
+
+  it("T-DOC-010 step 9 is the real model result and is never called held", () => {
+    const steps = JSON.parse(readRepoFile("tests/e2e/proof-steps.json"));
+    expect(steps.find((s: { step: number }) => s.step === 9).name).toBe("09-fraud-order-synthetic-result");
+    for (const file of ["tests/e2e/proof-steps.json", "tests/e2e/proof-script.spec.ts", "tests/e2e/proof-helpers.ts", "README.md", "SPEC.md"]) {
+      expect(readRepoFile(file)).not.toContain("09-fraud-order-under-review-synthetic");
+    }
+    expect(steps.find((s: { step: number }) => s.step === 9).what).not.toMatch(/Under review/);
+    expect(readRepoFile("README.md")).toContain("the result of the real model, reported as it is");
+  });
+
+  it("T-DOC-010 step 8 counts Not published as held", () => {
+    const spec = readRepoFile("tests/e2e/proof-script.spec.ts");
+    expect(spec).toContain('const held = status === "Status: Under review" || status === "Status: Not published";');
+    expect(spec).toContain("if (held) expect(visible).toBe(0);");
+  });
 });

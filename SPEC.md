@@ -1573,7 +1573,7 @@ The Playwright run in GitHub Actions follows these 12 steps in this order agains
 | 6 | Sign in as the seeded moderator, decide two queue items and open the audit log | web, identity, moderation, community |
 | 7 | Send a message that contains a prompt-injection sentence. It is held and queued by the injection guard | web, community, trust, moderation |
 | 8 | A seller creates a listing with spam text. It is held and the buyer cannot see it | web, catalog, trust, moderation, identity |
-| 9 | Place an order with features that the synthetic fraud model scores high. The buyer sees Under review. Caption: synthetic data | web, orders, trust, moderation |
+| 9 | Place an order with features that the synthetic fraud model may score high. The result of the real model is reported as it is. Caption: synthetic data | web, orders, trust, moderation |
 | 10 | Stop trust and create a listing. It stays held (fail safe, D-09) | web, catalog, trust |
 | 11 | Call an internal endpoint without a token. The answer is 401 E_SERVICE_AUTH (zero trust) | e2e, catalog |
 | 12 | Run axe on every page of UIUX.md at 320, 768 and 1280 px and report violations | web |

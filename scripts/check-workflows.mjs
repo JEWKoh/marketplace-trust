@@ -25,16 +25,23 @@ function withoutComments(text) {
     .join("\n");
 }
 
-// D-70: the one exception. In .github/workflows/train.yml the job publish-models may run exactly
-// `git push origin "$BRANCH"` and hold `contents: write`. Nothing else is allowed there or in any other file.
-const TRAIN_WORKFLOW = ".github/workflows/train.yml";
-const PUBLISH_JOB = /^ {2}publish-models:\n(?:(?: {3,}\S.*| *)\n?)*/m;
+// D-70, D-104: the write exceptions are a table of exact (file, job) pairs. In such a job, and only there, the job may run
+// exactly `git push origin "$BRANCH"` and hold `contents: write` at job level. Nothing else is allowed there or in any other file or job.
+const WRITE_EXCEPTIONS = [
+  { file: ".github/workflows/train.yml", job: "publish-models" },
+  { file: ".github/workflows/e2e.yml", job: "commit-proof" },
+];
 const PUBLISH_PUSH = /^ +git push origin "\$BRANCH"[ \t]*$/m;
 const PUBLISH_PERMISSION = /^ {4}permissions:\n {6}contents: write[ \t]*\n/m;
 
 function withoutPublishException(file, text, exception) {
-  if (file.path !== TRAIN_WORKFLOW) return text;
-  return text.replace(PUBLISH_JOB, (job) => job.replace(exception, ""));
+  let result = text;
+  for (const { file: allowedFile, job } of WRITE_EXCEPTIONS) {
+    if (file.path !== allowedFile) continue;
+    const jobPattern = new RegExp(`^ {2}${job}:\\n(?:(?: {3,}\\S.*| *)\\n?)*`, "m");
+    result = result.replace(jobPattern, (body) => body.replace(exception, ""));
+  }
+  return result;
 }
 
 /** files: [{ path, text }] */
