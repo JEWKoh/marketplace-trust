@@ -410,3 +410,22 @@ Feature: Trust service, training pipeline and metrics.json
     Given test predictions
     When costs are computed
     Then hold-nothing and hold-everything costs are reported
+
+  # Part 8, batch 8.3: the order scoring endpoint (K-8.3.1).
+  @F-TRU-07 @T-TRU-017
+  Scenario: Risky order is flagged
+    Given the fraud model is loaded
+    When an order with the generator's risky pattern is scored
+    Then the decision is flag or block
+
+  @F-TRU-07 @T-TRU-018
+  Scenario: Normal order is allowed
+    Given the fraud model is loaded
+    When a typical order is scored
+    Then the decision is allow
+
+  @F-TRU-07 @T-TRU-019
+  Scenario: Missing feature is refused
+    Given any state
+    When a body without order_total_cents is posted
+    Then status is 400 E_VALIDATION

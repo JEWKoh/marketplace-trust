@@ -53,3 +53,18 @@ def build_models(model_dir: Path) -> dict[str, dict[str, object]]:
         write_model(document, model_dir / f"{name}.json")
         documents[name] = document
     return documents
+
+
+def build_fraud_model(model_dir: Path) -> dict[str, object]:
+    """Writes <model_dir>/fraud.json trained by the real training code on the seeded synthetic orders (K-8.3.1).
+
+    It has the same content as the model the training run produces, because the generator and the trainer are
+    seeded. The API tests only rely on its shape and on clear cases (a risky pattern and a typical order).
+    """
+    from training.fraud_model import train_fraud_model
+    from training.synthetic_orders import generate_orders
+
+    model_dir.mkdir(parents=True, exist_ok=True)
+    document, _ = train_fraud_model(generate_orders(42, 20000), 42)
+    write_model(document, model_dir / "fraud.json")
+    return document
