@@ -65,7 +65,7 @@ def build_fraud_model(model_dir: Path) -> dict[str, object]:
     from training.synthetic_orders import generate_orders
 
     model_dir.mkdir(parents=True, exist_ok=True)
-    document, _ = train_fraud_model(generate_orders(42, 20000), 42)
+    document, _ = train_fraud_model(generate_orders(42, 200000), 42)
     write_model(document, model_dir / "fraud.json")
     return document
 
@@ -84,7 +84,7 @@ def fraud_document(nodes: list[dict[str, object]], flag: float = 0.05) -> dict[s
         "feature_names": list(FRAUD_FEATURES),
         "nodes": nodes,
         "thresholds": {"flag": flag, "block": 0.9},
-        "training": {"dataset_files": ["synthetic-orders-seed-42"], "train_size": 12000, "test_size": 4000, "seed": 42},
+        "training": {"dataset_files": ["synthetic-orders-seed-42"], "train_size": 120000, "test_size": 40000, "seed": 42},
     }
 
 

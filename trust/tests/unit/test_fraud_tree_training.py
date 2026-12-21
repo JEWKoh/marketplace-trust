@@ -30,7 +30,7 @@ def load(module: str) -> ModuleType:
 
 @pytest.fixture(scope="module")
 def orders() -> list[dict[str, int]]:
-    return load("training.synthetic_orders").generate_orders(42, 20000)  # type: ignore[no-any-return]
+    return load("training.synthetic_orders").generate_orders(42, 200000)  # type: ignore[no-any-return]
 
 
 @pytest.fixture(scope="module")

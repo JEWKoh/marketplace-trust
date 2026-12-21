@@ -1,7 +1,7 @@
 """F-TRU-12 and F-TRU-13: the synthetic order generator, the fraud model and the cost table (K-8.2.1).
 
 Implementation contract that K-8.2.2 must meet (SPEC.md section 8, DATA.md section 6.1, D-07, D-17):
-- `training.synthetic_orders`: `SEED` (42), `ORDER_COUNT` (20000), `FRAUD_RATE` (0.03), `LABEL_NOISE` (0.02),
+- `training.synthetic_orders`: `SEED` (42), `ORDER_COUNT` (200000), `FRAUD_RATE` (0.03), `LABEL_NOISE` (0.02),
   `RULES` (a tuple of objects with `.text` and `.weight`, one per row of the DATA.md rule table),
   `generate_orders(seed, count)` returning dicts with the seven features and `is_fraud` (0 or 1), and
   `orders_to_csv(rows)` returning the CSV text. The same seed gives the same text.
@@ -30,16 +30,16 @@ def load(module: str) -> ModuleType:
 
 @pytest.fixture(scope="module")
 def orders() -> list[dict[str, int]]:
-    return load("training.synthetic_orders").generate_orders(42, 20000)  # type: ignore[no-any-return]
+    return load("training.synthetic_orders").generate_orders(42, 200000)  # type: ignore[no-any-return]
 
 
 def test_t_tru_030_the_same_seed_gives_the_same_data() -> None:
     generator = load("training.synthetic_orders")
-    first = generator.orders_to_csv(generator.generate_orders(42, 20000))
-    second = generator.orders_to_csv(generator.generate_orders(42, 20000))
+    first = generator.orders_to_csv(generator.generate_orders(42, 200000))
+    second = generator.orders_to_csv(generator.generate_orders(42, 200000))
     assert first == second
     assert first.encode("utf-8") == second.encode("utf-8")
-    assert len(first.splitlines()) == 20001  # header and 20000 orders
+    assert len(first.splitlines()) == 200001  # header and 200000 orders
     assert first.splitlines()[0] == ",".join([*FEATURES, "is_fraud"])
 
 
@@ -50,8 +50,8 @@ def test_t_tru_030_another_seed_gives_other_data() -> None:
 
 def test_t_tru_031_the_fraud_share_is_within_half_a_point_of_3_percent(orders: list[dict[str, int]]) -> None:
     generator = load("training.synthetic_orders")
-    assert generator.SEED == 42 and generator.ORDER_COUNT == 20000 and generator.FRAUD_RATE == 0.03
-    assert len(orders) == 20000
+    assert generator.SEED == 42 and generator.ORDER_COUNT == 200000 and generator.FRAUD_RATE == 0.03
+    assert len(orders) == 200000
     assert {row["is_fraud"] for row in orders} == {0, 1}
     share = sum(row["is_fraud"] for row in orders) / len(orders)
     assert abs(share - 0.03) <= 0.005, share
@@ -118,7 +118,7 @@ def test_t_tru_033_an_order_at_exactly_the_threshold_is_held() -> None:
 def test_t_tru_033_training_splits_60_20_20_stratified_and_writes_the_table(orders: list[dict[str, int]]) -> None:
     model = load("training.fraud_model")
     document, report = model.train_fraud_model(orders, 42)
-    assert report["split"] == {"train": 12000, "validation": 4000, "test": 4000}
+    assert report["split"] == {"train": 120000, "validation": 40000, "test": 40000}
     assert len(report["cost_table"]) == 19
     assert report["costs"] == {"missed_fraud": 50, "held_genuine": 5}
     assert document["thresholds"]["flag"] == report["chosen_threshold"]
