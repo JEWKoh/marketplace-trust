@@ -1,7 +1,7 @@
 # PROGRESS.md
 
 Last completed Part: Part 8 (fraud scoring), batches 8.1 to 8.6, except K-8.5.1 and K-8.5.2 (below).
-Branch: `part-8-fraud`, from `main`. Pull request: number unknown until the orchestrator opens it.
+Branch: `part-8-fraud`, from `main`. Pull request: #19 (open).
 Next step: review of the Part 8 pull request with /code-review-and-quality, then Part 9 (proof).
 Fraud model: a negative result on synthetic data (D-89, label noise). Test cost 6555 at threshold 0.05, hold-nothing 6150, hold-everything 19385 (`docs/proof/metrics.json`).
 Coverage (ran here, with fakes): orders wiring 98.8 to 100 percent lines (target 90/80); web orders and moderation components 87.5 to 100 percent (target 70). Trust coverage not measured (pytest-cov not installed); 295 trust and unit tests pass.
