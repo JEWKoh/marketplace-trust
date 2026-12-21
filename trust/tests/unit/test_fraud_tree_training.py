@@ -66,6 +66,24 @@ def test_t_tru_036_the_stored_depth_has_the_lowest_validation_cost_and_a_tie_goe
     assert report["chosen_threshold"] == best["chosen_threshold"]
 
 
+def row(depth: int, cost: int) -> dict[str, float | int]:
+    return {"max_depth": depth, "chosen_threshold": 0.1, "validation_cost": cost}
+
+
+def test_t_tru_036_the_depth_with_the_lowest_validation_cost_is_chosen() -> None:
+    model = load("training.fraud_model")
+    search = [row(2, 500), row(3, 450), row(4, 300), row(5, 450), row(6, 600)]
+    assert model.choose_depth(search)["max_depth"] == 4
+    assert model.choose_depth(list(reversed(search)))["max_depth"] == 4
+
+
+def test_t_tru_036_a_tie_in_validation_cost_goes_to_the_smaller_depth() -> None:
+    model = load("training.fraud_model")
+    search = [row(2, 500), row(3, 400), row(4, 400), row(5, 450), row(6, 400)]
+    assert model.choose_depth(search)["max_depth"] == 3
+    assert model.choose_depth(list(reversed(search)))["max_depth"] == 3
+
+
 def test_t_tru_036_the_validation_cost_is_recomputed_from_the_file_on_the_validation_rows(orders: list[dict[str, int]], trained: tuple[dict[str, Any], dict[str, Any]]) -> None:
     document, report = trained
     _, validation, _ = indexes(orders)
