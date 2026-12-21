@@ -1,12 +1,19 @@
 # End-to-end proof run (NF-TST-04, NF-A11Y-05, NF-DOC-04, NF-DOC-05), SPEC.md sections 11.2 and 23.
 # Starts all seven services on a real PostgreSQL, runs the Playwright flows and the 12 step proof script, and uploads the
-# screenshots and metrics.json as artifacts. The owner commits them to docs/proof/ by hand.
+# screenshots and metrics.json as artifacts. The owner can commit them to docs/proof/ by hand.
 # Actions are pinned to full commit SHAs. No secrets, no deploy, read-only token. Tokens and passwords are generated here at run time.
-# Nothing here commits, pushes, merges or upgrades a package.
+# Optional (D-104): with commit_proof set to true, and only when the flows and proof projects both passed, the last job commit-proof
+# copies the png files, proof-report.json and metrics.json into docs/proof/ and pushes one new branch proof-run-<run id> (never main,
+# never forced). It opens and merges nothing; only the owner merges. Only that job holds contents: write. Nothing here upgrades a package.
 name: e2e
 
 on:
   workflow_dispatch:
+    inputs:
+      commit_proof:
+        description: "Push the proof files to a new branch proof-run-<run id> (never main) when all tests passed"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -174,3 +181,42 @@ jobs:
           name: service-logs
           path: ${{ runner.temp }}/service-logs
           if-no-files-found: warn
+
+  commit-proof:
+    needs: e2e
+    if: ${{ inputs.commit_proof }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download the screenshots artifact
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/proof-in/screenshots
+      - name: Download the metrics artifact
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: metrics
+          path: ${{ runner.temp }}/proof-in/metrics
+      - name: Copy the proof files and push them to a new branch
+        run: |
+          set -euo pipefail
+          BRANCH="proof-run-${{ github.run_id }}"
+          if [ "$BRANCH" = "main" ]; then
+            echo "Refusing to use the branch main" >&2
+            exit 1
+          fi
+          mkdir -p docs/proof/screenshots
+          cp "$RUNNER_TEMP"/proof-in/screenshots/*.png docs/proof/screenshots/
+          cp "$RUNNER_TEMP/proof-in/screenshots/proof-report.json" docs/proof/screenshots/
+          cp "$RUNNER_TEMP/proof-in/metrics/metrics.json" docs/proof/metrics.json
+          find docs/proof -type f | sort | xargs sha256sum
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add docs/proof
+          git commit -m "docs(proof): proof files from e2e run ${{ github.run_id }}"
+          git push origin "$BRANCH"

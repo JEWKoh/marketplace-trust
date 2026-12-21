@@ -57,3 +57,42 @@ describe("the one write exception (D-70)", () => {
     expect(checkPermissions([{ path: TRAIN, text: other }]).ok).toBe(false);
   });
 });
+
+describe("the write exception table (D-70, D-104)", () => {
+  const E2E = ".github/workflows/e2e.yml";
+  const proofJob = (extra: string): string =>
+    `permissions:\n  contents: read\njobs:\n  e2e:\n    steps: []\n  commit-proof:\n    needs: e2e\n    permissions:\n      contents: write\n    steps:\n      - run: |\n          git push origin "$BRANCH"${extra}\n`;
+
+  it("T-AUT-006 e2e.yml may push the BRANCH variable and hold contents write in commit-proof only", () => {
+    expect(checkNoMergeOrPush([{ path: E2E, text: proofJob("") }]).ok).toBe(true);
+    expect(checkPermissions([{ path: E2E, text: proofJob("") }]).ok).toBe(true);
+  });
+
+  it("T-AUT-006 the commit-proof exception does not apply to ci.yml, to another file, or to the job publish-models", () => {
+    for (const other of [".github/workflows/ci.yml", ".github/workflows/datasets-check.yml", ".github/workflows/other.yml"]) {
+      expect(checkNoMergeOrPush([{ path: other, text: proofJob("") }]).ok, other).toBe(false);
+      expect(checkPermissions([{ path: other, text: proofJob("") }]).ok, other).toBe(false);
+    }
+    const wrongJob = proofJob("").replaceAll("commit-proof", "publish-models");
+    expect(checkNoMergeOrPush([{ path: E2E, text: wrongJob }]).ok).toBe(false);
+    expect(checkPermissions([{ path: E2E, text: wrongJob }]).ok).toBe(false);
+    const trainJob = proofJob("").replaceAll("commit-proof", "publish-models");
+    expect(checkNoMergeOrPush([{ path: ".github/workflows/train.yml", text: trainJob }]).ok).toBe(true);
+  });
+
+  it("T-AUT-006 a push to main, a force push or a merge in e2e.yml is refused, also inside commit-proof", () => {
+    expect(checkNoMergeOrPush([{ path: E2E, text: proofJob('\n          git push origin main') }]).ok).toBe(false);
+    expect(checkNoMergeOrPush([{ path: E2E, text: proofJob('\n          git push --force origin "$BRANCH"') }]).ok).toBe(false);
+    expect(checkNoMergeOrPush([{ path: E2E, text: proofJob('\n          gh pr merge 1') }]).ok).toBe(false);
+    expect(checkNoMergeOrPush([{ path: E2E, text: proofJob("").replace("  e2e:\n    steps: []", '  e2e:\n    steps:\n      - run: git push origin "$BRANCH"') }]).ok).toBe(false);
+  });
+
+  it("T-AUT-006 write permission in the e2e job, at the top level, or another scope is refused", () => {
+    const top = proofJob("").replace("permissions:\n  contents: read", "permissions:\n  contents: write");
+    expect(checkPermissions([{ path: E2E, text: top }]).ok).toBe(false);
+    const inE2e = proofJob("").replace("  e2e:\n", "  e2e:\n    permissions:\n      contents: write\n");
+    expect(checkPermissions([{ path: E2E, text: inE2e }]).ok).toBe(false);
+    const other = proofJob("").replace("      contents: write", "      pull-requests: write");
+    expect(checkPermissions([{ path: E2E, text: other }]).ok).toBe(false);
+  });
+});
