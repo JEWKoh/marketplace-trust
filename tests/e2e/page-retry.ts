@@ -47,3 +47,26 @@ export function paceDelayMs(lastLoadAt: number | null, now: number, gapMs: numbe
   if (lastLoadAt === null) return 0;
   return Math.max(0, lastLoadAt + gapMs - now);
 }
+
+/** How many times a click that leads to a page is made before the test fails (D-99). */
+export const clickMaxAttempts = 4;
+
+/** Used when the page shows no usable Retry-After. */
+const clickDefaultWaitSeconds = 20;
+
+/** True when one of the h1 texts is the 429 view of web/src/shared/ui/ResultProblem.tsx. */
+export function isRateLimitView(headings: readonly string[]): boolean {
+  return headings.some((heading) => heading.trim() === "Too many attempts");
+}
+
+/** Seconds to wait before the click is made again: Retry-After when it is a whole number (1 to 60), else 20. */
+export function clickWaitSeconds(retryAfter: string | null | undefined): number {
+  const trimmed = retryAfter?.trim() ?? "";
+  if (!/^\d+$/.test(trimmed)) return clickDefaultWaitSeconds;
+  return Math.min(longestWaitSeconds, Math.max(1, Number(trimmed)));
+}
+
+/** The failure message when the 429 view is still there after all clicks. */
+export function clickMessage(url: string, label: string, clicks: number): string {
+  return `Clicking "${label}" on ${url} still shows the 429 view "Too many attempts" after ${clicks} clicks. A service answered 429 (rate limit, the suite runs from one client IP, D-99). Check the service-logs artifact.`;
+}

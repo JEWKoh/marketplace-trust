@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signInSeeded, signUp, stamp } from "./auth-helpers.js";
-import { gotoWithRetry } from "./page-helpers.js";
+import { gotoWithRetry, waitForHydration } from "./page-helpers.js";
 
 // These tests need web, identity, catalog, community and moderation running together with a database, matching tokens and
 // the seed data (SPEC.md section 11). T-WEB-023 also needs one open queue item, which a held listing or message makes.
@@ -15,6 +15,7 @@ test.describe("moderator queue page (F-WEB-10)", () => {
     const before = await rows.count();
     expect(before).toBeGreaterThan(0);
     const first = rows.first();
+    await waitForHydration(first.getByRole("button", { name: "Approve" }));
     await first.getByLabel(/^Note/).fill(`Checked ${stamp}`);
     await first.getByRole("button", { name: "Approve" }).click();
     await expect(rows).toHaveCount(before - 1);
