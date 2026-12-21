@@ -331,4 +331,17 @@ describe("internal status endpoint (F-COM-10)", () => {
     }
     expect(t.store.rows[0]).toMatchObject({ status: "held" });
   });
+
+  it("T-COM-040: [community] a message that moderation rejects is not sent to moderation again by the resend", async () => {
+    const t = buildTestApp({ scorer: byKeyword });
+    const seller = signedIn(t, "seller");
+    const buyer = signedIn(t, "buyer");
+    const held = await sendMessage(t, buyer, listingOf(t, seller), "HOLD me");
+    expect(t.moderation.items).toHaveLength(1);
+    const rejected = await call(t, "patch", `/internal/v1/messages/${held.id}/status`, { caller: "moderation", body: { status: "blocked" } });
+    expect(rejected.status).toBe(200);
+    const callsBefore = t.moderation.calls;
+    await t.service.resendDue();
+    expect(t.moderation.calls).toBe(callsBefore);
+  });
 });
