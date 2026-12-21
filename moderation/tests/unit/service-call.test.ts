@@ -167,7 +167,7 @@ describe("the owner client (NF-ZT-05, NF-ZT-03, NF-FS-02)", () => {
 
   it("T-SEC-002: [moderation] an owner answer with an extra field, a wrong type or another id is reported as unavailable", async () => {
     const asked = { sourceService: "catalog" as const, sourceType: "listing" as const, sourceId: id };
-    const bad: unknown[] = [{ id, status: "published", holdReason: null, extra: 1 }, { id, status: "done", holdReason: null }, { id: 5, status: "published", holdReason: null }, { id: "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e", status: "published", holdReason: null }];
+    const bad: unknown[] = [{ id, status: "published", holdReason: null, extra: 1 }, { id, status: "done", holdReason: null }, { id: 5, status: "published", holdReason: null }, { id: "4f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e", status: "published", holdReason: null }];
     for (const body of bad) {
       const client = new HttpOwnerClient({ catalog: link(token), community: link(token), orders: link(token), fetchImpl: answer(200, body) });
       await expect(client.setStatus(asked, "published"), JSON.stringify(body)).rejects.toMatchObject({ code: "E_UPSTREAM" });
