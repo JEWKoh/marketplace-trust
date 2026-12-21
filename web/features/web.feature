@@ -385,3 +385,45 @@ Feature: Web shell, shared UI, state and the MarketplaceClient
     Given a message with prompt-like text
     When the thread renders
     Then the text is shown unchanged and nothing is executed
+
+  @F-WEB-17 @T-WEB-039
+  Scenario: Summary with count
+    Given a product with 6 published reviews
+    When a visitor opens it
+    Then the page shows the share and the text of 6 reviews
+
+  @F-WEB-17 @T-WEB-040
+  Scenario: Few reviews note
+    Given a summary with 3 reviews
+    When the summary renders
+    Then the few-reviews note is shown
+
+  @F-WEB-17 @T-WEB-041
+  Scenario: Model note is present
+    Given a summary renders
+    When its text is read
+    Then the note about the model and no neutral class is present
+
+  @F-WEB-18 @T-WEB-042
+  Scenario: Eligible buyer sees the form
+    Given a buyer with a confirmed order
+    When the buyer opens the product
+    Then the review form is shown
+
+  @F-WEB-18 @T-WEB-043
+  Scenario: Others see no form
+    Given a buyer without an order
+    When the buyer opens the product
+    Then a short reason is shown instead of the form
+
+  @F-WEB-18 @T-WEB-044
+  Scenario: Stars by keyboard
+    Given the star control
+    When arrow keys are pressed
+    Then the rating changes and is announced
+
+  @F-WEB-19 @T-WEB-045
+  Scenario: Trend table
+    Given a seller with reviews
+    When the seller opens the dashboard
+    Then a table of 8 weeks is shown
