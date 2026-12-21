@@ -82,8 +82,26 @@ export const textScoreResponse = z.strictObject({
   queuePriority: z.enum(["normal", "low"]).nullable(),
 });
 
-/** Moderation answers 2xx with the queue item. Part 7 fixes its shape, catalog only needs to know it is an object. */
-export const queueItemResponse = z.looseObject({});
+/**
+ * Moderation answers 2xx with the queue item (contracts/moderation/queue-fields.ts). A copy, checked against the same
+ * examples (NF-CON-01). An answer in any other shape means moderation did not take the item (NF-ZT-05).
+ */
+export const queueItemResponse = z.strictObject({
+  id: z.uuid(),
+  sourceService: z.enum(["catalog", "community", "orders"]),
+  sourceType: z.enum(["listing", "message", "review", "order"]),
+  sourceId: z.uuid(),
+  ownerStatus: z.enum(["held", "blocked", "published"]),
+  priority: z.enum(["normal", "low"]),
+  status: z.enum(["open", "approved", "rejected"]),
+  text: z.string().min(1).max(2000),
+  checks: z.record(z.string().min(1).max(40), probability),
+  reason: z.string().min(1).max(60),
+  createdAt: z.iso.datetime(),
+  decidedAt: z.iso.datetime().nullable(),
+  decidedBy: z.string().min(1).max(64).nullable(),
+  note: z.string().max(500).nullable(),
+});
 
 const sessionUser = z.strictObject({
   userId: z.string().min(1).max(64),
