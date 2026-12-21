@@ -435,8 +435,8 @@ Done when:
 
 Service: repo. Depends on: Part 7 pull request open.
 
-- [ ] K-8.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 7 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
-- [ ] K-8.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
+- [x] K-8.1.1 docs (repo): In a new session run /code-review-and-quality as a senior reviewer on the Part 7 pull request. Label findings Critical, Required, Optional or Nit with file and line. Change no code in this task.
+- [x] K-8.1.2 fix (as found): Fix only Critical and Required findings, one round, one commit per service. Record every unfixed finding in PROGRESS.md.
 
 #### Batch 8.2: Synthetic orders and fraud model training
 
