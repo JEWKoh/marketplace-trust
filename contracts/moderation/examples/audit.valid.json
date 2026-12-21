@@ -1,0 +1,46 @@
+{
+  "request": [
+    {},
+    {
+      "page": "3"
+    }
+  ],
+  "response": [
+    {
+      "items": [
+        {
+          "id": 1,
+          "at": "2026-12-20T18:40:00.000Z",
+          "actorUserId": "u1Qk3",
+          "actorName": "Mona Moderator",
+          "action": "decide",
+          "itemId": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+          "decision": "approve",
+          "note": "Looks fine",
+          "outcome": "published"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 1
+    },
+    {
+      "items": [
+        {
+          "id": 2,
+          "at": "2026-12-20T18:40:00.000Z",
+          "actorUserId": "u1Qk3",
+          "actorName": "Mona Moderator",
+          "action": "decide",
+          "itemId": "3f2b8c1e-5a0d-4e7b-9c36-0d1a2b3c4d5e",
+          "decision": "reject",
+          "note": null,
+          "outcome": "blocked"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 2
+    }
+  ]
+}
