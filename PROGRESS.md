@@ -1,7 +1,7 @@
 # PROGRESS.md
 
 Last completed Part: Part 9 (proof), batches 9.1 to 9.3, plus fixes after four e2e runs (D-96 to D-99). K-9.2.2 results are still missing.
-Branch: `part-9-e2e-fix-3`. Pull request: opened by the orchestrator, number pending. Only the owner merges.
+Branch: `part-9-e2e-fix-3`. Pull request #24. Only the owner merges.
 Fixed in D-99 (tests and `e2e.yml` only, production unchanged): `sleep 65` between the flows and proof projects (one client IP, 120 per minute), `clickAndSettle` for clicks that lead to a page, `waitForHydration` before client forms and buttons, T-A11Y-003 waits for streaming, T-WEB-038 row by listing and buyer, T-WEB-012 waits for hydration and `q=mug`.
 Ran here: `check:docs`, `test:unit`, web unit tests, all ok. Not run here: Playwright, a browser, PostgreSQL, the services (GitHub Actions only), so these fixes are untried.
 Next step: the owner runs `e2e.yml` and reads the `test-results` and `service-logs` artifacts. Then the owner commits the artifacts to `docs/proof/`, and a new session runs K-9.4, the junior review.
