@@ -111,4 +111,19 @@ describe("e2e failure output (D-97)", () => {
     expect(readRepoFile("tests/e2e/auth-helpers.ts")).toMatch(/export async function signUp\b/);
     expect(readRepoFile("tests/e2e/auth-helpers.ts")).toMatch(/export async function signInSeeded\b/);
   });
+
+  it("T-WEB-023 no e2e file opens a second browser context without the project baseURL (D-101)", () => {
+    for (const file of ["axe-pages.ts", "moderation-pages.spec.ts", "proof-script.spec.ts", "proof-helpers.ts"]) {
+      expect(readRepoFile(`tests/e2e/${file}`), file).not.toMatch(/browser\.(newContext|newPage)\(/);
+    }
+    expect(readRepoFile("tests/e2e/page-helpers.ts")).toMatch(/baseURL: test\.info\(\)\.project\.use\.baseURL/);
+  });
+
+  it("T-WEB-023 makes its own queue item, so the seeded item stays for proof step 6 (D-101)", () => {
+    expect(readRepoFile("tests/e2e/auth-helpers.ts")).toMatch(/buyer2@example\.test/);
+    const test023 = readRepoFile("tests/e2e/moderation-pages.spec.ts").split("T-WEB-025")[0] ?? "";
+    expect(test023).toMatch(/Send review/);
+    expect(test023).not.toMatch(/rows\.first\(\)\.getByRole\("button", \{ name: "Approve" \}\)/);
+    expect(test023).toMatch(/hasText: text/);
+  });
 });
