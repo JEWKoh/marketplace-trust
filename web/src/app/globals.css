@@ -447,6 +447,13 @@ textarea {
   border-radius: 8px;
 }
 
+/* The title is a link outside running text, so it has the 44 px target (UIUX.md section 2.7). */
+.product-card h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+}
+
 .card-picture,
 .product-picture {
   display: block;

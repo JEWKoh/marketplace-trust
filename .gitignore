@@ -167,3 +167,7 @@ web/next-env.d.ts
 
 # Screenshots of the e2e proof run are workflow artifacts; the owner commits them to docs/proof/ by hand
 tests/e2e/screenshots/
+
+# Playwright failure output (uploaded by e2e.yml) and the saved sessions of the seeded accounts (tests/e2e/auth.setup.ts)
+tests/e2e/test-results/
+tests/e2e/.auth/

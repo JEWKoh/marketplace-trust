@@ -9,8 +9,7 @@ export interface ProofStep {
   what: string;
 }
 
-export const password = "a long enough password";
-export const stamp = `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
+export { password, signInSeeded, signUp, stamp } from "./auth-helpers.js";
 
 /** The 12 steps in order, read from proof-steps.json, which scripts/check-readme-proof.mjs compares with SPEC.md section 23. */
 export function proofSteps(): ProofStep[] {
@@ -42,25 +41,6 @@ export function recordOutcome(step: number, outcome: string): void {
   test.info().annotations.push({ type: `step ${step}`, description: outcome });
 }
 
-export async function signUp(page: Page, name: string): Promise<void> {
-  await page.goto("/sign-up");
-  await page.getByLabel(/^Name/).fill(name);
-  await page.getByLabel(/^Email/).fill(`${name.toLowerCase().replace(/\W+/g, "-")}-${stamp}@example.test`);
-  await page.getByLabel(/^Password/).fill(password);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText(`Signed in as ${name}`)).toBeAttached();
-}
-
-export async function signInSeeded(page: Page, email: string, name: string): Promise<void> {
-  const seedPassword = process.env["SEED_PASSWORD"];
-  if (seedPassword === undefined) throw new Error("SEED_PASSWORD is needed to sign in as a seeded account");
-  await page.goto("/sign-in");
-  await page.getByLabel(/^Email/).fill(email);
-  await page.getByLabel(/^Password/).fill(seedPassword);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText(`Signed in as ${name}`)).toBeAttached();
-}
-
 export async function addToCart(page: Page, search: string, title: string): Promise<void> {
   await page.goto(`/search?q=${encodeURIComponent(search)}`);
   await page.getByRole("link", { name: title }).click();
@@ -81,6 +61,8 @@ export async function checkout(page: Page, fullName: string): Promise<void> {
 export async function becomeSeller(page: Page): Promise<void> {
   await page.goto("/become-seller");
   await page.getByRole("button", { name: "Become a seller" }).click();
+  // The click posts, then the page reloads at /become-seller (BecomeSellerPanel). Wait for that page, or the next goto aborts it.
+  await expect(page.getByText("Your account is already a seller account.")).toBeAttached();
 }
 
 export async function createListing(page: Page, title: string, description: string): Promise<void> {

@@ -43,3 +43,41 @@ describe("e2e workflow (NF-DOC-04, NF-TST-04)", () => {
     expect(body).not.toMatch(/\bpage\.route\b|msw|nock/);
   });
 });
+
+describe("e2e failure output (D-97)", () => {
+  const config = (): string => readRepoFile("tests/e2e/playwright.config.ts");
+
+  it("T-DOC-006 uploads the Playwright output folder as test-results, also after a failure", () => {
+    const uploads = code().match(/uses: actions\/upload-artifact@[0-9a-f]{40}[\s\S]*?(?=\n {6}- |\n\S|$)/g) ?? [];
+    const step = uploads.find((candidate) => /name: test-results\b/.test(candidate));
+    expect(step).toBeDefined();
+    expect(step).toMatch(/uses: actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/);
+    expect(text()).toMatch(/- name: [^\n]*\n {8}if: \$\{\{ !cancelled\(\) \}\}\n {8}uses: actions\/upload-artifact@[0-9a-f]{40} # v[\d.]+\n {8}with:\n {10}name: test-results\n/);
+    expect(step).toMatch(/path: tests\/e2e\/test-results\/?\*?\n/);
+    expect(step).toMatch(/if-no-files-found: warn/);
+  });
+
+  it("T-DOC-006 writes the Playwright output under tests/e2e/test-results and keeps a trace and a screenshot of a failure", () => {
+    expect(config()).toMatch(/outputDir: "test-results\/flows"/);
+    expect(config()).toMatch(/outputDir: "test-results\/proof"/);
+    expect(config()).toMatch(/trace: "retain-on-failure"/);
+    expect(config()).toMatch(/screenshot: "only-on-failure"/);
+    expect(readRepoFile(".gitignore")).toMatch(/^tests\/e2e\/test-results\/$/m);
+    expect(readRepoFile(".gitignore")).toMatch(/^tests\/e2e\/\.auth\/$/m);
+  });
+
+  it("T-WEB-006 stays under the identity limit of 5 sign-ins and 5 sign-ups per minute: one setup run, one worker", () => {
+    const body = config();
+    expect(body).toMatch(/workers: 1/);
+    expect(body).toMatch(/name: "setup"[^\n]*auth\.setup\.ts/);
+    expect(body.match(/dependencies: \["setup"\]/g)?.length).toBe(2);
+  });
+
+  it("T-WEB-006 keeps one copy of signUp and signInSeeded, in auth-helpers.ts", () => {
+    for (const file of ["axe-pages.ts", "catalog-pages.spec.ts", "identity-pages.spec.ts", "inbox-pages.spec.ts", "moderation-pages.spec.ts", "orders-pages.spec.ts", "proof-script.spec.ts", "review-pages.spec.ts"]) {
+      expect(readRepoFile(`tests/e2e/${file}`), file).not.toMatch(/function (signUp|signInSeeded)\b/);
+    }
+    expect(readRepoFile("tests/e2e/auth-helpers.ts")).toMatch(/export async function signUp\b/);
+    expect(readRepoFile("tests/e2e/auth-helpers.ts")).toMatch(/export async function signInSeeded\b/);
+  });
+});
