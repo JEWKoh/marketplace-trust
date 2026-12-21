@@ -3,12 +3,12 @@ import type { Express } from "express";
 import request from "supertest";
 import type { Test } from "supertest";
 import { callers, type Caller } from "../../src/config/env.js";
-import type { CatalogListing, OrderRepository, Role, Scorer } from "../../src/domain/ports.js";
+import type { CatalogListing, ModerationClient, OrderRepository, Role, ScoreInput, Scorer } from "../../src/domain/ports.js";
 import { createApp } from "../../src/routes/app.js";
 import { OrderService } from "../../src/services/order-service.js";
-import { PublishAllScorer } from "../../src/services/publish-all-scorer.js";
 import { FakeCatalog } from "./fake-catalog.js";
 import { FakeIdentity } from "./fake-identity.js";
+import { FakeModeration } from "./fake-moderation.js";
 import { MemoryOrderRepository } from "./memory-orders.js";
 
 export interface Harness {
@@ -18,18 +18,22 @@ export interface Harness {
   orders: OrderRepository;
   identity: FakeIdentity;
   catalog: FakeCatalog;
+  moderation: FakeModeration;
+  service: OrderService;
   clock: { now: number };
 }
 
 export interface TestApp extends Harness {
   store: MemoryOrderRepository;
-  scorerCalls: { totalCents: number; itemCount: number }[];
+  scorerCalls: ScoreInput[];
 }
 
 export interface BuildOptions {
   limits?: { addressMax?: number; clientIpMax?: number };
   checkDatabase?: () => Promise<void>;
   scorer?: Scorer;
+  moderation?: ModerationClient;
+  warn?: (code: string) => void;
   orders?: (store: MemoryOrderRepository) => OrderRepository;
 }
 
@@ -39,21 +43,22 @@ export function makeTokens(): Record<Caller, string> {
 }
 
 /** The app on top of any order store: the memory fake or PostgreSQL. Identity and catalog are always fakes. */
-export function assembleApp(orders: OrderRepository, options: BuildOptions = {}): Harness & { scorerCalls: { totalCents: number; itemCount: number }[] } {
+export function assembleApp(orders: OrderRepository, options: BuildOptions = {}): Harness & { scorerCalls: ScoreInput[] } {
   const tokens = makeTokens();
   const logs: string[] = [];
   const clock = { now: 1_800_000_000_000 };
   const identity = new FakeIdentity();
   const catalog = new FakeCatalog();
-  const scorerCalls: { totalCents: number; itemCount: number }[] = [];
-  const inner = options.scorer ?? new PublishAllScorer();
+  const scorerCalls: ScoreInput[] = [];
+  const moderation = new FakeModeration();
+  const inner = options.scorer ?? { score: async () => ({ status: "published", holdReason: null }) };
   const scorer: Scorer = {
     score: async (input) => {
       scorerCalls.push(input);
       return inner.score(input);
     },
   };
-  const service = new OrderService({ orders, identity, catalog, scorer, now: () => new Date(clock.now) });
+  const service = new OrderService({ orders, identity, catalog, scorer, moderation: options.moderation ?? moderation, now: () => new Date(clock.now), ...(options.warn ? { warn: options.warn } : {}) });
   const app = createApp({
     config: { tokens },
     service,
@@ -62,7 +67,7 @@ export function assembleApp(orders: OrderRepository, options: BuildOptions = {})
     now: () => clock.now,
     ...(options.limits ? { limits: options.limits } : {}),
   });
-  return { app, tokens, logs, orders, identity, catalog, clock, scorerCalls };
+  return { app, tokens, logs, orders, identity, catalog, moderation, service, clock, scorerCalls };
 }
 
 /** The app on top of the memory fakes. */

@@ -16,6 +16,7 @@ export class MemoryOrderRepository implements OrderRepository {
       address: { ...input.address },
       status,
       holdReason: null,
+      fraudScore: null,
       queued: false,
       createdAt: input.createdAt,
       updatedAt: input.createdAt,
@@ -40,13 +41,32 @@ export class MemoryOrderRepository implements OrderRepository {
     return row ? this.copy(row) : null;
   }
 
-  async transition(id: string, from: ItemStatus, to: ItemStatus, holdReason: string | null): Promise<OrderRecord | null> {
+  async transition(id: string, from: ItemStatus, to: ItemStatus, holdReason: string | null, fraudScore?: number): Promise<OrderRecord | null> {
     const row = this.rows.find((r) => r.id === id);
     if (row === undefined || row.status !== from) return null;
     row.status = to;
     row.holdReason = holdReason;
+    if (fraudScore !== undefined) row.fraudScore = fraudScore;
     row.queued = false;
     return this.copy(row);
+  }
+
+  async listUnqueued(limit: number): Promise<OrderRecord[]> {
+    const due = this.rows.filter((r) => !r.queued && (r.status === "held" || r.status === "blocked"));
+    return [...due].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : 1)).slice(0, limit).map((r) => this.copy(r));
+  }
+
+  async markQueued(id: string, status: ItemStatus): Promise<OrderRecord | null> {
+    const row = this.rows.find((r) => r.id === id);
+    if (row === undefined || row.status !== status || row.queued || (status !== "held" && status !== "blocked")) return null;
+    row.queued = true;
+    return this.copy(row);
+  }
+
+  async buyerActivity(buyerId: string, since: Date): Promise<{ ordersSince: number; lastCountry: string | null }> {
+    const mine = this.rows.filter((r) => r.buyerId === buyerId);
+    const latest = [...mine].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : -1))[0];
+    return { ordersSince: mine.filter((r) => r.createdAt.getTime() >= since.getTime()).length, lastCountry: latest ? latest.address.country : null };
   }
 
   private newestFirst(rows: OrderRecord[]): OrderRecord[] {

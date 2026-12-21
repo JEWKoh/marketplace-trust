@@ -19,9 +19,10 @@ function listFiles(dir: string, found: string[] = []): string[] {
 const range = (prefix: string, from: number, to: number): string[] =>
   Array.from({ length: to - from + 1 }, (_unused, index) => `${prefix}-${String(from + index).padStart(3, "0")}`);
 
-/** The test IDs of task K-4.2.1 (SPEC.md section 2, batch 4.2). */
+/** The test IDs of tasks K-4.2.1 and K-8.4.1 (SPEC.md section 2, batches 4.2 and 8.4). */
 const requiredTests = [
   ...range("T-ORD", 1, 14),
+  ...range("T-ORD", 15, 19),
   ...range("T-ORD", 20, 21),
   ...range("T-SEC", 1, 10),
   ...range("T-SEC", 20, 21),
@@ -35,7 +36,7 @@ const requiredTests = [
   "T-COD-004",
 ];
 const requiredRequirements = [
-  ...["F-ORD-01", "F-ORD-02", "F-ORD-03", "F-ORD-04", "F-ORD-05", "F-ORD-07"],
+  ...["F-ORD-01", "F-ORD-02", "F-ORD-03", "F-ORD-04", "F-ORD-05", "F-ORD-06", "F-ORD-07"],
   ...Array.from({ length: 5 }, (_unused, index) => `NF-SEC-0${index + 1}`),
 ];
 

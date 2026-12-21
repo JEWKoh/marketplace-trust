@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { callers, catalogTokenVariable, ConfigError, identityTokenVariable, loadConfig, loadSeedSettings, ordersTokenVariables } from "../../src/config/env.js";
+import { callers, catalogTokenVariable, ConfigError, identityTokenVariable, loadConfig, loadSeedSettings, moderationTokenVariable, ordersTokenVariables, trustTokenVariable } from "../../src/config/env.js";
 import { clientIpOf } from "../../src/routes/client-ip.js";
 import { readRepoFile, repoRoot } from "../../../tests/helpers/repo-root.js";
 import { validEnv } from "../helpers/env.js";
@@ -31,20 +31,22 @@ describe("tokens and configuration (NF-ZT-02, NF-ZT-06)", () => {
     expect(callers).toEqual(["web", "community", "moderation"]);
     expect(row.sends).toContain(identityTokenVariable);
     expect(row.sends).toContain(catalogTokenVariable);
+    expect(row.sends).toContain(trustTokenVariable);
+    expect(row.sends).toContain(moderationTokenVariable);
     const used = new Set<string>();
     for (const file of listSource(path.join(repoRoot, "orders", "src"))) {
       for (const match of fs.readFileSync(file, "utf8").matchAll(/TOKEN_[A-Z]+_TO_[A-Z]+/g)) used.add(match[0]);
     }
     const allowed = new Set([...row.sends, ...row.receives]);
     expect([...used].filter((name) => !allowed.has(name))).toEqual([]);
-    // Trust and moderation do not exist yet, so Part 4 does not read their tokens (D-60).
-    expect([...used].filter((name) => /TO_(TRUST|MODERATION)$/.test(name) && name.startsWith("TOKEN_ORDERS"))).toEqual([]);
+    // Part 8 adds the trust and moderation tokens (D-60): the service reads all four tokens it sends.
+    expect([...used].filter((name) => name.startsWith("TOKEN_ORDERS")).sort()).toEqual([...row.sends].sort());
     const config = loadConfig(validEnv());
     expect(Object.keys(config.tokens).sort()).toEqual([...callers].sort());
   });
 
   it("T-ZT-011: [orders] a missing variable is named and no value is in the message", () => {
-    for (const name of [...ordersTokenVariables, identityTokenVariable, catalogTokenVariable, "DATABASE_URL", "IDENTITY_URL", "CATALOG_URL"]) {
+    for (const name of [...ordersTokenVariables, identityTokenVariable, catalogTokenVariable, trustTokenVariable, moderationTokenVariable, "DATABASE_URL", "IDENTITY_URL", "CATALOG_URL", "TRUST_URL", "MODERATION_URL"]) {
       const env = validEnv();
       delete env[name];
       let error: unknown;
@@ -73,11 +75,16 @@ describe("tokens and configuration (NF-ZT-02, NF-ZT-06)", () => {
     const same = validEnv();
     same["TOKEN_ORDERS_TO_CATALOG"] = same["TOKEN_COMMUNITY_TO_ORDERS"];
     expect(() => loadConfig(same)).toThrow(/TOKEN_ORDERS_TO_CATALOG|TOKEN_COMMUNITY_TO_ORDERS/);
+    const trustSame = validEnv();
+    trustSame["TOKEN_ORDERS_TO_TRUST"] = trustSame["TOKEN_ORDERS_TO_MODERATION"];
+    expect(() => loadConfig(trustSame)).toThrow(/TOKEN_ORDERS_TO_TRUST|TOKEN_ORDERS_TO_MODERATION/);
   });
 
   it("T-ZT-012: [orders] a bad service URL and a foreign host are refused", () => {
     expect(() => loadConfig({ ...validEnv(), IDENTITY_URL: "not a url" })).toThrow(/IDENTITY_URL/);
     expect(() => loadConfig({ ...validEnv(), CATALOG_URL: "not a url" })).toThrow(/CATALOG_URL/);
+    expect(() => loadConfig({ ...validEnv(), TRUST_URL: "not a url" })).toThrow(/TRUST_URL/);
+    expect(() => loadConfig({ ...validEnv(), MODERATION_URL: "not a url" })).toThrow(/MODERATION_URL/);
     expect(() => loadConfig({ ...validEnv(), HOST: "0.0.0.0" })).toThrow(/HOST/);
     expect(loadConfig({ ...validEnv(), HOST: undefined }).host).toBe("127.0.0.1");
     expect(loadConfig(validEnv()).port).toBe(4004);

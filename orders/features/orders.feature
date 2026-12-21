@@ -1,8 +1,8 @@
 # Scenarios for Part 4, orders service. Source: .kiro/specs/part-4-orders/design.md sections 3.2 and 4.1.
 # Every scenario has exactly one F-ID or NF-ID tag and one T-ID tag (D-14, checked by scripts/check-docs.mjs rules).
 # The F-ORD scenarios come first, in the order of design.md. The web scenarios (F-WEB-13 to F-WEB-16, NF-ST-03)
-# belong to the web feature file of batch 4.3. F-ORD-06 (fraud decision handling) belongs to Part 8: in Part 4 the
-# PublishAllScorer allows every order. T-SEC-006 is an API test here because Playwright cannot run in the sandbox
+# belong to the web feature file of batch 4.3. F-ORD-06 (fraud decision handling) belongs to Part 8: trust scores every
+# order and the fail-safe holds it when trust cannot answer (the Part 4 PublishAllScorer is deleted). T-SEC-006 is an API test here because Playwright cannot run in the sandbox
 # (DECISIONS.md D-54). T-ORD-004 and T-ZT-010 run on the fakes. The PostgreSQL-only tests are in
 # orders/tests/integration/database.test.ts and run in GitHub Actions only.
 
@@ -91,6 +91,36 @@ Feature: Orders service, cart checkout, history, seller view, eligibility and se
     Given any state
     When the web or moderation token asks
     Then status is 403 E_FORBIDDEN
+
+  @F-ORD-06 @T-ORD-015
+  Scenario: Allow confirms
+    Given a fake trust that allows
+    When an order is placed
+    Then status is published
+
+  @F-ORD-06 @T-ORD-016
+  Scenario: Flag holds and queues
+    Given a fake trust that flags
+    When an order is placed
+    Then status is held and one queue item was sent
+
+  @F-ORD-06 @T-ORD-017
+  Scenario: Trust down holds
+    Given a trust that refuses connections
+    When an order is placed
+    Then status is held
+
+  @F-ORD-06 @T-ORD-018
+  Scenario: Slow trust holds
+    Given a trust that answers after 2500 ms
+    When an order is placed
+    Then status is held after 2000 ms
+
+  @F-ORD-06 @T-ORD-019
+  Scenario: Moderation down retries
+    Given a flagged order and moderation down
+    When 60 seconds pass on a fake clock
+    Then the item is resent and the order stays held
 
   @F-ORD-07 @T-ORD-020
   Scenario: Moderation confirms an order
