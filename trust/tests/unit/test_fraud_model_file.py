@@ -166,9 +166,10 @@ def test_t_tru_020_the_error_never_holds_file_content(tmp_path: Path) -> None:
     assert "secret-looking-value-123" not in str(caught.value)
 
 
+@pytest.mark.parametrize("replaced", ["0.01", "6.5"], ids=["a leaf probability", "a threshold"])
 @pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e999"])
-def test_t_tru_020_a_number_that_is_not_finite_in_the_raw_file_is_refused(tmp_path: Path, literal: str) -> None:
-    text = json.dumps(fraud_document(small_tree())).replace("0.01", literal, 1)
+def test_t_tru_020_a_number_that_is_not_finite_in_the_raw_file_is_refused(tmp_path: Path, literal: str, replaced: str) -> None:
+    text = json.dumps(fraud_document(small_tree())).replace(replaced, literal, 1)
     assert literal in text
     path = tmp_path / "fraud.json"
     path.write_text(text, encoding="utf-8")
