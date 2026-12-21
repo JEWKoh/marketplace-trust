@@ -29,8 +29,9 @@ export class HttpTrustScorer implements Scorer {
       ...(this.options.fetchImpl ? { fetchImpl: this.options.fetchImpl } : {}),
     });
     if (result.kind !== "ok") throw new Error("trust is not available");
-    const { decision, reason } = result.data;
-    if (decision === "allow") return { status: "published", holdReason: null };
-    return { status: decision === "flag" ? "held" : "blocked", holdReason: reason.slice(0, maxReasonLength) };
+    const { decision, reason, sentiment, disagreement } = result.data;
+    const extra = { ...(sentiment === undefined ? {} : { sentiment }), ...(disagreement === undefined ? {} : { disagreement }) };
+    if (decision === "allow") return { status: "published", holdReason: null, ...extra };
+    return { status: decision === "flag" ? "held" : "blocked", holdReason: reason.slice(0, maxReasonLength), ...extra };
   }
 }
