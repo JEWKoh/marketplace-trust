@@ -13,5 +13,6 @@ Unfixed Optional findings, Part 7 review: audit append-only rests on `REVOKE FRO
 Earlier unfixed Optional: orders `order-service.ts:114-124,161-165` failed status change leaves order pending; `ROLLBACK` hides the first error in pg repositories of orders and catalog; catalog `catalog-service.ts:497-505`; catalog `queue-timer.ts` coverage 83/80 (D-73); community `setMessageStatus` and `setReviewStatus` near copies.
 Nits: `queueItemView` unused in `moderation/src/domain/schemas.ts:54-69`; unused `"patch"` in `moderation/src/routes/app.ts:221`.
 Noticed, not changed: two moderators deciding one item at once (D-84); no header link to `/moderation` (D-86); owners send no `checks`, so items show "No scores" (D-86).
+Open problems: the fraud model costs more than hold-nothing (D-89); PostgreSQL and Playwright tests ran only in GitHub Actions; K-8.5.1, K-8.5.2 and earlier items are unticked; `train.yml` does not run `training.fraud_pipeline` (owner decision); `pip-audit` and trust coverage not run; unfixed Optional findings and Nits are listed above.
 Not run here: Playwright, PostgreSQL integration tests, `pip-audit`, trust coverage.
-Decisions: D-62 to D-89.
+Decisions: D-62 to D-92.
