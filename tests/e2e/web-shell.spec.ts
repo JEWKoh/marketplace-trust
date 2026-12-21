@@ -36,7 +36,12 @@ test.describe("web shell in a real browser (F-WEB-01, NF-A11Y-02, NF-A11Y-04)", 
   test("T-A11Y-003 focus follows the visual order and every stop shows a ring", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
-    const expected = ["Skip to main content", "Marketplace Trust", "Search the shop", "Search", "Cart, 0 items", "Sign in", "Go to search", "About this demo", "Limitations", "Data attribution"];
+    // The home page is HomeView: after the header come the category links, then one title link per listing card, then the footer.
+    const categoryLinks = await page.locator('nav[aria-label="Categories"] a').allInnerTexts();
+    const titleLinks = await page.locator("article.product-card h3 a").allInnerTexts();
+    expect(categoryLinks.length).toBeGreaterThan(0);
+    expect(titleLinks.length).toBeGreaterThan(0);
+    const expected = ["Skip to main content", "Marketplace Trust", "Search the shop", "Search", "Cart, 0 items", "Sign in", ...categoryLinks.map((name) => name.trim()), ...titleLinks.map((name) => name.trim()), "About this demo", "Limitations", "Data attribution"];
     const seen: string[] = [];
     const boxes: Array<[number, number]> = [];
     for (let step = 0; step < expected.length; step += 1) {

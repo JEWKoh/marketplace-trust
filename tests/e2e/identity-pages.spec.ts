@@ -21,7 +21,7 @@ test.describe("sign-up, sign-in and sign-out in a real browser (F-WEB-02)", () =
     await page.getByLabel(/^Email/).fill(`nobody-${stamp}@example.test`);
     await page.getByLabel(/^Password/).fill("not the right password");
     await submitWithRetry(page, "Sign in", "/api/sign-in");
-    await expect(page.getByRole("alert")).toHaveText("Email or password is not correct.");
+    await expect(page.locator("p.form-error[role=alert]")).toHaveText("Email or password is not correct.");
     const cookies = await context.cookies();
     expect(cookies.filter((cookie) => /session/i.test(cookie.name))).toEqual([]);
   });

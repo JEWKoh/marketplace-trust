@@ -68,6 +68,8 @@ test.describe("sell and manage listings (F-WEB-07, F-WEB-08)", () => {
     await signUp(page, "Sid Seller");
     await page.goto("/become-seller");
     await page.getByRole("button", { name: "Become a seller" }).click();
+    // The click posts, then the page reloads at /become-seller (BecomeSellerPanel). Wait for that page before going on, or the next goto aborts it.
+    await expect(page.getByText("Your account is already a seller account.")).toBeAttached();
     await page.goto("/sell");
     await page.getByLabel(/^Title/).fill(`Desk lamp ${stamp}`);
     await page.getByLabel(/^Description/).fill("A small lamp.");

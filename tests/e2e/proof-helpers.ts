@@ -61,6 +61,8 @@ export async function checkout(page: Page, fullName: string): Promise<void> {
 export async function becomeSeller(page: Page): Promise<void> {
   await page.goto("/become-seller");
   await page.getByRole("button", { name: "Become a seller" }).click();
+  // The click posts, then the page reloads at /become-seller (BecomeSellerPanel). Wait for that page, or the next goto aborts it.
+  await expect(page.getByText("Your account is already a seller account.")).toBeAttached();
 }
 
 export async function createListing(page: Page, title: string, description: string): Promise<void> {
