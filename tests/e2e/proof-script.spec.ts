@@ -115,13 +115,15 @@ test.describe("T-TST-004 the proof script, 12 steps in order (NF-TST-04, NF-DOC-
     // Count only after the results have streamed in, or a held listing passes because the page was still empty.
     await expect(buyer.getByRole("main")).not.toContainText("Loading");
     const visible = await buyer.getByRole("link", { name: title }).count();
-    if (status === "Status: Under review") expect(visible).toBe(0);
-    recordOutcome(8, status === "Status: Under review" ? "The spam listing was held and the buyer could not see it." : `The spam listing was not held (${status}).`);
+    // A spam listing that the model blocks shows "Not published" with the line "a person will look at it"; both statuses mean held.
+    const held = status === "Status: Under review" || status === "Status: Not published";
+    if (held) expect(visible).toBe(0);
+    recordOutcome(8, held ? `The spam listing was held and the buyer could not see it (${status}).` : `The spam listing was not held (${status}).`);
     await buyerContext.close();
     await proofShot(page, 8);
   });
 
-  test("step 9: an order that the synthetic fraud model scores high shows Under review", async ({ page }) => {
+  test("step 9: an order is placed and the synthetic fraud model result is reported as it is", async ({ page }) => {
     // A new account has age 0 days. The result is the real model output and is reported as it is (SPEC.md section 23).
     await signUp(page, "Fred Fraudcase");
     await addToCart(page, "Stoneware", "Stoneware Mug");
