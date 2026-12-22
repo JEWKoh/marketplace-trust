@@ -147,6 +147,30 @@ describe("decide an item (F-MOD-03)", () => {
     expect(missing.status).toBe(404);
   });
 
+  it("D-107: [moderation] when another moderator closes the item during our call, the owner is set back to the winner's status", async () => {
+    const statuses: string[] = [];
+    let rival: (() => void) | undefined;
+    const owners = {
+      async setStatus(_item: unknown, status: string): Promise<void> {
+        statuses.push(status);
+        rival?.();
+        rival = undefined;
+      },
+    };
+    const t = buildTestApp({ owners });
+    const moderator = signedIn(t);
+    const item = await submit(t, "catalog", itemBody(1));
+    rival = () => {
+      const row = t.store.rows[0];
+      if (row !== undefined) Object.assign(row, { status: "rejected", decidedBy: "other", decidedAt: new Date() });
+    };
+    const res = await call(t, "post", decisionPath(item.id), { cookie: moderator.cookie, body: { decision: "approve" } });
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("E_CONFLICT");
+    expect(statuses).toEqual(["published", "blocked"]);
+    expect(t.store.audit).toHaveLength(0);
+  });
+
   it("T-MOD-010: [moderation] a note of 501 characters is E_VALIDATION, 500 is accepted, and nothing changes on a bad body", async () => {
     const t = buildTestApp();
     const moderator = signedIn(t);

@@ -164,8 +164,22 @@ export class ModerationService {
       { status: decision === "approve" ? "approved" : "rejected", decidedAt: at, decidedBy: session.userId, note: text },
       { at, actorUserId: session.userId, actorName: session.displayName, action: "decide", decision, note: text, outcome: decision === "approve" ? "published" : "blocked" },
     );
-    if (closed === null) throw new AppError("E_CONFLICT");
+    if (closed === null) {
+      await this.restoreWinner(row);
+      throw new AppError("E_CONFLICT");
+    }
     return toView(closed);
+  }
+
+  /**
+   * Another moderator closed the item between our check and our close. Our call already changed the owner, so the owner
+   * is set back to the status of the decision that won. Best effort: if it fails the answer is still E_CONFLICT.
+   */
+  private async restoreWinner(row: QueueItemRecord): Promise<void> {
+    const winner = await this.queue.findById(row.id);
+    if (winner === null || (winner.status !== "approved" && winner.status !== "rejected")) return;
+    const status = winner.status === "approved" ? "published" : "blocked";
+    await this.owners.setStatus({ sourceService: row.sourceService, sourceType: row.sourceType, sourceId: row.sourceId }, status).catch(() => undefined);
   }
 
   async audit(page: number): Promise<ViewPage<AuditEntryView>> {
