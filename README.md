@@ -16,9 +16,9 @@ Everything is built and tested in Kiro and GitHub Actions. Nothing is hosted. Th
 
 ## Proof
 
-Proof: not added yet.
+Proof: see [Proof screenshots](#proof-screenshots) below and the training numbers in `docs/proof/metrics.json`.
 
-The only demonstration will be real output of this project's own CI: `metrics.json` from the training workflow, and Playwright screenshots of the real app (all services running together against a real PostgreSQL), uploaded as workflow artifacts. The owner commits them to `docs/proof/` in a later session. Captions will say what the data was (for fraud: synthetic). A script (`scripts/check-readme-proof.mjs`) checks that every image and number this README references exists in a file in the repository. There are no mock-ups and no invented numbers.
+The only demonstration is real output of this project's own CI: `metrics.json` from the training workflow, and Playwright screenshots of the real app (all services running together against a real PostgreSQL), uploaded as workflow artifacts and committed to `docs/proof/`. Captions say what the data was (for fraud: synthetic). A script (`scripts/check-readme-proof.mjs`) checks that every image and number this README references exists in a file in the repository. There are no mock-ups and no invented numbers.
 
 The proof script has 12 numbered steps, each naming the services involved. It is written in [SPEC.md section 23 (Proof script)](SPEC.md#23-proof-script). Step 9 shows the result of the real model, reported as it is, on synthetic data. The end-to-end workflow `.github/workflows/e2e.yml` ran green on GitHub (run 50920758763: 38 flow tests and 17 proof tests passed), and its screenshots are in `docs/proof/screenshots/`.
 

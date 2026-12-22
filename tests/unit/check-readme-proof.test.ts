@@ -37,7 +37,8 @@ describe("README proof check (NF-DOC-01)", () => {
   });
 
   it("T-DOC-001 the real README passes", () => {
-    const result = checkReadmeProof({ readme: readRepoFile("README.md"), metrics: null, fileExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)) });
+    const metrics = JSON.parse(readRepoFile("docs/proof/metrics.json"));
+    const result = checkReadmeProof({ readme: readRepoFile("README.md"), metrics, fileExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)) });
     expect(result.failures).toEqual([]);
   });
 });
