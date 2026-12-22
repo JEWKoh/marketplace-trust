@@ -799,3 +799,9 @@ Decided: The proof files of e2e run 50920758763 were committed by the workflow (
 Verified: `check:docs`, `test:unit` and the web unit tests here. Not run: Playwright.
 Options: rerun until step 9 shows a held order (rejected, the result would no longer be real).
 Why: correctness first, then the smaller change.
+
+### D-106 The fraud model is trained in train.yml (Part 9, K-9.3.7), follows D-70, D-93
+Decided: The job `train` of `.github/workflows/train.yml` has one new step after the text training step, skipped when `record_checksums` is true: `python -m training.fraud_pipeline --models-dir "$RUNNER_TEMP/trust-out/models" --metrics "$RUNNER_TEMP/trust-out/metrics.json"`. It replaces the `fraud` key of metrics.json, writes fraud.json and fails the run when parity fails. No action, secret, permission or download was added, and publish-models is unchanged (it copies every `models-in/*.json`). The fraud model is deterministic (seed 42, generated in memory, no download), so a run must produce a fraud.json identical to `trust/models/fraud.json`. This was asked for by the owner and is not a way to turn a check green. The first comment lines of train.yml are corrected: publish-models has run once (run 50689413188), and its branch was merged and is gone.
+Verified: `check:docs`, `test:unit`, `pytest trust/tests` and the web unit tests here. Not verified: the workflow was not run. The identity of fraud.json is confirmed only after one real run of train with record_checksums false.
+Options: a separate workflow for the fraud model (rejected, a second job of the same shape and a second place to keep in step).
+Why: correctness first, then the smaller change.
