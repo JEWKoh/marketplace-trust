@@ -542,13 +542,13 @@ Service: repo. Depends on: 9.3.
 Covers: NF-PRC-02
 
 - [x] K-9.4.1 docs (repo): In a new session run /code-review-and-quality as a junior reviewer on the whole repository. Label findings and change no code.
-- [ ] K-9.4.2 fix (as found): Fix only Critical and Required findings in one round and record the rest in PROGRESS.md.
+- [x] K-9.4.2 fix (as found): Fix only Critical and Required findings in one round and record the rest in PROGRESS.md.
 
 Done when:
 
 - [x] All flows in section 11.2 pass in GitHub Actions and axe reports no violations on every page.
 - [x] The workflow artifacts (screenshots and metrics.json) are ready for the owner to commit to docs/proof/.
-- [ ] The README proof check passes and the junior review is done.
+- [x] The README proof check passes and the junior review is done.
 - [ ] User check: download the artifacts and commit them to docs/proof/.
 - [ ] User check: read the README limitations and merge, or not.
 
