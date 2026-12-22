@@ -4,6 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { readRepoFile, repoRoot } from "../helpers/repo-root.js";
 
+/** Texts of the repository files, besides metrics.json, that a README or docs number may come from. */
+const realSources = (): string[] => {
+  const read = (relative: string): string | null => (fs.existsSync(path.join(repoRoot, relative)) ? readRepoFile(relative) : null);
+  const modelFiles = fs.readdirSync(path.join(repoRoot, "trust", "models")).filter((f) => f.endsWith(".json"));
+  return [...modelFiles.map((f) => read(`trust/models/${f}`)), read("trust/redteam/report.md"), read("DECISIONS.md"), read("DATA.md")].filter((x): x is string => x !== null);
+};
+
 const withProof = (proof: string): string => `# Title\n\nIntro with 12 services.\n\n## Proof\n\n${proof}\n\n## Next\n\nText.\n`;
 
 describe("README proof check (NF-DOC-01)", () => {
@@ -38,7 +45,7 @@ describe("README proof check (NF-DOC-01)", () => {
 
   it("T-DOC-001 the real README passes", () => {
     const metrics = JSON.parse(readRepoFile("docs/proof/metrics.json"));
-    const result = checkReadmeProof({ readme: readRepoFile("README.md"), metrics, fileExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)) });
+    const result = checkReadmeProof({ readme: readRepoFile("README.md"), metrics, fileExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)), sources: realSources() });
     expect(result.failures).toEqual([]);
   });
 });
@@ -98,8 +105,9 @@ describe("proof script and captions (NF-DOC-04, NF-DOC-05)", () => {
     expect(readRepoFile("README.md")).toMatch(/\]\((?:\.\/)?SPEC\.md#23-proof-script\)/);
     const result = checkReadmeProof({
       readme: readRepoFile("README.md"),
-      metrics: {},
+      metrics: JSON.parse(readRepoFile("docs/proof/metrics.json")),
       fileExists: () => true,
+      sources: realSources(),
       spec: readRepoFile("SPEC.md"),
       steps: JSON.parse(readRepoFile("tests/e2e/proof-steps.json")),
     });

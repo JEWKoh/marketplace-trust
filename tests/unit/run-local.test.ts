@@ -21,4 +21,22 @@ describe("run-local script (K-9.5.1)", () => {
     const lines = readRepoFile(".gitignore").split("\n").map((line) => line.trim());
     expect(lines).toContain(".local/");
   });
+
+  it("T-DOC-011 the README is written for visitors and fits in 120 lines", () => {
+    const readme = readRepoFile("README.md");
+    expect(readme).not.toContain("Nothing can be run yet");
+    expect(readme).not.toContain("Use Kiro Pro");
+    expect(readme.replace(/\n+$/, "").split("\n").length).toBeLessThanOrEqual(120);
+    expect(readme).toContain("scripts/run-local.sh up");
+    expect(readme).toContain("docs/PROOF.md");
+    expect(readme).toContain("docs/LIMITATIONS.md");
+    expect(readme).toContain("docs/BUILD-PROCESS.md");
+  });
+
+  it("T-DOC-011 the owner material moved to docs/ and was not deleted", () => {
+    expect(readRepoFile("docs/BUILD-PROCESS.md")).toContain("Use Kiro Pro");
+    expect(readRepoFile("docs/BUILD-PROCESS.md")).not.toContain("Nothing can be run yet");
+    expect(readRepoFile("docs/PROOF.md").match(/!\[/g)?.length).toBe(12);
+    expect(readRepoFile("docs/LIMITATIONS.md").match(/^- /gm)?.length).toBe(17);
+  });
 });

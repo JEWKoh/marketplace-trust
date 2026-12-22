@@ -1105,7 +1105,7 @@ The flows are run in the order of the proof script in section 23 and every step 
 
 ## 12. Code review
 
-Each review uses the code-review-and-quality skill (https://github.com/addyosmani/agent-skills, `skills/code-review-and-quality/SKILL.md`). The owner imports it into Kiro by hand. It is a development workflow and is not a service. It is not downloaded and not copied into this repository. Not verified: the skill's licence file (MIT per secondary sources), and whether a skill imported for another repository is available in this one. The README setup checklist therefore includes "Import the code-review-and-quality skill in Kiro".
+Each review uses the code-review-and-quality skill (https://github.com/addyosmani/agent-skills, `skills/code-review-and-quality/SKILL.md`). The owner imports it into Kiro by hand. It is a development workflow and is not a service. It is not downloaded and not copied into this repository. Not verified: the skill's licence file (MIT per secondary sources), and whether a skill imported for another repository is available in this one. The owner setup checklist in `docs/BUILD-PROCESS.md` therefore includes "Import the code-review-and-quality skill in Kiro".
 
 | When | Reviewer | Focus |
 |---|---|---|
@@ -1434,7 +1434,7 @@ IDs follow FRAMEWORK.md section 1.1. Areas: IDN identity, CAT catalog, COM commu
 
 ## 18. Known limitations
 
-The README states them in full. In short: a demo that looks like a marketplace but is not one; no payments; no real photos; small classic models; the injection guard protects no live assistant; the sentiment model has no neutral class and its training reviews are from 2013 and earlier; moderation and spam data come from other domains; the injection dataset is small and narrow; fraud data is synthetic; error rates across groups were not measured; nothing is hosted; no accessibility conformance is claimed.
+`docs/LIMITATIONS.md` states them in full, and the README lists the five most important. In short: a demo that looks like a marketplace but is not one; no payments; no real photos; small classic models; the injection guard protects no live assistant; the sentiment model has no neutral class and its training reviews are from 2013 and earlier; moderation and spam data come from other domains; the injection dataset is small and narrow; fraud data is synthetic; error rates across groups were not measured; nothing is hosted; no accessibility conformance is claimed.
 
 ## 19. How to work from this spec
 
