@@ -27,3 +27,7 @@ The skill comes from https://github.com/addyosmani/agent-skills (`skills/code-re
 | DATA.md | Datasets, sampling and the synthetic fraud generator |
 | NOTICE.md | Attributions |
 | PROGRESS.md | Current state (25 lines or fewer) |
+
+## How it is built
+
+Built with Kiro and GitHub Actions from a written plan: [SPEC.md](../SPEC.md) (the specification), [DECISIONS.md](../DECISIONS.md) (sources and decisions), [DATA.md](../DATA.md) (datasets and the synthetic fraud generator), [UIUX.md](../UIUX.md) (style and accessibility rules) and [PROGRESS.md](../PROGRESS.md) (current state). The owner's setup steps and the document list are in [docs/BUILD-PROCESS.md](BUILD-PROCESS.md).
