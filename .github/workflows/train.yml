@@ -3,7 +3,8 @@
 # Downloads the datasets to the runner temp folder, checks every file against DATA.md section 8, trains with seed 42,
 # checks that the plain evaluation of every exported model matches scikit-learn on its test rows (parity, fails the run above 0.000001),
 # and uploads metrics.json, parity.json and the model files as artifacts. Actions are pinned to full commit SHAs (DECISIONS.md 2.3).
-# The pinned training packages need Python 3.12 (D-15). The train job has run once; publish-models has never run.
+# The train job trains all five models: the four text models and the synthetic fraud model (fraud step, D-106).
+# The pinned training packages need Python 3.12 (D-15). The train job has run once. publish-models has run once (run 50689413188); its branch was merged and is gone.
 name: train
 
 on:
@@ -43,6 +44,10 @@ jobs:
           flag=""
           if [ "$RECORD" = "true" ]; then flag="--record-checksums"; fi
           python -m training.run --work-dir "$RUNNER_TEMP/trust-work" --out-dir "$RUNNER_TEMP/trust-out" $flag
+      - name: Train the synthetic fraud model, add it to metrics.json and check parity
+        if: ${{ !inputs.record_checksums }}
+        working-directory: trust
+        run: python -m training.fraud_pipeline --models-dir "$RUNNER_TEMP/trust-out/models" --metrics "$RUNNER_TEMP/trust-out/metrics.json"
       - name: Upload parity.json
         if: ${{ !cancelled() && !inputs.record_checksums }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
