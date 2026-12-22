@@ -548,11 +548,11 @@ Covers: NF-PRC-02
 
 Service: repo. Depends on: 9.4.
 
-- [ ] K-9.5.1 chore (repo): Add `scripts/run-local.sh` (executable) and `.local/` in `.gitignore`, with a unit test for both. Not run in the build sandbox (no PostgreSQL).
-- [ ] K-9.5.2 docs (repo): Move the owner checklist and the document table to `docs/BUILD-PROCESS.md`, the proof screenshots to `docs/PROOF.md` and the limitations to `docs/LIMITATIONS.md`. Nothing is deleted.
-- [ ] K-9.5.3 test (repo): Extend the README proof check to `docs/PROOF.md` and `docs/LIMITATIONS.md`, and add the visitor README test.
-- [ ] K-9.5.4 docs (repo): Rewrite `README.md` for visitors (120 lines or fewer).
-- [ ] K-9.5.5 docs (repo): D-108, SPEC.md, PROGRESS.md.
+- [x] K-9.5.1 chore (repo): Add `scripts/run-local.sh` (executable) and `.local/` in `.gitignore`, with a unit test for both. Not run in the build sandbox (no PostgreSQL).
+- [x] K-9.5.2 docs (repo): Move the owner checklist and the document table to `docs/BUILD-PROCESS.md`, the proof screenshots to `docs/PROOF.md` and the limitations to `docs/LIMITATIONS.md`. Nothing is deleted.
+- [x] K-9.5.3 test (repo): Extend the README proof check to `docs/PROOF.md` and `docs/LIMITATIONS.md`, and add the visitor README test.
+- [x] K-9.5.4 docs (repo): Rewrite `README.md` for visitors (120 lines or fewer).
+- [x] K-9.5.5 docs (repo): D-108, SPEC.md, PROGRESS.md.
 
 Done when:
 
