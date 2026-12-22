@@ -1,10 +1,10 @@
 # PROGRESS.md
 
 Last completed Part: Part 9 (proof), batches 9.1 to 9.5. PR #32 (README, Part 9 proof) is merged into main.
-Branch: part-9-readme-summary. Pull request: #PR_NUMBER_PLACEHOLDER (https://github.com/JEWKoh/marketplace-trust/pull/PR_NUMBER_PLACEHOLDER), only the owner merges.
+Branch: part-9-readme-summary. Pull request: #33 (https://github.com/JEWKoh/marketplace-trust/pull/33), only the owner merges.
 Batch 9.5 (K-9.5.1 to K-9.5.7): the README is a summary of 70 lines or fewer (D-109). Architecture, Run it locally and Tests are in `docs/ARCHITECTURE.md`, `docs/RUN-LOCALLY.md` and `docs/TESTING.md`. Owner setup and the document table are in `docs/BUILD-PROCESS.md`, the 12 screenshots in `docs/PROOF.md`, the full limitations in `docs/LIMITATIONS.md`, licence text under `docs/`. D-108 and D-109 are the records.
 `scripts/run-local.sh` (executable) starts PostgreSQL schemas, seven services and the web app, tokens go to `.local/run.env` (git ignored). `check-readme-proof.mjs` also checks the docs pages, the README Honest limits section, the 70 line limit and every relative link of README.md and docs/.
-Ran here for K-9.5.7: `npm run check:docs`, `check:readme`. Not run here: `scripts/run-local.sh` (no PostgreSQL in Kiro), shellcheck (not installed), Playwright, PostgreSQL tests, `pytest trust/tests`.
+Ran here: `npm run check`, `npm run check:readme`, `npm run check:docs`, `npm run test:unit` (195), web `npm run test:unit` (380). Not run here: `scripts/run-local.sh` (no PostgreSQL in Kiro), shellcheck (not installed), Playwright, PostgreSQL tests, `pytest trust/tests`.
 Next step: the owner opens the pull request, reads the new README, runs `scripts/run-local.sh up` once more if wanted, and does the `User check:` lines.
 Next step: the owner reads the new README, runs `scripts/run-local.sh up` once more if wanted, and does the `User check:` lines.
 Open problems: T-WEB-016, T-WEB-028, T-WEB-029 have no proven cause. Form submits that change data are not guarded against a 429. Proof step 10 kills the pid in `TRUST_PID_FILE`, not shown to be trust itself.
