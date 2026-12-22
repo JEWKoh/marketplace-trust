@@ -527,7 +527,7 @@ Service: platform. Depends on: 9.1.
 Covers: NF-TST-04, NF-A11Y-05, NF-DOC-04, NF-DOC-05
 
 - [x] K-9.2.1 test (e2e): Feature file and failing tests for the Playwright flows and axe checks, following the proof script in section 23.
-- [ ] K-9.2.2 feat (e2e): Implement the Playwright flows and axe checks, so that the tests pass, following the proof script in section 23.
+- [x] K-9.2.2 feat (e2e): Implement the Playwright flows and axe checks, so that the tests pass, following the proof script in section 23.
 
 #### Batch 9.3: README proof and final checks
 
@@ -546,8 +546,8 @@ Covers: NF-PRC-02
 
 Done when:
 
-- [ ] All flows in section 11.2 pass in GitHub Actions and axe reports no violations on every page.
-- [ ] The workflow artifacts (screenshots and metrics.json) are ready for the owner to commit to docs/proof/.
+- [x] All flows in section 11.2 pass in GitHub Actions and axe reports no violations on every page.
+- [x] The workflow artifacts (screenshots and metrics.json) are ready for the owner to commit to docs/proof/.
 - [ ] The README proof check passes and the junior review is done.
 - [ ] User check: download the artifacts and commit them to docs/proof/.
 - [ ] User check: read the README limitations and merge, or not.
