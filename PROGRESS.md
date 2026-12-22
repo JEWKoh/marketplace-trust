@@ -1,8 +1,8 @@
 # PROGRESS.md
 
 Last completed Part: Part 9 (proof), batches 9.1 to 9.5. PR #31 (junior review) is merged into main.
-Branch: `part-9-readme`. Pull request: not opened when this was written, opened by the orchestrator, only the owner merges.
-Batch 9.5 (K-9.5.1 to K-9.5.5): the README is for visitors (101 lines). Owner setup and the document table are in `docs/BUILD-PROCESS.md`, the 12 screenshots in `docs/PROOF.md`, the full limitations in `docs/LIMITATIONS.md`. D-108 is the record.
+Branch: part-9-readme. Pull request: #32 (https://github.com/JEWKoh/marketplace-trust/pull/32), only the owner merges.
+Batch 9.5 (K-9.5.1 to K-9.5.5): the README is for visitors (100 lines). Owner setup and the document table are in `docs/BUILD-PROCESS.md`, the 12 screenshots in `docs/PROOF.md`, the full limitations in `docs/LIMITATIONS.md`. D-108 is the record.
 `scripts/run-local.sh` (executable) starts PostgreSQL schemas, seven services and the web app, tokens go to `.local/run.env` (git ignored). `check-readme-proof.mjs` now also checks both docs pages and the README Known limitations section.
 Ran here: `npm run check`, `check:readme`, root `test:unit`, web `test:unit`, `bash -n scripts/run-local.sh`. Not run here: `scripts/run-local.sh` (no PostgreSQL in Kiro), shellcheck (not installed), Playwright, PostgreSQL tests, `pytest trust/tests`.
 Next step: the owner reads the new README, runs `scripts/run-local.sh up` once more if wanted, and does the `User check:` lines.
