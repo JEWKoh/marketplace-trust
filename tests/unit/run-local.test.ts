@@ -22,15 +22,22 @@ describe("run-local script (K-9.5.1)", () => {
     expect(lines).toContain(".local/");
   });
 
-  it("T-DOC-011 the README is written for visitors and fits in 120 lines", () => {
+  it("T-DOC-011 the README is written for visitors and fits in 70 lines", () => {
     const readme = readRepoFile("README.md");
     expect(readme).not.toContain("Nothing can be run yet");
     expect(readme).not.toContain("Use Kiro Pro");
-    expect(readme.replace(/\n+$/, "").split("\n").length).toBeLessThanOrEqual(120);
+    expect(readme.replace(/\n+$/, "").split("\n").length).toBeLessThanOrEqual(70);
     expect(readme).toContain("scripts/run-local.sh up");
     expect(readme).toContain("docs/PROOF.md");
     expect(readme).toContain("docs/LIMITATIONS.md");
     expect(readme).toContain("docs/BUILD-PROCESS.md");
+    for (const page of ["docs/ARCHITECTURE.md", "docs/RUN-LOCALLY.md", "docs/TESTING.md"]) expect(readme).toContain(page);
+  });
+
+  it("T-DOC-011 the README moved text to docs/ and kept it unchanged", () => {
+    expect(readRepoFile("docs/ARCHITECTURE.md")).toContain("| trust | 4006 | Scores text and orders with JSON models (Python, FastAPI) |");
+    expect(readRepoFile("docs/RUN-LOCALLY.md")).toContain("scripts/run-local.sh reset   # stop everything and drop the database and the service roles");
+    expect(readRepoFile("docs/TESTING.md")).toContain("The models are trained in train.yml.");
   });
 
   it("T-DOC-011 the owner material moved to docs/ and was not deleted", () => {
