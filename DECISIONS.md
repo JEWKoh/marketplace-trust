@@ -793,3 +793,9 @@ Verified: `check:workflows`, `check:docs`, `test:unit` and the web unit tests he
 Not run: the job `commit-proof` (it needs GitHub; one real run of `e2e.yml` with `commit_proof` true will confirm it), Playwright, a browser, PostgreSQL and the seven services.
 Options: a check switched off for `e2e.yml` (rejected, it would also allow a push to main); a third party commit action (rejected, no new action); the job opens a pull request (rejected, only the owner merges, and `gh pr` is not allowed); commit in the `e2e` job (rejected, it would give the test job a write token).
 Why: correctness first, then the smaller change.
+
+### D-105 Proof files from e2e run 50920758763 are merged by the owner and step 9 is shown as the real result (Part 9, K-9.3.4), follows D-93, D-104
+Decided: The proof files of e2e run 50920758763 were committed by the workflow (job `commit-proof`) on the branch `proof-run-50920758763` and are merged by the owner, not by the agent. The README shows all 12 screenshots with captions that say only what the run shows. Step 9 is shown as the model's real result: the synthetic order was not held (Status: Confirmed), and the data is synthetic.
+Verified: `check:docs`, `test:unit` and the web unit tests here. Not run: Playwright.
+Options: rerun until step 9 shows a held order (rejected, the result would no longer be real).
+Why: correctness first, then the smaller change.

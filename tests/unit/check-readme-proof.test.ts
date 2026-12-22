@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { checkProofSteps, checkReadmeProof } from "../../scripts/check-readme-proof.mjs";
-import { readRepoFile } from "../helpers/repo-root.js";
+import fs from "node:fs";
+import path from "node:path";
+import { readRepoFile, repoRoot } from "../helpers/repo-root.js";
 
 const withProof = (proof: string): string => `# Title\n\nIntro with 12 services.\n\n## Proof\n\n${proof}\n\n## Next\n\nText.\n`;
 
@@ -35,7 +37,7 @@ describe("README proof check (NF-DOC-01)", () => {
   });
 
   it("T-DOC-001 the real README passes", () => {
-    const result = checkReadmeProof({ readme: readRepoFile("README.md"), metrics: null, fileExists: () => false });
+    const result = checkReadmeProof({ readme: readRepoFile("README.md"), metrics: null, fileExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)) });
     expect(result.failures).toEqual([]);
   });
 });
