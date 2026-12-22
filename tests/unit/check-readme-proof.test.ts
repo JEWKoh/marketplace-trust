@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkProofSteps, checkReadmeProof } from "../../scripts/check-readme-proof.mjs";
+import { checkProofSteps, checkReadmeProof, checkRelativeLinks, lineCount } from "../../scripts/check-readme-proof.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { readRepoFile, repoRoot } from "../helpers/repo-root.js";
@@ -179,9 +179,53 @@ describe("docs pages and README limitations (K-9.5.3)", () => {
       pages: [
         { path: "docs/PROOF.md", text: read("docs/PROOF.md"), fraudCaptions: true },
         { path: "docs/LIMITATIONS.md", text: read("docs/LIMITATIONS.md") },
+        { path: "docs/ARCHITECTURE.md", text: read("docs/ARCHITECTURE.md") },
+        { path: "docs/RUN-LOCALLY.md", text: read("docs/RUN-LOCALLY.md") },
+        { path: "docs/TESTING.md", text: read("docs/TESTING.md") },
       ],
       sources,
     });
     expect(result.failures).toEqual([]);
+  });
+
+  it("T-DOC-012 a README with more than 70 lines fails", () => {
+    const lines = (n: number): string => `${"line\n".repeat(n)}`;
+    expect(lineCount(lines(70))).toBe(70);
+    expect(checkReadmeProof({ readme: lines(70), ...noPages }).failures.join(" ")).not.toMatch(/lines, at most 70/);
+    expect(checkReadmeProof({ readme: lines(71), ...noPages }).failures.join(" ")).toMatch(/71 lines, at most 70/);
+  });
+
+  it("T-DOC-012 the real README has 70 lines or fewer", () => {
+    expect(lineCount(readRepoFile("README.md"))).toBeLessThanOrEqual(70);
+  });
+
+  it("T-DOC-012 a number in the README Honest limits section must exist in the repository", () => {
+    const limits = (text: string): string => `# Title\n\n## Honest limits\n\n${text}\n\n## Next\n\nText.\n`;
+    expect(checkReadmeProof({ readme: limits("- Recall is 0.91."), ...noPages }).failures.join(" ")).toMatch(/Honest limits: number 0\.91/);
+    expect(checkReadmeProof({ readme: limits("- Recall is 0.5667."), ...noPages }).ok).toBe(true);
+  });
+
+  it("T-DOC-012 a missing image or an unknown number in the three moved docs pages fails", () => {
+    for (const name of ["ARCHITECTURE", "RUN-LOCALLY", "TESTING"]) {
+      const page = { path: `docs/${name}.md`, text: "![x](proof/screenshots/a.png) Recall 0.91." };
+      const failures = checkReadmeProof({ readme: "# R", ...noPages, fileExists: () => false, pages: [page] }).failures.join(" ");
+      expect(failures).toContain(`docs/${name}.md: image does not exist`);
+      expect(failures).toContain(`docs/${name}.md: number 0.91`);
+    }
+  });
+
+  it("T-DOC-012 relative links must point to a file and a heading that exist", () => {
+    const files: Record<string, string> = { "SPEC.md": "# S\n\n## 23. Proof script\n", "docs/A.md": "# A\n" };
+    const read = (p: string): string | null => files[p] ?? null;
+    const ok = checkRelativeLinks({ pages: [{ path: "README.md", text: "[a](docs/A.md) [s](SPEC.md#23-proof-script) [w](https://x.test/y) ![i](nope.png)" }, { path: "docs/A.md", text: "[b](../SPEC.md) [c](#a)" }], read });
+    expect(ok.failures).toEqual([]);
+    const bad = checkRelativeLinks({ pages: [{ path: "README.md", text: "[a](docs/B.md) [s](SPEC.md#nope) [t](#missing)" }], read });
+    expect(bad.failures).toHaveLength(3);
+  });
+
+  it("T-DOC-012 every relative link of the real README and docs pages is valid", () => {
+    const pages = ["README.md", ...fs.readdirSync(path.join(repoRoot, "docs")).filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`)].map((p) => ({ path: p, text: readRepoFile(p) }));
+    const read = (p: string): string | null => (fs.existsSync(path.join(repoRoot, p)) ? (fs.statSync(path.join(repoRoot, p)).isFile() ? readRepoFile(p) : "") : null);
+    expect(checkRelativeLinks({ pages, read }).failures).toEqual([]);
   });
 });

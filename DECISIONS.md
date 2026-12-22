@@ -828,3 +828,8 @@ Decided: `README.md` answers what it is, what it looks like, how it works, how t
 Verified: `check`, `check:readme`, `test:unit` and the web unit tests here, and `bash -n` on the script. Not verified: Kiro did not run `scripts/run-local.sh` (no PostgreSQL in the sandbox). The owner tested it in a copy with a real PostgreSQL 18 outside Kiro: `up` started all seven services, the seed ran, sign-in as the seeded buyer worked in Chrome, and `down`, `reset` and a second `up` worked.
 Options: a GitHub wiki (rejected, not reviewed by any check), keeping everything in the README (rejected, it speaks to the owner and not the visitor).
 Why: correctness first, then the smaller change.
+
+### D-109 The README is a summary of 70 lines or fewer, everything else lives in docs/, no wiki (Part 9, K-9.5.7), follows D-108
+Decided: `README.md` summarises the project in 70 lines or fewer. The Architecture, Run it locally and Tests sections moved unchanged to `docs/ARCHITECTURE.md`, `docs/RUN-LOCALLY.md` and `docs/TESTING.md`, "How it is built" to `docs/BUILD-PROCESS.md` and the data licence detail to `docs/LIMITATIONS.md`. The README keeps three limitations with the same numbers as `docs/LIMITATIONS.md`. A unit test fails above 70 lines, and `scripts/check-readme-proof.mjs` checks the images, numbers and relative links of the README and the docs pages.
+Options: a GitHub wiki (rejected, as in D-108, no check reviews it), keeping 100 lines (rejected by the owner).
+Why: the owner wants a summary. Correctness first, then the smaller change.

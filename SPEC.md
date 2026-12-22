@@ -553,6 +553,7 @@ Service: repo. Depends on: 9.4.
 - [x] K-9.5.3 test (repo): Extend the README proof check to `docs/PROOF.md` and `docs/LIMITATIONS.md`, and add the visitor README test.
 - [x] K-9.5.4 docs (repo): Rewrite `README.md` for visitors (120 lines or fewer).
 - [x] K-9.5.5 docs (repo): D-108, SPEC.md, PROGRESS.md.
+- [x] K-9.5.7 docs (repo): Shorten `README.md` to 70 lines or fewer, move the Architecture, Run it locally and Tests sections to `docs/ARCHITECTURE.md`, `docs/RUN-LOCALLY.md` and `docs/TESTING.md`, extend the README proof check and the README test (D-109).
 
 Done when:
 
@@ -1434,7 +1435,7 @@ IDs follow FRAMEWORK.md section 1.1. Areas: IDN identity, CAT catalog, COM commu
 
 ## 18. Known limitations
 
-`docs/LIMITATIONS.md` states them in full, and the README lists the five most important. In short: a demo that looks like a marketplace but is not one; no payments; no real photos; small classic models; the injection guard protects no live assistant; the sentiment model has no neutral class and its training reviews are from 2013 and earlier; moderation and spam data come from other domains; the injection dataset is small and narrow; fraud data is synthetic; error rates across groups were not measured; nothing is hosted; no accessibility conformance is claimed.
+`docs/LIMITATIONS.md` states them in full, and the README lists the three most important. In short: a demo that looks like a marketplace but is not one; no payments; no real photos; small classic models; the injection guard protects no live assistant; the sentiment model has no neutral class and its training reviews are from 2013 and earlier; moderation and spam data come from other domains; the injection dataset is small and narrow; fraud data is synthetic; error rates across groups were not measured; nothing is hosted; no accessibility conformance is claimed.
 
 ## 19. How to work from this spec
 

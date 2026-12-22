@@ -4,6 +4,9 @@
 // "Proof: not added yet" until proof files exist. NF-DOC-04: a fraud figure or image is captioned synthetic.
 // K-9.5.3: the same checks run on docs/PROOF.md and docs/LIMITATIONS.md (every image exists, every decimal or percentage
 // number is in metrics.json or in another file of the repository) and on the README "Known limitations" section.
+// K-9.5.7: the README is 70 lines or fewer, the same checks run on docs/ARCHITECTURE.md, docs/RUN-LOCALLY.md and docs/TESTING.md,
+// the README section "Honest limits" is checked like "Known limitations", and every relative link of README.md and docs/*.md
+// must point to a file and, with a #heading, to a heading that exists.
 // NF-DOC-05: the 12 step names of the e2e run match SPEC.md section 23 in order, and the README links that section.
 import fs from "node:fs";
 import path from "node:path";
@@ -63,6 +66,44 @@ export function checkProofSteps({ spec, steps }) {
   return { ok: failures.length === 0, failures };
 }
 
+export const README_MAX_LINES = 70;
+
+/** Number of lines of a text, not counting trailing blank lines. */
+export function lineCount(text) {
+  return text.replace(/\n+$/, "").split("\n").length;
+}
+
+/** The GitHub anchor of a heading: lower case, punctuation removed, spaces become hyphens. */
+export function slug(heading) {
+  return heading.trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s/g, "-");
+}
+
+/**
+ * Every relative link [text](target) of the pages must point to a file that exists and, with #anchor, to a heading of that file.
+ * pages: [{ path, text }] (repo relative). read: (repo relative path) => text or null (null when the file does not exist).
+ */
+export function checkRelativeLinks({ pages, read }) {
+  const failures = [];
+  for (const page of pages) {
+    const dir = path.posix.dirname(page.path);
+    const body = page.text.replace(/```[\s\S]*?```/g, "");
+    for (const match of body.matchAll(/(?<!!)\[[^\]]*\]\(([^)\s]+)\)/g)) {
+      const target = match[1];
+      if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+      const [file, anchor] = target.split("#");
+      const resolved = file === "" ? page.path : path.posix.normalize(path.posix.join(dir, decodeURI(file)));
+      const text = read(resolved);
+      if (text === null) {
+        failures.push(`${page.path}: link target does not exist: ${target}`);
+      } else if (anchor && resolved.endsWith(".md")) {
+        const slugs = new Set([...text.replace(/```[\s\S]*?```/g, "").matchAll(/^#{1,6}\s+(.+?)\s*$/gm)].map((m) => slug(m[1].replace(/[`*]/g, ""))));
+        if (!slugs.has(anchor)) failures.push(`${page.path}: heading does not exist: ${target}`);
+      }
+    }
+  }
+  return { ok: failures.length === 0, failures };
+}
+
 const NUMBER = /(?<![\w.])(\d+\.\d+|\d+(?:\.\d+)?%)(?![\w.]*\w)/g;
 
 /** Decimal and percentage numbers of a text. A version such as "WCAG 2.2" is not a measured number. */
@@ -108,6 +149,7 @@ function fraudCaptionFailures(proof) {
  */
 export function checkReadmeProof({ readme, metrics, fileExists, spec, steps, pages = [], sources = [] }) {
   const failures = [];
+  if (lineCount(readme) > README_MAX_LINES) failures.push(`README.md has ${lineCount(readme)} lines, at most ${README_MAX_LINES} are allowed`);
   for (const match of readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) {
     const target = match[1];
     if (/^https?:/.test(target)) continue;
@@ -123,11 +165,13 @@ export function checkReadmeProof({ readme, metrics, fileExists, spec, steps, pag
     if (!candidates.some((c) => known.has(c))) failures.push(`Number ${value} is not in docs/proof/metrics.json`);
   }
   failures.push(...fraudCaptionFailures(proof));
-  const limits = sectionOf(readme, "Known limitations");
-  for (const value of quotedNumbers(limits)) {
-    if (!numberIsKnown(value, known, sources)) failures.push(`README Known limitations: number ${value} is not in docs/proof/metrics.json or another repository file`);
+  for (const heading of ["Known limitations", "Honest limits"]) {
+    const limits = sectionOf(readme, heading);
+    for (const value of quotedNumbers(limits)) {
+      if (!numberIsKnown(value, known, sources)) failures.push(`README ${heading}: number ${value} is not in docs/proof/metrics.json or another repository file`);
+    }
+    if (limits) failures.push(...fraudCaptionFailures(limits));
   }
-  if (limits) failures.push(...fraudCaptionFailures(limits));
   for (const page of pages) {
     if (typeof page.text !== "string") {
       failures.push(`${page.path} does not exist`);
@@ -171,6 +215,9 @@ function main() {
     pages: [
       { path: "docs/PROOF.md", text: read("docs/PROOF.md"), fraudCaptions: true },
       { path: "docs/LIMITATIONS.md", text: read("docs/LIMITATIONS.md") },
+      { path: "docs/ARCHITECTURE.md", text: read("docs/ARCHITECTURE.md") },
+      { path: "docs/RUN-LOCALLY.md", text: read("docs/RUN-LOCALLY.md") },
+      { path: "docs/TESTING.md", text: read("docs/TESTING.md") },
     ],
     sources,
     metrics: fs.existsSync(metricsPath) ? JSON.parse(fs.readFileSync(metricsPath, "utf8")) : null,
@@ -178,6 +225,13 @@ function main() {
     spec: fs.readFileSync(path.join(root, "SPEC.md"), "utf8"),
     steps: JSON.parse(fs.readFileSync(path.join(root, "tests", "e2e", "proof-steps.json"), "utf8")),
   });
+  const linkPages = ["README.md", ...fs.readdirSync(path.join(root, "docs")).filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`)].map((p) => ({ path: p, text: read(p) }));
+  const links = checkRelativeLinks({
+    pages: linkPages,
+    read: (relative) => (fs.existsSync(path.join(root, relative)) ? (fs.statSync(path.join(root, relative)).isFile() ? read(relative) : "") : null),
+  });
+  result.failures.push(...links.failures);
+  result.ok = result.ok && links.ok;
   for (const failure of result.failures) console.log(`FAIL ${failure}`);
   if (!result.ok) process.exit(1);
   console.log("README proof check ok");
