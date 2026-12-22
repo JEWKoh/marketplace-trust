@@ -541,7 +541,7 @@ Service: platform. Depends on: 9.2.
 Service: repo. Depends on: 9.3.
 Covers: NF-PRC-02
 
-- [ ] K-9.4.1 docs (repo): In a new session run /code-review-and-quality as a junior reviewer on the whole repository. Label findings and change no code.
+- [x] K-9.4.1 docs (repo): In a new session run /code-review-and-quality as a junior reviewer on the whole repository. Label findings and change no code.
 - [ ] K-9.4.2 fix (as found): Fix only Critical and Required findings in one round and record the rest in PROGRESS.md.
 
 Done when:
