@@ -214,3 +214,36 @@ describe("no automatic fix and scan results (NF-SEC-16)", () => {
     ]);
   });
 });
+
+describe("train.yml fraud step (K-9.3.7, D-106)", () => {
+  const NAME = "Train the synthetic fraud model, add it to metrics.json and check parity";
+  const trainJob = (): string => {
+    const text = readRepoFile(".github/workflows/train.yml");
+    const start = text.indexOf("\n  train:\n");
+    const end = text.indexOf("\n  publish-models:\n");
+    return text.slice(start, end);
+  };
+
+  it("T-CI-006 the fraud step is in the job train, after the text training step and before the uploads", () => {
+    const train = trainJob();
+    const text = train.indexOf("- name: Download, check, train, write metrics.json and check parity");
+    const fraud = train.indexOf(`- name: ${NAME}`);
+    const firstUpload = train.indexOf("uses: actions/upload-artifact@");
+    expect(text).toBeGreaterThan(-1);
+    expect(fraud).toBeGreaterThan(text);
+    expect(fraud).toBeLessThan(firstUpload);
+  });
+
+  it("T-CI-006 the fraud step is skipped for record_checksums and runs training.fraud_pipeline with the two paths", () => {
+    const train = trainJob();
+    const start = train.indexOf(`- name: ${NAME}`);
+    const next = train.indexOf("\n      - name:", start + 1);
+    const step = train.slice(start, next);
+    expect(step).toContain("if: ${{ !inputs.record_checksums }}");
+    expect(step).toContain("working-directory: trust");
+    expect(step).toContain(
+      'python -m training.fraud_pipeline --models-dir "$RUNNER_TEMP/trust-out/models" --metrics "$RUNNER_TEMP/trust-out/metrics.json"',
+    );
+    expect(step).not.toMatch(/uses:|secrets\.|permissions:|curl|wget/);
+  });
+});

@@ -116,3 +116,18 @@ def test_t_tru_022_parity_upload_runs_after_a_failed_parity_step_but_not_for_rec
     start = train.index("name: parity")
     step = train[train.rindex("- name:", 0, start):start]
     assert "!cancelled()" in step and "!inputs.record_checksums" in step
+
+
+def test_t_ci_006_train_job_runs_the_fraud_pipeline_after_the_text_training() -> None:
+    train = job("train")
+    name = "Train the synthetic fraud model, add it to metrics.json and check parity"
+    assert train.index("Download, check, train, write metrics.json and check parity") < train.index(f"- name: {name}")
+    assert train.index(f"- name: {name}") < train.index("uses: actions/upload-artifact@")
+    step = train[train.index(f"- name: {name}"):].split("\n      - name:")[0]
+    assert "if: ${{ !inputs.record_checksums }}" in step
+    assert "working-directory: trust" in step
+    assert 'python -m training.fraud_pipeline --models-dir "$RUNNER_TEMP/trust-out/models" --metrics "$RUNNER_TEMP/trust-out/metrics.json"' in step
+
+
+def test_t_ci_006_publish_models_copies_every_model_file() -> None:
+    assert 'cp "$RUNNER_TEMP"/models-in/*.json trust/_published_run/models/' in job("publish-models")
