@@ -4,6 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { readRepoFile, repoRoot } from "../helpers/repo-root.js";
 
+/** Texts of the repository files, besides metrics.json, that a README or docs number may come from. */
+const realSources = (): string[] => {
+  const read = (relative: string): string | null => (fs.existsSync(path.join(repoRoot, relative)) ? readRepoFile(relative) : null);
+  const modelFiles = fs.readdirSync(path.join(repoRoot, "trust", "models")).filter((f) => f.endsWith(".json"));
+  return [...modelFiles.map((f) => read(`trust/models/${f}`)), read("trust/redteam/report.md"), read("DECISIONS.md"), read("DATA.md")].filter((x): x is string => x !== null);
+};
+
 const withProof = (proof: string): string => `# Title\n\nIntro with 12 services.\n\n## Proof\n\n${proof}\n\n## Next\n\nText.\n`;
 
 describe("README proof check (NF-DOC-01)", () => {
@@ -38,7 +45,7 @@ describe("README proof check (NF-DOC-01)", () => {
 
   it("T-DOC-001 the real README passes", () => {
     const metrics = JSON.parse(readRepoFile("docs/proof/metrics.json"));
-    const result = checkReadmeProof({ readme: readRepoFile("README.md"), metrics, fileExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)) });
+    const result = checkReadmeProof({ readme: readRepoFile("README.md"), metrics, fileExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)), sources: realSources() });
     expect(result.failures).toEqual([]);
   });
 });
@@ -98,8 +105,9 @@ describe("proof script and captions (NF-DOC-04, NF-DOC-05)", () => {
     expect(readRepoFile("README.md")).toMatch(/\]\((?:\.\/)?SPEC\.md#23-proof-script\)/);
     const result = checkReadmeProof({
       readme: readRepoFile("README.md"),
-      metrics: {},
+      metrics: JSON.parse(readRepoFile("docs/proof/metrics.json")),
       fileExists: () => true,
+      sources: realSources(),
       spec: readRepoFile("SPEC.md"),
       steps: JSON.parse(readRepoFile("tests/e2e/proof-steps.json")),
     });
@@ -109,16 +117,71 @@ describe("proof script and captions (NF-DOC-04, NF-DOC-05)", () => {
   it("T-DOC-010 step 9 is the real model result and is never called held", () => {
     const steps = JSON.parse(readRepoFile("tests/e2e/proof-steps.json"));
     expect(steps.find((s: { step: number }) => s.step === 9).name).toBe("09-fraud-order-synthetic-result");
-    for (const file of ["tests/e2e/proof-steps.json", "tests/e2e/proof-script.spec.ts", "tests/e2e/proof-helpers.ts", "README.md", "SPEC.md"]) {
+    for (const file of ["tests/e2e/proof-steps.json", "tests/e2e/proof-script.spec.ts", "tests/e2e/proof-helpers.ts", "README.md", "docs/PROOF.md", "SPEC.md"]) {
       expect(readRepoFile(file)).not.toContain("09-fraud-order-under-review-synthetic");
     }
     expect(steps.find((s: { step: number }) => s.step === 9).what).not.toMatch(/Under review/);
-    expect(readRepoFile("README.md")).toContain("the result of the real model, reported as it is");
+    expect(readRepoFile("docs/PROOF.md")).toContain("the result of the real model, reported as it is");
   });
 
   it("T-DOC-010 step 8 counts Not published as held", () => {
     const spec = readRepoFile("tests/e2e/proof-script.spec.ts");
     expect(spec).toContain('const held = status === "Status: Under review" || status === "Status: Not published";');
     expect(spec).toContain("if (held) expect(visible).toBe(0);");
+  });
+});
+
+const withLimits = (text: string): string => `# Title\n\n## Known limitations\n\n${text}\n\n## Next\n\nText.\n`;
+const noPages = { metrics: { recall: 0.5667 }, fileExists: () => true };
+
+describe("docs pages and README limitations (K-9.5.3)", () => {
+  it("T-DOC-012 an image of docs/PROOF.md is found relative to the page and a missing one fails", () => {
+    const page = { path: "docs/PROOF.md", text: "![Step](proof/screenshots/a.png)" };
+    const found = checkReadmeProof({ readme: "# R", ...noPages, fileExists: (p: string) => p === "docs/proof/screenshots/a.png", pages: [page] });
+    expect(found.failures).toEqual([]);
+    const missing = checkReadmeProof({ readme: "# R", ...noPages, fileExists: () => false, pages: [page] });
+    expect(missing.failures.join(" ")).toMatch(/docs\/PROOF\.md: image does not exist: proof\/screenshots\/a\.png/);
+  });
+
+  it("T-DOC-012 a number of docs/LIMITATIONS.md must be in metrics.json or another repository file", () => {
+    const page = { path: "docs/LIMITATIONS.md", text: "Recall is 0.5667 and the gain is 0.04 and the invented one is 0.77." };
+    const result = checkReadmeProof({ readme: "# R", ...noPages, pages: [page], sources: ["beats the baseline by about 0.04."] });
+    expect(result.ok).toBe(false);
+    expect(result.failures.join(" ")).toMatch(/0\.77/);
+    expect(result.failures.join(" ")).not.toMatch(/0\.5667|0\.04/);
+    expect(checkReadmeProof({ readme: "# R", ...noPages, pages: [{ ...page, text: "Recall 0.5667, WCAG 2.2." }] }).ok).toBe(true);
+  });
+
+  it("T-DOC-012 a docs page that does not exist fails", () => {
+    expect(checkReadmeProof({ readme: "# R", ...noPages, pages: [{ path: "docs/PROOF.md", text: null }] }).failures.join(" ")).toMatch(/docs\/PROOF\.md does not exist/);
+  });
+
+  it("T-DOC-012 a fraud figure on docs/PROOF.md needs the word synthetic", () => {
+    const page = { path: "docs/PROOF.md", text: "Fraud recall is 0.5667.", fraudCaptions: true };
+    expect(checkReadmeProof({ readme: "# R", ...noPages, pages: [page] }).failures.join(" ")).toMatch(/synthetic/);
+  });
+
+  it("T-DOC-012 a number in the README Known limitations section must exist in the repository", () => {
+    const bad = checkReadmeProof({ readme: withLimits("- Recall is 0.91."), ...noPages });
+    expect(bad.failures.join(" ")).toMatch(/Known limitations: number 0\.91/);
+    expect(checkReadmeProof({ readme: withLimits("- Recall is 0.5667."), ...noPages }).ok).toBe(true);
+    expect(checkReadmeProof({ readme: withLimits("- Fraud recall is 0.5667."), ...noPages }).failures.join(" ")).toMatch(/synthetic/);
+  });
+
+  it("T-DOC-012 the real docs pages and README pass with the real sources", () => {
+    const read = (relative: string): string | null => (fs.existsSync(path.join(repoRoot, relative)) ? readRepoFile(relative) : null);
+    const modelFiles = fs.readdirSync(path.join(repoRoot, "trust", "models")).filter((f) => f.endsWith(".json"));
+    const sources = [...modelFiles.map((f) => read(`trust/models/${f}`)), read("trust/redteam/report.md"), read("DECISIONS.md"), read("DATA.md")].filter((t): t is string => t !== null);
+    const result = checkReadmeProof({
+      readme: readRepoFile("README.md"),
+      metrics: JSON.parse(readRepoFile("docs/proof/metrics.json")),
+      fileExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)),
+      pages: [
+        { path: "docs/PROOF.md", text: read("docs/PROOF.md"), fraudCaptions: true },
+        { path: "docs/LIMITATIONS.md", text: read("docs/LIMITATIONS.md") },
+      ],
+      sources,
+    });
+    expect(result.failures).toEqual([]);
   });
 });
