@@ -41,7 +41,10 @@ It looks like a marketplace and is not one: orders are fake and nothing is shipp
 +---------------+ +--------------+ +----------------+ +-------------+ +------------------+
 | identity :4001| | catalog :4002| | community :4003| | orders :4004| | moderation :4005 |
 +---------------+ +--------------+ +----------------+ +-------------+ +------------------+
- catalog, community and orders call trust :4006 and moderation; moderation calls them back
+   catalog, community and orders call trust and moderation; moderation calls them back
+                  +------------------------+
+                  | trust :4006 (FastAPI)  |
+                  +------------------------+
 ```
 
 Seven services, each with its own schema and role in one PostgreSQL (trust has no database). Calls between services carry a bearer token for that pair. More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -56,7 +59,6 @@ contracts/            Shared request and response schemas
 db/ scripts/          db/setup.sql (schemas, roles), run-local.sh and the checks
 tests/                Root unit, integration and Playwright tests
 docs/                 Extra pages and docs/proof/ (metrics, screenshots)
-.github/workflows/    ci.yml, e2e.yml, train.yml, datasets-check.yml
 ```
 
 ## Getting started
@@ -83,17 +85,15 @@ scripts/run-local.sh reset   # stop and drop the database and roles
 
 | Kind | Command |
 |---|---|
-| Type check and unit | `npm run typecheck`, `npm run test:unit`, `python -m pytest trust/tests` |
+| Type check, unit, repository checks | `npm run typecheck`, `npm run test:unit`, `python -m pytest trust/tests`, `npm run check` |
 | Integration (needs PostgreSQL) | `npm run test:integration` |
 | End to end | `npx playwright test --config tests/e2e/playwright.config.ts --project=flows` or `--project=proof` |
-| Repository checks | `npm run check` |
 
 The end-to-end run [50920758763](https://github.com/JEWKoh/marketplace-trust/actions/runs/50920758763) passed 38 flow tests and 17 proof tests. The screenshots above come from it, unedited. All 12 are in [docs/PROOF.md](docs/PROOF.md), the steps in [SPEC.md section 23](SPEC.md#23-proof-script) and the test commands in [docs/TESTING.md](docs/TESTING.md).
 
 ## Security
 
-- Every request, service response and URL parameter is checked with zod (Pydantic in trust), and unknown fields are rejected.
-- SQL uses placeholders only. Each service's database role can reach only its own schema.
+- Every request, service response and URL parameter is checked with zod (Pydantic in trust), and unknown fields are rejected. SQL uses placeholders only, and each database role reaches only its own schema.
 - Internal calls need a bearer token for that caller and callee pair, compared in constant time. A service with a missing or short token does not start.
 - Every Node service has rate limits and a 16384 byte body limit, listens on 127.0.0.1 and sends no CORS headers. Web checks `Origin`.
 - `npm run check` scans the repository for secrets. `.env.example` holds placeholders only. More: [docs/SECURITY.md](docs/SECURITY.md).
@@ -102,8 +102,7 @@ The end-to-end run [50920758763](https://github.com/JEWKoh/marketplace-trust/act
 
 - The models are small and miss many injections and toxic comments: injection recall is 0.5667 on 116 test rows, toxicity recall is 0.2194 on 20000 test rows.
 - The fraud model is trained on 200000 synthetic orders, so its numbers say nothing about real fraud. It never blocks an order: its highest score is 0.3026 and the block threshold is 0.9.
-- Nothing is hosted, and the injection guard protects no live language model.
-- No accessibility conformance is claimed, and error rates across groups were not measured. All of them: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+- Nothing is hosted, and the injection guard protects no live language model. No accessibility conformance is claimed, and error rates across groups were not measured. All of them: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## License
 
@@ -112,7 +111,8 @@ MIT, see [LICENSE](LICENSE).
 ## Acknowledgements
 
 - [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), CC BY 4.0, trains the spam model.
-- google/civil_comments (CC0 1.0), amazon_polarity (Apache 2.0) and deepset/prompt-injections (Apache 2.0) train the other models. Fraud data is synthetic.
+- [google/civil_comments](https://huggingface.co/datasets/google/civil_comments) (CC0 1.0) trains toxicity. [deepset/prompt-injections](https://huggingface.co/datasets/deepset/prompt-injections) (Apache 2.0) trains the injection guard.
+- [fancyzhx/amazon_polarity](https://huggingface.co/datasets/fancyzhx/amazon_polarity) trains sentiment. Apache 2.0 is the uploader's claim, not checked against Amazon's terms. Fraud data is synthetic.
 - Attribution and licence detail: [NOTICE.md](NOTICE.md) and [DATA.md](DATA.md).
 
 ## Author
