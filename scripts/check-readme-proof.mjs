@@ -90,6 +90,10 @@ export const README_SECTIONS = [
   { name: "Author", required: true },
 ];
 
+/** Words that claim a result. A Status line with one of them must link a run of this repository. */
+const STATUS_CLAIM_WORDS = /\b(?:passed|passing|green|tested|ran|proof|proven|verified|works|working|complete|built)\b/i;
+const STATUS_RUN_LINK = /https:\/\/github\.com\/JEWKoh\/marketplace-trust\/actions\/runs\/\d+/;
+
 const BANNED_PHRASES = ["did not open that site", "The author opened"];
 
 
@@ -233,6 +237,9 @@ export function checkReadmeStructure(readme) {
   } else if (/\b(?:ran|passed|green|tests?|CI|workflow|Actions|end-to-end)\b|\brun \d/i.test(status)) {
     const link = /\[run (\d+)\]\(https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/(\d+)\)/.exec(status);
     if (!link || link[1] !== link[2]) failures.push("A Status line that claims a test run must link it as [run <id>](https://github.com/<owner>/<repo>/actions/runs/<id>)");
+  }
+  if (status !== undefined && STATUS_CLAIM_WORDS.test(status) && !STATUS_RUN_LINK.test(status)) {
+    failures.push("A Status line that uses a result word (passing, passed, green, tested, ran, proof, proven, verified, works, working, complete, built) must link a run: https://github.com/JEWKoh/marketplace-trust/actions/runs/<id>");
   }
   for (const phrase of BANNED_PHRASES) {
     if (readme.toLowerCase().includes(phrase.toLowerCase())) failures.push(`README must not say '${phrase}'`);

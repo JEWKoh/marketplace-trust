@@ -1,6 +1,6 @@
 # DECISIONS.md: choices, sources and reasons
 
-Status: planning stage. Every decision follows FRAMEWORK.md section 6. Priority order, highest first: security, correctness, smaller change, lower credit cost, simplicity. Where a higher priority lost to a lower one, the record says so. Facts were checked on 2026-12-20 (the date of this document) unless another date is given. Anything that could not be checked is marked "Not verified:" with the reason.
+Status: all nine Parts are built, and the end-to-end run 50920758763 passed. Every decision follows FRAMEWORK.md section 6. Priority order, highest first: security, correctness, smaller change, lower credit cost, simplicity. Where a higher priority lost to a lower one, the record says so. Facts were checked on 2026-12-20 (the date of this document) unless another date is given. Anything that could not be checked is marked "Not verified:" with the reason.
 
 Contents: 1 how facts were checked, 2 package decisions (D-15), 3 licence exceptions, 4 package rules, 5 decision records D-01 to D-53, 6 carry-over rules table (D-29) and 6.1 working-method rules table (D-41 to D-48), 7 Not verified list.
 

@@ -1,6 +1,6 @@
 # UIUX.md: look, behaviour and accessibility rules
 
-Status: planning stage, nothing is built. This file is the single source for the visual style and the page behaviour of the web service. Requirements that refer to it: F-WEB-01 to F-WEB-22 and NF-A11Y-01 to NF-A11Y-05 in SPEC.md. Shared numbers (widths, sizes, ratios) are in SPEC.md section 4 and repeated here unchanged.
+Status: all nine Parts are built, and the end-to-end run 50920758763 passed. This file is the single source for the visual style and the page behaviour of the web service. Requirements that refer to it: F-WEB-01 to F-WEB-22 and NF-A11Y-01 to NF-A11Y-05 in SPEC.md. Shared numbers (widths, sizes, ratios) are in SPEC.md section 4 and repeated here unchanged.
 
 Goal: a marketplace that looks and feels like a real one (realistic pages, flows and visual design), clean and consistent, not a toy. It is a demo with no real payments. The target is WCAG 2.2 level AA. No compliance claim is made: automated checks do not prove conformance, and the models and pages were not tested with assistive technology users.
 

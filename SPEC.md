@@ -1,6 +1,6 @@
 # SPEC.md: marketplace-trust master specification
 
-Status: planning stage. Nothing is built yet. This file follows FRAMEWORK.md (which is copied unchanged and not edited). Per-service requirements, designs and task lists are in `.kiro/specs/part-<N>-<service>/` (one folder per Part) and refer to this file for contracts, constants, error codes and the zero trust tables. Decisions and the reasons for them are in DECISIONS.md. A session that reads only this file and PROGRESS.md finds what to do next in sections 2, 14 and 19. The look and behaviour of the pages are in UIUX.md. Data sources are in DATA.md and attributions in NOTICE.md.
+Status: all nine Parts are built, and the end-to-end run 50920758763 passed. This file follows FRAMEWORK.md (which is copied unchanged and not edited). Per-service requirements, designs and task lists are in `.kiro/specs/part-<N>-<service>/` (one folder per Part) and refer to this file for contracts, constants, error codes and the zero trust tables. Decisions and the reasons for them are in DECISIONS.md. A session that reads only this file and PROGRESS.md finds what to do next in sections 2, 14 and 19. The look and behaviour of the pages are in UIUX.md. Data sources are in DATA.md and attributions in NOTICE.md.
 
 ## 1. Purpose and status
 

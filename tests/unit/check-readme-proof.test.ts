@@ -233,7 +233,7 @@ describe("docs pages and README limitations (K-9.5.3)", () => {
   });
 });
 
-const RUN = "[run 123](https://github.com/o/r/actions/runs/123)";
+const RUN = "[run 123](https://github.com/JEWKoh/marketplace-trust/actions/runs/123)";
 const SECTION_TEXT: Record<string, string> = { Contents: "[x](#about)", "Known limitations": "- Small models." };
 /** A README that follows the standard. Pass names to leave out and a map of replacement section texts. */
 const standardReadme = (options: { omit?: string[]; texts?: Record<string, string>; status?: string; order?: string[]; extra?: string } = {}): string => {
@@ -304,6 +304,21 @@ describe("README standard (shape of the README)", () => {
     expect(checkReadmeStructure(standardReadme({ status: `**Status:** CI is green (${RUN}).` })).failures).toEqual([]);
     expect(checkReadmeStructure(standardReadme({ status: "**Status:** a demo you run yourself." })).failures).toEqual([]);
     expect(checkReadmeStructure(standardReadme({ status: "A line." }).replace("A line.", "")).failures.join(" ")).toMatch(/needs a '\*\*Status:\*\*' line/);
+  });
+
+  it("T-DOC-014 a Status line with a result word needs a link to a run of this repository", () => {
+    const base = "https://github.com/JEWKoh/marketplace-trust/actions/runs/";
+    for (const word of ["passing", "passed", "green", "tested", "ran", "proof", "proven", "verified", "works", "working", "complete", "built"]) {
+      const bare = checkReadmeStructure(standardReadme({ status: `**Status:** the demo ${word} here.` })).failures.join(" ");
+      expect(bare, word).toMatch(/must link a run/);
+      const linked = checkReadmeStructure(standardReadme({ status: `**Status:** the demo ${word} here ([run 77](${base}77)).` })).failures;
+      expect(linked, word).toEqual([]);
+    }
+    expect(checkReadmeStructure(standardReadme({ status: "**Status:** a link to another repository (https://github.com/o/r/actions/runs/5) is built." })).failures.join(" ")).toMatch(/must link a run/);
+  });
+
+  it("T-DOC-014 a Status line without a result word needs no run link", () => {
+    expect(checkReadmeStructure(standardReadme({ status: "**Status:** a demo you run yourself, nothing is hosted." })).failures).toEqual([]);
   });
 
   it("T-DOC-013 the phrases about opening a site or an author are refused", () => {
