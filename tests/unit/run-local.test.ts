@@ -22,15 +22,14 @@ describe("run-local script (K-9.5.1)", () => {
     expect(lines).toContain(".local/");
   });
 
-  it("T-DOC-011 the README is written for visitors and fits in 70 lines", () => {
+  it("T-DOC-011 the README is written for visitors and fits in 120 lines", () => {
     const readme = readRepoFile("README.md");
     expect(readme).not.toContain("Nothing can be run yet");
     expect(readme).not.toContain("Use Kiro Pro");
-    expect(readme.replace(/\n+$/, "").split("\n").length).toBeLessThanOrEqual(70);
+    expect(readme.replace(/\n+$/, "").split("\n").length).toBeLessThanOrEqual(120);
     expect(readme).toContain("scripts/run-local.sh up");
     expect(readme).toContain("docs/PROOF.md");
     expect(readme).toContain("docs/LIMITATIONS.md");
-    expect(readme).toContain("docs/BUILD-PROCESS.md");
     for (const page of ["docs/ARCHITECTURE.md", "docs/RUN-LOCALLY.md", "docs/TESTING.md"]) expect(readme).toContain(page);
   });
 

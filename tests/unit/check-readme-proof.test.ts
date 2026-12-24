@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkProofSteps, checkReadmeProof, checkRelativeLinks, lineCount } from "../../scripts/check-readme-proof.mjs";
+import { checkProofSteps, checkReadmeProof, checkReadmeStructure, checkRelativeLinks, lineCount, README_MAX_LINES, README_SECTIONS } from "../../scripts/check-readme-proof.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { readRepoFile, repoRoot } from "../helpers/repo-root.js";
@@ -45,7 +45,7 @@ describe("README proof check (NF-DOC-01)", () => {
 
   it("T-DOC-001 the real README passes", () => {
     const metrics = JSON.parse(readRepoFile("docs/proof/metrics.json"));
-    const result = checkReadmeProof({ readme: readRepoFile("README.md"), metrics, fileExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)), sources: realSources() });
+    const result = checkReadmeProof({ readme: readRepoFile("README.md"), metrics, fileExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)), sources: realSources(), structure: true });
     expect(result.failures).toEqual([]);
   });
 });
@@ -110,6 +110,7 @@ describe("proof script and captions (NF-DOC-04, NF-DOC-05)", () => {
       sources: realSources(),
       spec: readRepoFile("SPEC.md"),
       steps: JSON.parse(readRepoFile("tests/e2e/proof-steps.json")),
+      structure: true,
     });
     expect(result.failures).toEqual([]);
   });
@@ -184,19 +185,21 @@ describe("docs pages and README limitations (K-9.5.3)", () => {
         { path: "docs/TESTING.md", text: read("docs/TESTING.md") },
       ],
       sources,
+      structure: true,
     });
     expect(result.failures).toEqual([]);
   });
 
-  it("T-DOC-012 a README with more than 70 lines fails", () => {
+  it("T-DOC-012 a README with more than 120 lines fails", () => {
     const lines = (n: number): string => `${"line\n".repeat(n)}`;
-    expect(lineCount(lines(70))).toBe(70);
-    expect(checkReadmeProof({ readme: lines(70), ...noPages }).failures.join(" ")).not.toMatch(/lines, at most 70/);
-    expect(checkReadmeProof({ readme: lines(71), ...noPages }).failures.join(" ")).toMatch(/71 lines, at most 70/);
+    expect(README_MAX_LINES).toBe(120);
+    expect(lineCount(lines(120))).toBe(120);
+    expect(checkReadmeProof({ readme: lines(120), ...noPages }).failures.join(" ")).not.toMatch(/lines, at most 120/);
+    expect(checkReadmeProof({ readme: lines(121), ...noPages }).failures.join(" ")).toMatch(/121 lines, at most 120/);
   });
 
-  it("T-DOC-012 the real README has 70 lines or fewer", () => {
-    expect(lineCount(readRepoFile("README.md"))).toBeLessThanOrEqual(70);
+  it("T-DOC-012 the real README has 120 lines or fewer", () => {
+    expect(lineCount(readRepoFile("README.md"))).toBeLessThanOrEqual(120);
   });
 
   it("T-DOC-012 a number in the README Honest limits section must exist in the repository", () => {
@@ -227,5 +230,106 @@ describe("docs pages and README limitations (K-9.5.3)", () => {
     const pages = ["README.md", ...fs.readdirSync(path.join(repoRoot, "docs")).filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`)].map((p) => ({ path: p, text: readRepoFile(p) }));
     const read = (p: string): string | null => (fs.existsSync(path.join(repoRoot, p)) ? (fs.statSync(path.join(repoRoot, p)).isFile() ? readRepoFile(p) : "") : null);
     expect(checkRelativeLinks({ pages, read }).failures).toEqual([]);
+  });
+});
+
+const RUN = "[run 123](https://github.com/o/r/actions/runs/123)";
+const SECTION_TEXT: Record<string, string> = { Contents: "[x](#about)", "Known limitations": "- Small models." };
+/** A README that follows the standard. Pass names to leave out and a map of replacement section texts. */
+const standardReadme = (options: { omit?: string[]; texts?: Record<string, string>; status?: string; order?: string[]; extra?: string } = {}): string => {
+  const names = options.order ?? README_SECTIONS.map((section) => section.name);
+  const omit = options.omit ?? [];
+  const body = names
+    .filter((name) => !omit.includes(name))
+    .map((name) => {
+      const text = options.texts?.[name] ?? (name === "Contents" ? names.filter((n) => n !== "Contents" && !omit.includes(n)).map((n) => `[${n}](#${n.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/ /g, "-")})`).join(" \u00b7 ") : (SECTION_TEXT[name] ?? "Text."));
+      return `## ${name}\n\n${text}\n`;
+    })
+    .join("\n");
+  return `# marketplace-trust\n\nOne sentence.\n\n${options.status ?? `**Status:** end-to-end tests passed (${RUN}).`}\n${options.extra ?? ""}\n${body}`;
+};
+
+describe("README standard (shape of the README)", () => {
+  it("T-DOC-013 a README that follows the standard passes and the real README follows it", () => {
+    expect(checkReadmeStructure(standardReadme()).failures).toEqual([]);
+    expect(checkReadmeStructure(readRepoFile("README.md")).failures).toEqual([]);
+  });
+
+  it("T-DOC-013 each required section must be present", () => {
+    for (const name of ["Contents", "About", "Features", "Tech stack", "Project structure", "Getting started", "Tests and proof", "Known limitations", "License", "Author"]) {
+      expect(checkReadmeStructure(standardReadme({ omit: [name] })).failures.join(" ")).toContain(`missing the required section '${name}'`);
+    }
+  });
+
+  it("T-DOC-013 the optional sections may be left out", () => {
+    const optional = README_SECTIONS.filter((section) => !section.required).map((section) => section.name);
+    expect(optional).toEqual(["Architecture", "Security", "What's next", "Acknowledgements"]);
+    expect(checkReadmeStructure(standardReadme({ omit: optional })).failures).toEqual([]);
+  });
+
+  it("T-DOC-013 sections out of order fail, also the optional ones", () => {
+    const names = README_SECTIONS.map((section) => section.name);
+    const swap = (a: string, b: string): string[] => names.map((n) => (n === a ? b : n === b ? a : n));
+    expect(checkReadmeStructure(standardReadme({ order: swap("Features", "Tech stack") })).failures.join(" ")).toMatch(/out of order/);
+    expect(checkReadmeStructure(standardReadme({ order: swap("Architecture", "Security") })).failures.join(" ")).toMatch(/out of order/);
+    expect(checkReadmeStructure(standardReadme({ order: swap("Acknowledgements", "License") })).failures.join(" ")).toMatch(/out of order/);
+  });
+
+  it("T-DOC-013 Honest limits is accepted for Known limitations, an unknown or misspelt heading is not", () => {
+    const texts = standardReadme().replace("## Known limitations", "## Honest limits").replace("(#known-limitations)", "(#honest-limits)");
+    expect(checkReadmeStructure(texts).failures).toEqual([]);
+    expect(checkReadmeStructure(standardReadme().replace("## License", "## Licence")).failures.join(" ")).toMatch(/'Licence' is not in the standard list/);
+    expect(checkReadmeStructure(standardReadme().replace("# marketplace-trust", "# Something")).failures.join(" ")).toMatch(/must start with the heading/);
+  });
+
+  it("T-DOC-013 the Contents section is one line of links that names every section", () => {
+    expect(checkReadmeStructure(standardReadme({ texts: { Contents: "[About](#about) and [Features](#features)" } })).failures.join(" ")).toMatch(/separated by/);
+    const failures = checkReadmeStructure(standardReadme({ texts: { Contents: "[About](#about) \u00b7 [Features](#features)" } })).failures.join(" ");
+    expect(failures).toContain("Contents does not link the section 'Author'");
+    expect(failures).not.toContain("Contents does not link the section 'About'");
+  });
+
+  it("T-DOC-013 a section has at most 12 lines and code blocks do not count", () => {
+    const lines = (n: number): string => Array.from({ length: n }, (_, i) => `- item ${i}`).join("\n");
+    expect(checkReadmeStructure(standardReadme({ texts: { Features: lines(11) } })).failures).toEqual([]);
+    expect(checkReadmeStructure(standardReadme({ texts: { Features: lines(12) } })).failures.join(" ")).toMatch(/'Features' has 13 lines, at most 12/);
+    expect(checkReadmeStructure(standardReadme({ texts: { Features: lines(12).split("\n").slice(0, 8).join("\n") } })).failures).toEqual([]);
+    const code = `\`\`\`text\n${Array.from({ length: 30 }, () => "box").join("\n")}\n\`\`\``;
+    expect(checkReadmeStructure(standardReadme({ texts: { Architecture: `${code}\n\nSummary.` } })).failures).toEqual([]);
+  });
+
+  it("T-DOC-013 a Status line that claims a test run needs a linked run with the same id", () => {
+    expect(checkReadmeStructure(standardReadme({ status: "**Status:** end-to-end tests passed." })).failures.join(" ")).toMatch(/must link it as \[run <id>\]/);
+    expect(checkReadmeStructure(standardReadme({ status: "**Status:** tests passed ([run 1](https://github.com/o/r/actions/runs/2))." })).failures.join(" ")).toMatch(/must link it/);
+    expect(checkReadmeStructure(standardReadme({ status: `**Status:** CI is green (${RUN}).` })).failures).toEqual([]);
+    expect(checkReadmeStructure(standardReadme({ status: "**Status:** a demo you run yourself." })).failures).toEqual([]);
+    expect(checkReadmeStructure(standardReadme({ status: "A line." }).replace("A line.", "")).failures.join(" ")).toMatch(/needs a '\*\*Status:\*\*' line/);
+  });
+
+  it("T-DOC-013 the phrases about opening a site or an author are refused", () => {
+    expect(checkReadmeStructure(standardReadme({ extra: "The reviewer did not open that site.\n" })).failures.join(" ")).toContain("did not open that site");
+    expect(checkReadmeStructure(standardReadme({ extra: "The author opened the page.\n" })).failures.join(" ")).toContain("The author opened");
+    expect(checkReadmeStructure(standardReadme({ extra: "A person opened the page.\n" })).failures).toEqual([]);
+  });
+
+  it("T-DOC-013 an em dash, a decision id, a task id or a Part number is refused", () => {
+    expect(checkReadmeStructure(standardReadme({ extra: "A \u2014 B.\n" })).failures.join(" ")).toMatch(/em dash/);
+    for (const text of ["See D-109.", "Task K-9.5.7.", "Built in Part 9."]) {
+      expect(checkReadmeStructure(standardReadme({ extra: `${text}\n` })).failures.join(" ")).toMatch(/decision, task or Part/);
+    }
+  });
+
+  it("T-DOC-013 the structure rules run through checkReadmeProof only when asked, and a fraud caption is needed in the intro", () => {
+    expect(checkReadmeProof({ readme: "# R", ...noPages }).ok).toBe(true);
+    expect(checkReadmeProof({ readme: "# R", ...noPages, structure: true }).failures.join(" ")).toMatch(/must start with the heading/);
+    const intro = standardReadme({ extra: "![Fraud flow](docs/a.png)\n" });
+    expect(checkReadmeProof({ readme: intro, ...noPages, structure: true }).failures.join(" ")).toMatch(/captioned synthetic/);
+    expect(checkReadmeProof({ readme: standardReadme({ extra: "![Fraud flow, synthetic](docs/a.png)\n" }), ...noPages, structure: true }).failures).toEqual([]);
+  });
+
+  it("T-DOC-013 a number in the Tests and proof section must be in metrics.json and the section name is accepted", () => {
+    const readme = (text: string): string => standardReadme({ texts: { "Tests and proof": text } });
+    expect(checkReadmeProof({ readme: readme("Recall 0.91."), ...noPages }).failures.join(" ")).toMatch(/Number 0\.91 is not in docs\/proof\/metrics\.json/);
+    expect(checkReadmeProof({ readme: readme("Recall 0.5667."), ...noPages }).failures).toEqual([]);
   });
 });

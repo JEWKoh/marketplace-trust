@@ -1,19 +1,22 @@
 #!/usr/bin/env node
-// Checks that the README proof section only quotes what exists (NF-DOC-01): every image file exists,
+// Checks that the README proof section ("Tests and proof", or "Proof") only quotes what exists (NF-DOC-01): every image file exists,
 // every decimal or percentage number comes from docs/proof/metrics.json, and the README says
 // "Proof: not added yet" until proof files exist. NF-DOC-04: a fraud figure or image is captioned synthetic.
 // K-9.5.3: the same checks run on docs/PROOF.md and docs/LIMITATIONS.md (every image exists, every decimal or percentage
 // number is in metrics.json or in another file of the repository) and on the README "Known limitations" section.
-// K-9.5.7: the README is 70 lines or fewer, the same checks run on docs/ARCHITECTURE.md, docs/RUN-LOCALLY.md and docs/TESTING.md,
+// K-9.5.7: the same checks run on docs/ARCHITECTURE.md, docs/RUN-LOCALLY.md and docs/TESTING.md,
 // the README section "Honest limits" is checked like "Known limitations", and every relative link of README.md and docs/*.md
 // must point to a file and, with a #heading, to a heading that exists.
+// README standard: the README is 120 lines or fewer and follows the section list in README_SECTIONS (see checkReadmeStructure).
+// The shape checks run when the option structure is true. Each section has at most 12 lines that are not blank and not inside a
+// code block, so a diagram or a tree does not count against the 12. A Status line that claims a test run links that run.
 // NF-DOC-05: the 12 step names of the e2e run match SPEC.md section 23 in order, and the README links that section.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 function proofSection(readme) {
-  const match = /^## Proof\s*$/m.exec(readme);
+  const match = /^## (?:Tests and proof|Proof)\s*$/m.exec(readme);
   if (!match) return "";
   const rest = readme.slice(match.index + match[0].length);
   const next = /^## /m.exec(rest);
@@ -66,7 +69,29 @@ export function checkProofSteps({ spec, steps }) {
   return { ok: failures.length === 0, failures };
 }
 
-export const README_MAX_LINES = 70;
+export const README_MAX_LINES = 120;
+export const SECTION_MAX_LINES = 12;
+
+/** The README headings in order. required: the section must be present. alias: another accepted name. */
+export const README_SECTIONS = [
+  { name: "Contents", required: true },
+  { name: "About", required: true },
+  { name: "Features", required: true },
+  { name: "Tech stack", required: true },
+  { name: "Architecture", required: false },
+  { name: "Project structure", required: true },
+  { name: "Getting started", required: true },
+  { name: "Tests and proof", required: true },
+  { name: "Security", required: false },
+  { name: "Known limitations", required: true, alias: "Honest limits" },
+  { name: "What's next", required: false },
+  { name: "License", required: true },
+  { name: "Acknowledgements", required: false },
+  { name: "Author", required: true },
+];
+
+const BANNED_PHRASES = ["did not open that site", "The author opened"];
+
 
 /** Number of lines of a text, not counting trailing blank lines. */
 export function lineCount(text) {
@@ -140,15 +165,97 @@ function fraudCaptionFailures(proof) {
   return failures;
 }
 
+/** The lines of a text outside ``` code blocks. */
+function outsideCode(text) {
+  let inside = false;
+  const kept = [];
+  for (const line of text.split("\n")) {
+    if (/^\s*```/.test(line)) {
+      inside = !inside;
+      continue;
+    }
+    if (!inside) kept.push(line);
+  }
+  return kept;
+}
+
+/**
+ * The shape of the README: title, one Status line, sections in the order of README_SECTIONS (required ones present, optional ones
+ * in order when present), a Contents line that links every section, at most SECTION_MAX_LINES lines in a section, and no banned
+ * wording. A Status line that claims a test run must link that run as [run <id>](https://github.com/<owner>/<repo>/actions/runs/<id>).
+ */
+export function checkReadmeStructure(readme) {
+  const failures = [];
+  const lines = readme.split("\n");
+  if (!/^# marketplace-trust\s*$/.test(lines[0] ?? "")) failures.push("README.md must start with the heading '# marketplace-trust'");
+  const headings = [];
+  let inside = false;
+  lines.forEach((line, index) => {
+    if (/^\s*```/.test(line)) inside = !inside;
+    const match = !inside && /^## (.+?)\s*$/.exec(line);
+    if (match) headings.push({ title: match[1], index });
+  });
+  const position = (title) => README_SECTIONS.findIndex((section) => section.name === title || section.alias === title);
+  let last = -1;
+  for (const heading of headings) {
+    const at = position(heading.title);
+    if (at === -1) {
+      failures.push(`README section '${heading.title}' is not in the standard list`);
+    } else if (at < last) {
+      failures.push(`README section '${heading.title}' is out of order`);
+    } else {
+      last = at;
+    }
+  }
+  for (const section of README_SECTIONS) {
+    if (section.required && !headings.some((h) => position(h.title) === README_SECTIONS.indexOf(section))) {
+      failures.push(`README is missing the required section '${section.name}'`);
+    }
+  }
+  const starts = [0, ...headings.map((h) => h.index)];
+  starts.forEach((start, n) => {
+    const end = n + 1 < starts.length ? starts[n + 1] : lines.length;
+    const used = outsideCode(lines.slice(start, end).join("\n")).filter((line) => line.trim() !== "").length;
+    if (used > SECTION_MAX_LINES) failures.push(`README section '${n === 0 ? "title" : headings[n - 1].title}' has ${used} lines, at most ${SECTION_MAX_LINES} are allowed`);
+  });
+  const contents = headings.find((h) => h.title === "Contents");
+  if (contents) {
+    const next = headings.find((h) => h.index > contents.index);
+    const body = lines.slice(contents.index + 1, next ? next.index : lines.length).join("\n");
+    if (!body.includes(" \u00b7 ")) failures.push("The Contents section must be one line of links separated by ' \u00b7 '");
+    for (const heading of headings) {
+      if (heading.title !== "Contents" && !body.includes(`](#${slug(heading.title)})`)) failures.push(`Contents does not link the section '${heading.title}'`);
+    }
+  }
+  const status = lines.find((line) => line.startsWith("**Status:**"));
+  if (status === undefined) {
+    failures.push("README.md needs a '**Status:**' line");
+  } else if (/\b(?:ran|passed|green|tests?|CI|workflow|Actions|end-to-end)\b|\brun \d/i.test(status)) {
+    const link = /\[run (\d+)\]\(https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/(\d+)\)/.exec(status);
+    if (!link || link[1] !== link[2]) failures.push("A Status line that claims a test run must link it as [run <id>](https://github.com/<owner>/<repo>/actions/runs/<id>)");
+  }
+  for (const phrase of BANNED_PHRASES) {
+    if (readme.toLowerCase().includes(phrase.toLowerCase())) failures.push(`README must not say '${phrase}'`);
+  }
+  if (readme.includes("\u2014")) failures.push("README must not contain an em dash");
+  if (/\bD-\d+\b|\bK-\d+(?:\.\d+)*\b|\bPart \d+\b/.test(readme)) failures.push("README must not name a decision, task or Part number");
+  return { ok: failures.length === 0, failures };
+}
+
 /**
  * readme: text. metrics: parsed metrics.json or null. fileExists: (repo relative path) => boolean.
  * spec and steps (optional): SPEC.md text and the e2e steps file, which add the proof script checks.
  * pages (optional): [{ path, text, fraudCaptions }] for docs/PROOF.md and docs/LIMITATIONS.md. Their images (relative to the page)
  * must exist and their numbers must be in metrics.json or in one of sources (texts of other repository files).
- * @param {{ readme: string, metrics: any, fileExists: (path: string) => boolean, spec?: string, steps?: any, pages?: Array<{ path: string, text: string | null, fraudCaptions?: boolean }>, sources?: string[] }} input
+ * structure (optional, default false): also run checkReadmeStructure and the fraud caption check on the whole README.
+ * @param {{ readme: string, metrics: any, fileExists: (path: string) => boolean, spec?: string, steps?: any, pages?: Array<{ path: string, text: string | null, fraudCaptions?: boolean }>, sources?: string[], structure?: boolean }} input
  */
-export function checkReadmeProof({ readme, metrics, fileExists, spec, steps, pages = [], sources = [] }) {
+export function checkReadmeProof({ readme, metrics, fileExists, spec, steps, pages = [], sources = [], structure = false }) {
   const failures = [];
+  if (structure) {
+    failures.push(...checkReadmeStructure(readme).failures);
+    failures.push(...fraudCaptionFailures(readme));
+  }
   if (lineCount(readme) > README_MAX_LINES) failures.push(`README.md has ${lineCount(readme)} lines, at most ${README_MAX_LINES} are allowed`);
   for (const match of readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) {
     const target = match[1];
@@ -224,6 +331,7 @@ function main() {
     fileExists: (relative) => fs.existsSync(path.join(root, relative)),
     spec: fs.readFileSync(path.join(root, "SPEC.md"), "utf8"),
     steps: JSON.parse(fs.readFileSync(path.join(root, "tests", "e2e", "proof-steps.json"), "utf8")),
+    structure: true,
   });
   const linkPages = ["README.md", ...fs.readdirSync(path.join(root, "docs")).filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`)].map((p) => ({ path: p, text: read(p) }));
   const links = checkRelativeLinks({
