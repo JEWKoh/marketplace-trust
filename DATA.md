@@ -1,6 +1,6 @@
 # DATA.md: datasets, sampling and synthetic data
 
-Status: planning stage, dataset gate passed (see the record below). No dataset has been downloaded and no model has been trained. This file records what the training workflow will use and what is known about each source.
+Status: all nine Parts are built and the dataset gate passed (see the record below). The datasets were downloaded and the models trained by the `train.yml` workflow (run 50689413188 for the four text models; the fraud model is trained by the same workflow, see DECISIONS.md D-106), and the end-to-end run 50920758763 passed. This file records what the training workflow uses and what is known about each source.
 
 Important: on 2026-12-20 the authoring sandbox could not reach huggingface.co or archive.ics.uci.edu (HTTP 403 from the sandbox proxy). On 2026-12-21 the owner's assistant looked at each of the four dataset pages by web search. Facts taken from those search results are marked "Checked 2026-12-21 by the owner's assistant (web search result of the page, not a download)" with the URL. They are not downloads, and no file was opened. Every other statement about these sources stays "Not verified:". The first task of the trust Part (K-5.2.1, batch 5.2 in `.kiro/specs/part-5-trust/tasks.md`) re-checks each page from a GitHub Actions runner and stops the work if a licence or a row count differs from this file. Exact files and checksums stay Not verified until a training run has seen them.
 

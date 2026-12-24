@@ -1,6 +1,6 @@
 # NOTICE.md: attributions
 
-Status: planning stage. No dataset has been downloaded, no model trained and no package installed in this repository yet. This notice lists what the project will use, so that attribution is in place before anything derived exists. Licences and row counts were read from search results of the dataset pages on 2026-12-21 (not downloads). See DATA.md and DECISIONS.md for each "Not verified:" item.
+Status: all nine Parts are built. The datasets were downloaded and the models trained by the `train.yml` workflow (run 50689413188 for the four text models; the fraud model is trained by the same workflow, see DECISIONS.md D-106), and the end-to-end run 50920758763 passed. This notice lists what the project uses. Licences and row counts were read from search results of the dataset pages on 2026-12-21 (not downloads). See DATA.md and DECISIONS.md for each "Not verified:" item.
 
 The project's own code and documents are under the MIT licence (see LICENSE).
 

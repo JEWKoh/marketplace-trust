@@ -1,6 +1,6 @@
 # DECISIONS.md: choices, sources and reasons
 
-Status: planning stage. Every decision follows FRAMEWORK.md section 6. Priority order, highest first: security, correctness, smaller change, lower credit cost, simplicity. Where a higher priority lost to a lower one, the record says so. Facts were checked on 2026-12-20 (the date of this document) unless another date is given. Anything that could not be checked is marked "Not verified:" with the reason.
+Status: all nine Parts are built, and the end-to-end run 50920758763 passed. Every decision follows FRAMEWORK.md section 6. Priority order, highest first: security, correctness, smaller change, lower credit cost, simplicity. Where a higher priority lost to a lower one, the record says so. Facts were checked on 2026-12-20 (the date of this document) unless another date is given. Anything that could not be checked is marked "Not verified:" with the reason.
 
 Contents: 1 how facts were checked, 2 package decisions (D-15), 3 licence exceptions, 4 package rules, 5 decision records D-01 to D-53, 6 carry-over rules table (D-29) and 6.1 working-method rules table (D-41 to D-48), 7 Not verified list.
 
@@ -829,7 +829,7 @@ Verified: `check`, `check:readme`, `test:unit` and the web unit tests here, and 
 Options: a GitHub wiki (rejected, not reviewed by any check), keeping everything in the README (rejected, it speaks to the owner and not the visitor).
 Why: correctness first, then the smaller change.
 
-### D-109 The README is a summary of 70 lines or fewer, everything else lives in docs/, no wiki (Part 9, K-9.5.7), follows D-108
-Decided: `README.md` summarises the project in 70 lines or fewer. The Architecture, Run it locally and Tests sections moved unchanged to `docs/ARCHITECTURE.md`, `docs/RUN-LOCALLY.md` and `docs/TESTING.md`, "How it is built" to `docs/BUILD-PROCESS.md` and the data licence detail to `docs/LIMITATIONS.md`. The README keeps three limitations with the same numbers as `docs/LIMITATIONS.md`. A unit test fails above 70 lines, and `scripts/check-readme-proof.mjs` checks the images, numbers and relative links of the README and the docs pages.
+### D-109 The README is a summary of 120 lines or fewer, everything else lives in docs/, no wiki (Part 9, K-9.5.7), follows D-108
+Decided: `README.md` summarises the project in 120 lines or fewer, in a fixed section order (first set at 70 lines, raised by the README standard). The Architecture, Run it locally and Tests sections moved unchanged to `docs/ARCHITECTURE.md`, `docs/RUN-LOCALLY.md` and `docs/TESTING.md`, "How it is built" to `docs/BUILD-PROCESS.md` and the data licence detail to `docs/LIMITATIONS.md`. The README keeps its limitations with the same numbers as `docs/LIMITATIONS.md`. A unit test fails above 120 lines, and `scripts/check-readme-proof.mjs` checks the images, numbers and relative links of the README and the docs pages.
 Options: a GitHub wiki (rejected, as in D-108, no check reviews it), keeping 100 lines (rejected by the owner).
 Why: the owner wants a summary. Correctness first, then the smaller change.

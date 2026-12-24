@@ -1,6 +1,6 @@
 # SPEC.md: marketplace-trust master specification
 
-Status: planning stage. Nothing is built yet. This file follows FRAMEWORK.md (which is copied unchanged and not edited). Per-service requirements, designs and task lists are in `.kiro/specs/part-<N>-<service>/` (one folder per Part) and refer to this file for contracts, constants, error codes and the zero trust tables. Decisions and the reasons for them are in DECISIONS.md. A session that reads only this file and PROGRESS.md finds what to do next in sections 2, 14 and 19. The look and behaviour of the pages are in UIUX.md. Data sources are in DATA.md and attributions in NOTICE.md.
+Status: all nine Parts are built, and the end-to-end run 50920758763 passed. This file follows FRAMEWORK.md (which is copied unchanged and not edited). Per-service requirements, designs and task lists are in `.kiro/specs/part-<N>-<service>/` (one folder per Part) and refer to this file for contracts, constants, error codes and the zero trust tables. Decisions and the reasons for them are in DECISIONS.md. A session that reads only this file and PROGRESS.md finds what to do next in sections 2, 14 and 19. The look and behaviour of the pages are in UIUX.md. Data sources are in DATA.md and attributions in NOTICE.md.
 
 ## 1. Purpose and status
 
@@ -553,7 +553,7 @@ Service: repo. Depends on: 9.4.
 - [x] K-9.5.3 test (repo): Extend the README proof check to `docs/PROOF.md` and `docs/LIMITATIONS.md`, and add the visitor README test.
 - [x] K-9.5.4 docs (repo): Rewrite `README.md` for visitors (120 lines or fewer).
 - [x] K-9.5.5 docs (repo): D-108, SPEC.md, PROGRESS.md.
-- [x] K-9.5.7 docs (repo): Shorten `README.md` to 70 lines or fewer, move the Architecture, Run it locally and Tests sections to `docs/ARCHITECTURE.md`, `docs/RUN-LOCALLY.md` and `docs/TESTING.md`, extend the README proof check and the README test (D-109).
+- [x] K-9.5.7 docs (repo): Shorten `README.md` (120 lines or fewer after the README standard), move the Architecture, Run it locally and Tests sections to `docs/ARCHITECTURE.md`, `docs/RUN-LOCALLY.md` and `docs/TESTING.md`, extend the README proof check and the README test (D-109).
 
 Done when:
 
