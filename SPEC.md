@@ -553,7 +553,7 @@ Service: repo. Depends on: 9.4.
 - [x] K-9.5.3 test (repo): Extend the README proof check to `docs/PROOF.md` and `docs/LIMITATIONS.md`, and add the visitor README test.
 - [x] K-9.5.4 docs (repo): Rewrite `README.md` for visitors (120 lines or fewer).
 - [x] K-9.5.5 docs (repo): D-108, SPEC.md, PROGRESS.md.
-- [x] K-9.5.7 docs (repo): Shorten `README.md` to 70 lines or fewer, move the Architecture, Run it locally and Tests sections to `docs/ARCHITECTURE.md`, `docs/RUN-LOCALLY.md` and `docs/TESTING.md`, extend the README proof check and the README test (D-109).
+- [x] K-9.5.7 docs (repo): Shorten `README.md` (120 lines or fewer after the README standard), move the Architecture, Run it locally and Tests sections to `docs/ARCHITECTURE.md`, `docs/RUN-LOCALLY.md` and `docs/TESTING.md`, extend the README proof check and the README test (D-109).
 
 Done when:
 
