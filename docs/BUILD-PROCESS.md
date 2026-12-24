@@ -59,4 +59,3 @@ The table that the README held before it was cut to the standard layout.
 | [DATA.md](../DATA.md) | Datasets and the synthetic fraud generator |
 | [UIUX.md](../UIUX.md) | Style and accessibility rules |
 | [PROGRESS.md](../PROGRESS.md) | Current state |
-
